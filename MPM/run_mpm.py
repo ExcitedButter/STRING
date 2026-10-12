@@ -1,0 +1,479 @@
+#!/usr/bin/env python
+"""Unified runner for the WARP MPM example scenes.
+
+    uv run python run_mpm.py --list
+    uv run python run_mpm.py sand
+    uv run python run_mpm.py fluid --frames 200 --dt 0.001
+
+A scene is one self-contained function `(solver, args)`: it loads the particles,
+sets the material parameters, and adds the boundary conditions. Stepping and
+writing frames are shared and driven by the command line. To add a scene, write a
+function and decorate it with @scene("name", "description").
+"""
+
+import argparse
+import os
+
+import numpy as np
+import torch
+import warp as wp
+
+from engine_utils import save_data_at_frame
+from mpm_solver_warp import MPM_Simulator_WARP
+
+SCENES = {}
+
+
+def scene(name, description):
+    """Register a scene under `name`.
+
+    A scene is a function `(solver, args)` that sets everything up: it loads the
+    particles (via load_cuboid or load_cylinder), sets the material parameters,
+    and adds the boundary conditions.
+    """
+
+    def register(setup):
+        setup.description = description
+        SCENES[name] = setup
+        return setup
+
+    return register
+
+
+def load_cuboid(solver, args, center, half_size, per_cell=2):
+    """Load particles filling an axis-aligned cuboid.
+
+    Returns the particle spacing, so scene geometry that should track the
+    sampling resolution -- a scored fracture band, say -- can key off it.
+    """
+    position, volume = lattice_cuboid(
+        center,
+        half_size,
+        args.n_grid,
+        args.grid_lim,
+        args.device,
+        per_cell=per_cell,
+        jitter=args.jitter,
+        seed=args.seed,
+    )
+    return _load(solver, args, position, volume, per_cell)
+
+
+def load_cylinder(solver, args, center, radius, half_height, axis=2, per_cell=2):
+    """Load particles filling a cylinder, `axis` being the axis it stands on."""
+    position, volume = lattice_cylinder(
+        center,
+        radius,
+        half_height,
+        args.n_grid,
+        args.grid_lim,
+        args.device,
+        axis=axis,
+        per_cell=per_cell,
+        jitter=args.jitter,
+        seed=args.seed,
+    )
+    return _load(solver, args, position, volume, per_cell)
+
+
+def _load(solver, args, position, volume, per_cell):
+    solver.load_initial_data_from_torch(
+        position,
+        volume,
+        n_grid=args.n_grid,
+        grid_lim=args.grid_lim,
+        device=args.device,
+    )
+    return args.grid_lim / args.n_grid / per_cell
+
+
+def lattice_cuboid(
+    center, half_size, n_grid, grid_lim, device, per_cell=2, jitter=1.0, seed=0
+):
+    """Fill an axis-aligned cuboid with a jittered particle lattice.
+
+    Spacing follows the usual MPM convention of `per_cell` particles per grid cell
+    along each axis; each particle carries the volume of its lattice cell.
+
+    `jitter` is the fraction of a cell each particle is scattered within, so 1.0
+    places every particle uniformly at random inside its own cell (stratified
+    sampling) and 0.0 leaves a perfectly regular lattice. A regular lattice is a
+    poor sample: every particle sits at the same offset within its grid cell, so
+    they all get identical interpolation weights and the aliasing shows up as
+    grid-aligned artefacts. Jittering stays inside the cuboid and keeps exactly
+    one particle per cell, so the per-particle volume is still exact.
+    """
+    spacing = grid_lim / n_grid / per_cell
+    axes = []
+    for c, h in zip(center, half_size):
+        count = max(int(round(2.0 * h / spacing)), 1)
+        start = c - h + 0.5 * spacing
+        axes.append(torch.arange(count, dtype=torch.float32, device=device) * spacing + start)
+    lattice = torch.meshgrid(*axes, indexing="ij")
+    position = torch.stack([axis.reshape(-1) for axis in lattice], dim=1)
+
+    if jitter:
+        generator = torch.Generator(device=device).manual_seed(seed)
+        offset = torch.rand(
+            position.shape, generator=generator, device=device, dtype=torch.float32
+        )
+        position = position + (offset - 0.5) * (jitter * spacing)
+
+    position = position.contiguous()
+    volume = torch.full((position.shape[0],), spacing**3, device=device)
+    return position, volume
+
+
+def lattice_cylinder(
+    center, radius, half_height, n_grid, grid_lim, device,
+    axis=2, per_cell=2, jitter=1.0, seed=0,
+):
+    """Fill a cylinder with a jittered particle lattice.
+
+    Samples the enclosing box with lattice_cuboid and keeps what falls inside, so
+    spacing, jitter and per-particle volume behave exactly as they do for a
+    cuboid. The kept cells tile the cylinder, so the volumes still sum to its
+    true volume to within one layer of cells at the curved surface.
+    """
+    half_size = [radius, radius, radius]
+    half_size[axis] = half_height
+    position, volume = lattice_cuboid(
+        center, half_size, n_grid, grid_lim, device,
+        per_cell=per_cell, jitter=jitter, seed=seed,
+    )
+    radial = [i for i in range(3) if i != axis]
+    offset = position[:, radial] - torch.tensor(
+        [center[i] for i in radial], dtype=torch.float32, device=device
+    )
+    inside = offset.square().sum(dim=1) <= radius**2
+    return position[inside].contiguous(), volume[inside].contiguous()
+
+
+def lattice_capsule(
+    center, half_length, radius, n_grid, grid_lim, device,
+    axis=0, z_squash=1.0, per_cell=2, jitter=1.0, seed=0,
+):
+    """Fill a capsule (cylinder of `half_length` along `axis` with
+    hemispherical end caps, cross-section `radius`) with a jittered lattice.
+
+    `z_squash` < 1 flattens the shape vertically (a loaf resting on a table
+    rather than a perfectly round baguette). Samples the enclosing box with
+    lattice_cuboid and keeps what falls inside the capsule SDF, so spacing,
+    jitter and per-particle volume behave exactly as the other samplers.
+    """
+    half_size = [radius, radius, radius]
+    half_size[axis] = half_length + radius
+    if axis != 2:
+        half_size[2] *= z_squash
+    position, volume = lattice_cuboid(
+        center, half_size, n_grid, grid_lim, device,
+        per_cell=per_cell, jitter=jitter, seed=seed,
+    )
+    d = position - torch.tensor(center, dtype=torch.float32, device=device)
+    if axis != 2:
+        d[:, 2] = d[:, 2] / z_squash  # unsquash before the round SDF test
+    t = d[:, axis].clamp(-half_length, half_length)
+    d[:, axis] = d[:, axis] - t
+    inside = d.square().sum(dim=1) <= radius**2
+    return position[inside].contiguous(), volume[inside].contiguous()
+
+
+@scene("sand", "Sand column collapsing onto a sticky floor")
+def sand(solver, args):
+    device = args.device
+    # the same column the old sand_column.h5 sampling described:
+    # radius 0.05, 0.24 tall, standing on the floor at z = 0.14
+    load_cylinder(solver, args, center=(0.5, 0.5, 0.26), radius=0.05, half_height=0.12)
+
+    solver.set_parameters_dict(
+        {
+            "E": 2000,
+            "nu": 0.2,
+            "material": "sand",
+            "friction_angle": 35,
+            "g": [0.0, 0.0, -4.0],
+            "density": 200.0,
+        },
+        device=device,
+    )
+    solver.finalize_mu_lam_bulk(device=device)  # set mu and lambda from E and nu
+
+    solver.add_surface_collider((0.0, 0.0, 0.13), (0.0, 0.0, 1.0), "sticky", 0.0)
+
+
+@scene("fluid", "Water column collapsing inside an open box")
+def fluid(solver, args):
+    device = args.device
+    # the same column the old sand_column.h5 sampling described:
+    # radius 0.05, 0.24 tall, standing on the floor at z = 0.14
+    load_cylinder(solver, args, center=(0.5, 0.5, 0.26), radius=0.05, half_height=0.12)
+
+    solver.set_parameters_dict(
+        {
+            "bulk_modulus": 2000.0,
+            "material": "fluid",
+            "friction_angle": 35,
+            "g": [0.0, 0.0, -4.0],
+            "density": 1000.0,
+        },
+        device=device,
+    )
+    # NOTE: no finalize_mu_lam_bulk() here. It recomputes bulk from E and nu,
+    # which would overwrite the bulk_modulus set above with zero.
+
+    box_length = 0.4
+    solver.add_surface_collider((0.0, 0.0, 0.13), (0.0, 0.0, 1.0), "cut", 0.0)
+    solver.add_surface_collider(
+        (0.5 - box_length / 2.0, 0.0, 0.0), (1.0, 0.0, 0.0), "cut", 0.0
+    )
+    solver.add_surface_collider(
+        (0.5 + box_length / 2.0, 0.0, 0.0), (-1.0, 0.0, 0.0), "cut", 0.0
+    )
+    solver.add_surface_collider(
+        (0.0, 0.5 + box_length / 2.0, 0.0), (0.0, -1.0, 0.0), "cut", 0.0
+    )
+    solver.add_surface_collider(
+        (0.0, 0.5 - box_length / 2.0, 0.0), (0.0, 1.0, 0.0), "cut", 0.0
+    )
+
+
+@scene("bread", "Loaf of bread held at both ends and snapped in two")
+def bread(solver, args):
+    device = args.device
+
+    # -- the loaf ---------------------------------------------------------
+    half_size = (0.16, 0.06, 0.05)  # a 0.32 x 0.12 x 0.10 loaf
+    floor_height = 0.15
+
+    # How high the hands hold the loaf above the table. Keep it small: crumbs
+    # then land where they break off, instead of drifting down through the whole
+    # frame. The floor zeroes the grid nodes beneath it and the interpolation
+    # stencil is 1.5 cells wide either way, so any closer than that and the table
+    # grabs the underside of the loaf and drags it as the halves are pulled
+    # apart -- hence the grid-dependent floor on the gap.
+    dx = args.grid_lim / args.n_grid
+    clearance = max(0.015, 1.5 * dx)
+    center = (0.5, 0.5, floor_height + clearance + half_size[2])
+
+    # -- the hands --------------------------------------------------------
+    grip_half_length = 0.05  # how much of each end they hold
+    grip_margin = 0.01  # ... plus this much, kept undamageable, so the hands
+    #                     cannot crush the loaf to crumbs where they hold it
+    grip_yield = 1e9  # unbreakable, but finite so damage stats stay readable
+    pull_speed = 0.2  # each hand moves outwards at this speed
+    pull_time = 0.3  # ... for this long, then holds still. They never let go.
+
+    # -- how it fails -----------------------------------------------------
+    body_yield = 5000.0  # yield stress of the loaf: high enough it never yields
+    score_yield = 25.0  # ... and inside the scored band across the middle
+    score_layers = 0.3  # half-width of that band, in particle spacings
+    softening = 10000.0  # how fast a yielding particle loses its strength
+
+    spacing = load_cuboid(solver, args, center, half_size)
+    score_half_width = score_layers * spacing
+
+    solver.set_parameters_dict(
+        {
+            "E": 4000,
+            "nu": 0.3,
+            # "plasticine" is the one material that runs the von Mises return
+            # mapping *with damage*: once a particle has yielded enough its yield
+            # stress reaches zero, mu and lam are zeroed, and it stops carrying
+            # any stress at all. That is what lets the loaf come apart.
+            "material": "plasticine",
+            "yield_stress": body_yield,
+            "softening": softening,
+            # real gravity, not the gentler -4 the other scenes use: it pulls
+            # the crumbs out of the gap and onto the table instead of leaving
+            # them hanging between the halves for the rest of the run.
+            "g": [0.0, 0.0, -9.8],
+            "density": 450.0,
+        },
+        device=device,
+    )
+    solver.finalize_mu_lam_bulk(device=device)
+
+    cx, cy, cz = center
+    grip_offset = half_size[0] - grip_half_length
+
+    # Per-particle yield stress. set_parameters_dict can only set it uniformly,
+    # so build the profile here and swap the whole array in -- Warp re-packs the
+    # struct at every launch, so no kernel of our own is needed. This has to come
+    # after set_parameters_dict, which would otherwise flatten it back out.
+    x = solver.export_particle_x_to_torch()[:, 0].detach().cpu().numpy()
+    offset = np.abs(x - cx)
+
+    # Score the loaf across the middle: a band that is fully weak out to
+    # score_half_width, then ramps back to full strength. A flat-bottomed band
+    # rather than a bell curve, so that how *weak* the score is and how *wide* it
+    # is stay independent -- with a bell curve, raising body_yield silently
+    # narrows the weak band until only a handful of particles can fail.
+    #
+    # The band is measured in particle spacings, not world units, so it stays
+    # about one particle layer thick at any --n-grid. Every particle in it ends
+    # up as a loose crumb, so a wider band is simply more debris. The large
+    # `softening` matters just as much: it is what makes the band fail brittly at
+    # ~0.2% plastic strain. With a small one the band yields and *flows* first,
+    # drawing out into a long taffy-like neck that then rains down as dust.
+    ramp = np.clip((offset - score_half_width) / (2.0 * score_half_width), 0.0, 1.0)
+    yield_stress = score_yield + (body_yield - score_yield) * ramp
+
+    # Where the hands hold, make the bread undamageable, so it cannot crumble
+    # away in the grip.
+    held = np.abs(offset - grip_offset) < grip_half_length + grip_margin
+    yield_stress = np.where(held, grip_yield, yield_stress)
+
+    solver.mpm_model.yield_stress = wp.from_numpy(
+        yield_stress.astype(np.float32), dtype=float, device=device
+    )
+
+    # Two hands, one on each end, pulling outwards along x.
+    #
+    # These have to be *grid* constraints, not the particle-level
+    # enforce_particle_velocity_translation. That one only rewrites particle
+    # velocities before p2g, and g2p then overwrites them straight back from the
+    # grid -- which has already had gravity added -- so it cannot actually hold
+    # anything up. set_velocity_on_cuboid stamps the grid after gravity, and the
+    # box translates with its own velocity, so the hands really do keep their
+    # grip and stay level.
+    grip_size = [grip_half_length, half_size[1] + 0.02, half_size[2] + 0.02]
+    pull_distance = pull_speed * pull_time
+    for side in (-1.0, 1.0):
+        # pull outwards ...
+        solver.set_velocity_on_cuboid(
+            point=[cx + side * grip_offset, cy, cz],
+            size=grip_size,
+            velocity=[side * pull_speed, 0.0, 0.0],
+            start_time=0.0,
+            end_time=pull_time,
+        )
+        # ... then hold the half still, indefinitely, where the hand stopped.
+        # Without this second grip the hands would let go at pull_time and both
+        # halves would drop on the table.
+        solver.set_velocity_on_cuboid(
+            point=[cx + side * (grip_offset + pull_distance), cy, cz],
+            size=grip_size,
+            velocity=[0.0, 0.0, 0.0],
+            start_time=pull_time,
+            end_time=999.0,
+        )
+
+    # The table for the crumbs to land on, plus a catch-all that keeps a long run
+    # on the grid.
+    solver.add_surface_collider(
+        (0.0, 0.0, floor_height), (0.0, 0.0, 1.0), "sticky", 0.0
+    )
+    solver.add_bounding_box()
+
+
+def run(args):
+    setup = SCENES[args.scene]
+
+    # n_particles is fixed up when the scene loads its particles.
+    # Note: the scene must set 'density'; mass is derived as density * volume.
+    solver = MPM_Simulator_WARP(10, device=args.device)
+    setup(solver, args)
+
+    out_dir = args.output or os.path.join("outputs", args.scene)
+    save = lambda frame: save_data_at_frame(
+        solver, out_dir, frame, save_to_ply=not args.no_ply
+    )
+
+    save(0)
+    for frame in range(1, args.frames + 1):
+        if frame == args.shift_at:
+            # Extract the positions, change them, load them back, keep simulating.
+            position = solver.export_particle_x_to_torch()
+            position = position + torch.tensor(args.shift, device=position.device)
+            solver.import_particle_x_from_torch(position)
+
+        solver.p2g2p(frame, args.dt, device=args.device)
+        save(frame)
+
+    if args.profile:
+        solver.print_time_profile()
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "scene", nargs="?", choices=sorted(SCENES), help="which scene to simulate"
+    )
+    parser.add_argument(
+        "--list", action="store_true", help="list the available scenes and exit"
+    )
+
+    sim = parser.add_argument_group("simulation")
+    sim.add_argument("--frames", type=int, default=100, help="number of frames (100)")
+    sim.add_argument("--dt", type=float, default=0.002, help="time step (0.002)")
+    sim.add_argument("--n-grid", type=int, default=100, help="grid resolution (100)")
+    sim.add_argument("--grid-lim", type=float, default=1.0, help="domain extent (1.0)")
+    sim.add_argument("--device", default="cuda:0", help="warp device (cuda:0)")
+
+    particles = parser.add_argument_group("particles")
+    particles.add_argument(
+        "--jitter",
+        type=float,
+        default=1.0,
+        help="for generated particles, fraction of a cell to scatter each one "
+        "within; 0 gives a perfectly regular lattice (1.0)",
+    )
+    particles.add_argument(
+        "--seed", type=int, default=0, help="seed for the particle jitter (0)"
+    )
+
+    output = parser.add_argument_group("output")
+    output.add_argument("--output", help="output directory (outputs/<scene>)")
+    output.add_argument("--no-ply", action="store_true", help="do not write .ply files")
+    output.add_argument(
+        "--profile", action="store_true", help="print the per-kernel time profile"
+    )
+
+    demo = parser.add_argument_group("torch interop demo")
+    demo.add_argument(
+        "--shift-at",
+        type=int,
+        metavar="FRAME",
+        help="at this frame, pull the positions into torch, translate them, and "
+        "push them back (the standalone run_sand.py/run_fluid.py used 50)",
+    )
+    demo.add_argument(
+        "--shift",
+        type=float,
+        nargs=3,
+        default=[0.1, 0.0, 0.0],
+        metavar=("X", "Y", "Z"),
+        help="translation applied by --shift-at (0.1 0 0)",
+    )
+
+    debug = parser.add_argument_group("debug")
+    debug.add_argument(
+        "--verify-cuda",
+        action="store_true",
+        help="check for CUDA errors after every kernel launch (slow)",
+    )
+
+    args = parser.parse_args(argv)
+    if not args.list and args.scene is None:
+        parser.error("a scene is required (use --list to see them)")
+    return args
+
+
+def main():
+    args = parse_args()
+
+    if args.list:
+        width = max(len(name) for name in SCENES)
+        for name, setup in sorted(SCENES.items()):
+            print(f"  {name:<{width}}  {setup.description}")
+        return
+
+    wp.init()
+    wp.config.verify_cuda = args.verify_cuda
+    run(args)
+
+
+if __name__ == "__main__":
+    main()
