@@ -41,6 +41,7 @@ pyglet==2.1.16
 pyopengl==3.1.10
 pyparsing==3.3.3
 python-dateutil==2.9.0.post0
+rtree==1.4.1
 scikit-image==0.26.0
 scipy==1.18.1
 setuptools==84.0.0

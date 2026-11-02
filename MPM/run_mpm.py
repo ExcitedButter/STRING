@@ -178,6 +178,131 @@ def lattice_capsule(
     return position[inside].contiguous(), volume[inside].contiguous()
 
 
+def lattice_mound(
+    center_xy, z_base, radius, height, n_grid, grid_lim, device,
+    per_cell=2, jitter=1.0, seed=0,
+):
+    """Fill a mound -- the upper half of an ellipsoid of horizontal `radius`
+    and vertical `height`, standing on the plane z = `z_base` -- with a
+    jittered lattice: a heap of powder on a table. Samples the enclosing
+    box with lattice_cuboid and keeps what falls inside, so spacing, jitter
+    and per-particle volume behave exactly as the other samplers."""
+    cx, cy = center_xy
+    position, volume = lattice_cuboid(
+        (cx, cy, z_base + 0.5 * height), (radius, radius, 0.5 * height),
+        n_grid, grid_lim, device, per_cell=per_cell, jitter=jitter, seed=seed,
+    )
+    d = position - torch.tensor([cx, cy, z_base], dtype=torch.float32,
+                                device=device)
+    q = (d[:, 0] / radius) ** 2 + (d[:, 1] / radius) ** 2 + (d[:, 2] / height) ** 2
+    inside = (q <= 1.0) & (d[:, 2] >= 0.0)
+    return position[inside].contiguous(), volume[inside].contiguous()
+
+
+def _value_noise_2d(x, y, cell, seed):
+    """Deterministic 2-D value noise in [-1, 1] (torch), bilinear on a lattice."""
+    qx, qy = x / cell, y / cell
+    ix, iy = torch.floor(qx), torch.floor(qy)
+    fx, fy = qx - ix, qy - iy
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+
+    def h(ax, ay):
+        n = (ax.long() * 73856093) ^ (ay.long() * 19349663) ^ (seed * 1013904223)
+        n = (n * 2654435761) & 0xFFFFFFFF
+        n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+        return ((n ^ (n >> 16)) & 0xFFFF).float() / 65535.0 * 2.0 - 1.0
+
+    v = ((1 - fx) * (1 - fy) * h(ix, iy) + fx * (1 - fy) * h(ix + 1, iy)
+         + (1 - fx) * fy * h(ix, iy + 1) + fx * fy * h(ix + 1, iy + 1))
+    return v
+
+
+def drift_height(x, y, center_xy, axes, peak, angle_deg=0.0, power=1.3,
+                 noise=0.3, noise_cell=0.06, seed=0):
+    """Height field of a natural-looking snow drift (torch tensors in, out):
+    an elliptical cone with straight-ish slopes (`power` ~1.3 is between a
+    cone and a dome), rotated by `angle_deg`, with its radius modulated by
+    low-frequency value noise (`noise` is the relative amplitude, cell the
+    feature size) so the outline and the ridges are irregular -- a heap
+    the wind left, not a shape anyone drew."""
+    cx, cy = center_xy
+    a, b = axes
+    th = torch.tensor(float(np.radians(angle_deg)), dtype=torch.float32, device=x.device)
+    dx, dy = x - cx, y - cy
+    u = dx * torch.cos(th) + dy * torch.sin(th)
+    v = -dx * torch.sin(th) + dy * torch.cos(th)
+    r = torch.sqrt((u / a) ** 2 + (v / b) ** 2 + 1e-12)
+    # irregular outline: the radius at which the drift ends varies with the
+    # direction and position (two octaves)
+    n = (_value_noise_2d(x, y, noise_cell, seed)
+         + 0.5 * _value_noise_2d(x, y, 0.5 * noise_cell, seed + 7))
+    r = r / (1.0 + noise * n)
+    h = peak * torch.clamp(1.0 - r, min=0.0) ** power
+    # a little surface texture, so the slopes are not perfectly smooth
+    h = h * (1.0 + 0.08 * _value_noise_2d(x, y, 0.25 * noise_cell, seed + 3))
+    return h
+
+
+def drift_parts_height(x, y, parts, noise=0.25, noise_cell=0.06, seed=0):
+    """Height field of a natural drift made of several heaps (torch in/out):
+    the pointwise maximum of `drift_height` cones, each a dict with
+    center, axes, peak and optionally angle_deg, power and base (a flat
+    offset the cone stands on, e.g. a lobe sitting on an apron). An apron
+    is a wide, low cone with power ~0.5 (flat top, soft edge)."""
+    h = torch.zeros_like(x)
+    for k, prt in enumerate(parts):
+        hk = drift_height(x, y, prt["center"], prt["axes"], prt["peak"],
+                          prt.get("angle_deg", 0.0), prt.get("power", 1.3),
+                          noise, noise_cell, seed + 11 * k)
+        base = prt.get("base", 0.0)
+        hk = torch.where(hk > 0.0, hk + base, hk)
+        h = torch.maximum(h, hk)
+    return h
+
+
+def _chunked_height(height_fn, position, chunk=1 << 21):
+    """Evaluate the elementwise `height_fn(x, y)` over a lattice in chunks.
+    The noise octaves build a dozen temporaries per point; over the ~280M
+    lattice points of the mound drift's box at 6 particles per cell on a
+    192^3 grid that exceeded a 24 GB GPU. Elementwise, so the result is the
+    same (bit-identical on CUDA; the CPU backend's pow with a non-integer
+    exponent can differ by a few ulp between chunk tails, far below the
+    lattice's distance to the surface)."""
+    out = torch.empty(position.shape[0], dtype=torch.float32, device=position.device)
+    for s in range(0, position.shape[0], chunk):
+        e = min(s + chunk, position.shape[0])
+        out[s:e] = height_fn(position[s:e, 0], position[s:e, 1])
+    return out
+
+
+def lattice_drift_parts(parts, z_base, n_grid, grid_lim, device, noise=0.25,
+                        noise_cell=0.06, per_cell=2, jitter=1.0, seed=0):
+    """Fill a composite drift (see drift_parts_height) with a jittered
+    lattice standing on z = `z_base`."""
+    xs = [p["center"][0] for p in parts]; ys = [p["center"][1] for p in parts]
+    ax = max(max(p["axes"]) for p in parts) * (1.0 + noise) * 1.3
+    peak = max(p["peak"] + p.get("base", 0.0) for p in parts)
+    cx, cy = 0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))
+    hx, hy = 0.5 * (max(xs) - min(xs)) + ax, 0.5 * (max(ys) - min(ys)) + ax
+    position, volume = lattice_cuboid(
+        (cx, cy, z_base + 0.5 * peak * 1.1), (hx, hy, 0.5 * peak * 1.1),
+        n_grid, grid_lim, device, per_cell=per_cell, jitter=jitter, seed=seed,
+    )
+    h = _chunked_height(lambda x, y: drift_parts_height(x, y, parts, noise, noise_cell, seed),
+                        position)
+    inside = (position[:, 2] - z_base >= 0.0) & (position[:, 2] - z_base <= h)
+    return position[inside].contiguous(), volume[inside].contiguous()
+
+
+def load_mound(solver, args, center_xy, z_base, radius, height, per_cell=2):
+    """Load particles filling a powder mound (see lattice_mound)."""
+    position, volume = lattice_mound(
+        center_xy, z_base, radius, height, args.n_grid, args.grid_lim,
+        args.device, per_cell=per_cell, jitter=args.jitter, seed=args.seed,
+    )
+    return _load(solver, args, position, volume, per_cell)
+
+
 @scene("sand", "Sand column collapsing onto a sticky floor")
 def sand(solver, args):
     device = args.device
@@ -366,6 +491,57 @@ def bread(solver, args):
     solver.add_bounding_box()
 
 
+@scene("snow", "Powder snow mound pressed by a plate: the dent stays (hardening)")
+def snow(solver, args):
+    """Stomakhin snow. A mound of loose powder on a sticky floor; a flat
+    kinematic plate descends into its middle, compacting the snow beneath
+    it (Jp drops, the material hardens by exp(xi (1 - Jp))), then lifts
+    away. Compacted snow keeps the dent and the hardened plug stays put;
+    the untouched rim stays powder. The same model, driven by the hand
+    boundary instead of a plate, is what run_snowball.py uses."""
+    device = args.device
+    floor_z = 0.15
+    radius, height = 0.10, 0.06
+    load_mound(solver, args, (0.5, 0.5), floor_z, radius, height)
+    solver.set_parameters_dict(
+        {
+            "material": "snow",
+            "E": 3.0e4,          # softer than the paper's 1.4e5: loose powder
+            "nu": 0.2,
+            "theta_c": 1.5e-2,   # low critical compression = powdery
+            "theta_s": 7.5e-3,   # the paper's; smaller and a squeeze extrudes instead of compacting
+            "xi": 10.0,
+            "hardening_max": 30.0,
+            "density": 300.0,
+            "g": [0.0, 0.0, -9.8],
+            "grid_v_damping_scale": 0.9999,
+        },
+        device=device,
+    )
+    solver.finalize_mu_lam_bulk(device=device)
+
+    # a 6 x 6 cm plate, 2 cm thick, pressing 3 cm into the mound at 6 cm/s,
+    # dwelling, then rising clear at 10 cm/s
+    plate_half = [0.03, 0.03, 0.01]
+    z_top = floor_z + height + plate_half[2] + 0.005
+    press_depth, v_down, v_up = 0.035, 0.06, 0.10
+    t_down = press_depth / v_down
+    t_dwell = 0.3
+    t_up = (press_depth + 0.04) / v_up
+    solver.set_velocity_on_cuboid(
+        point=[0.5, 0.5, z_top], size=plate_half, velocity=[0.0, 0.0, -v_down],
+        start_time=0.0, end_time=t_down)
+    solver.set_velocity_on_cuboid(
+        point=[0.5, 0.5, z_top - press_depth], size=plate_half,
+        velocity=[0.0, 0.0, 0.0], start_time=t_down, end_time=t_down + t_dwell)
+    solver.set_velocity_on_cuboid(
+        point=[0.5, 0.5, z_top - press_depth], size=plate_half,
+        velocity=[0.0, 0.0, v_up], start_time=t_down + t_dwell,
+        end_time=t_down + t_dwell + t_up)
+    solver.add_surface_collider((0.0, 0.0, floor_z), (0.0, 0.0, 1.0), "sticky", 0.0)
+    solver.add_bounding_box()
+
+
 def run(args):
     setup = SCENES[args.scene]
 
@@ -387,7 +563,8 @@ def run(args):
             position = position + torch.tensor(args.shift, device=position.device)
             solver.import_particle_x_from_torch(position)
 
-        solver.p2g2p(frame, args.dt, device=args.device)
+        for _ in range(args.substeps):
+            solver.p2g2p(frame, args.dt, device=args.device)
         save(frame)
 
     if args.profile:
@@ -408,6 +585,9 @@ def parse_args(argv=None):
     sim = parser.add_argument_group("simulation")
     sim.add_argument("--frames", type=int, default=100, help="number of frames (100)")
     sim.add_argument("--dt", type=float, default=0.002, help="time step (0.002)")
+    sim.add_argument("--substeps", type=int, default=1,
+                     help="time steps per saved frame (1); stiff materials "
+                     "such as snow need a small dt and many substeps per frame")
     sim.add_argument("--n-grid", type=int, default=100, help="grid resolution (100)")
     sim.add_argument("--grid-lim", type=float, default=1.0, help="domain extent (1.0)")
     sim.add_argument("--device", default="cuda:0", help="warp device (cuda:0)")

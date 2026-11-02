@@ -43,6 +43,48 @@ Per grid node, per sphere (`r` = sphere radius, `dx` = cell size):
   gate — not a spatial mass gate — is what carries the no-adhesion
   guarantee; V1-C1/C3 verify it.
 
+### Penetration recovery (`_push_out`)
+
+The one-sided projection above only stops material from moving *into* a
+shell. Material already inside one was pinned to the shell's velocity by
+the contact branch and carried away as a grab (the docstring's case: a
+hand rotating into snow that the other hand presses against the table,
+measured at about 2400 particles per hand after the cupped pick's turn).
+`coupling.py::_push_out` is the recovery step for it. It runs in the same
+grid post-process pass, right after the per-sphere constraints of a node
+have been applied, in both kernels (`_hand_spheres_collide` and
+`_grouped_spheres_collide`):
+
+- **Which nodes, which spheres.** Only mass-carrying nodes (`grid_m > 0`)
+  and only spheres whose `sticky_flag` is 0. Engaged (glued) spheres are
+  skipped, and a massless node is never pushed.
+- **Which shell.** For every non-sticky sphere the node lies inside, the
+  kernel takes its depth below the sphere's padded surface,
+  `depth = r + max(0, 0.75·dx − r) − |node − c|`, the same outer radius
+  the contact model activates at. The node is assigned to the
+  *shallowest* shell it sits in (the smallest positive depth), and that
+  sphere's outward normal `(node − c) / |node − c|` and velocity are
+  used. The flat kernel searches all spheres; the grouped kernel searches
+  per hand, inside the hand's AABB and then only the links whose AABBs
+  contain the node, and applies the push once for each hand whose shells
+  the node is inside.
+- **Band.** `band = 0.25·dx`. A node within a quarter cell of the surface
+  (`depth ≤ band`) is left alone: that is the resting contact.
+- **Time constant.** `PUSH_TAU = 1/15 s` (two control frames at 30 Hz).
+  The required outward speed is `push = (depth − band) / PUSH_TAU`, so
+  the excess depth would be returned to the band over `PUSH_TAU`.
+- **Action.** With `vn = (v_node − v_sphere) · n` the node's normal
+  velocity relative to the sphere, if `vn < push` the node velocity
+  becomes `v_node + (push − vn)·n`: its outward normal speed relative to
+  the sphere is raised to at least `push`, the tangential velocity is
+  untouched, and a node already leaving faster is untouched. Unlike the
+  contact branch this is not gated on approach; a node deeper than the
+  band is pushed whether it was moving in or out.
+
+The bread demo's flat `HandColliderBC` (`run_tear.py`) registers
+`_hand_spheres_collide`, which shares this code path, so its contact now
+includes the recovery too.
+
 ### The grip bridge (how a pinch actually holds)
 
 Skin glue alone cannot carry a body: the glued interface layer's particles

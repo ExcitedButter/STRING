@@ -30,6 +30,16 @@ class MPMModelStruct:
     plastic_viscosity: float
     softening: float
 
+    ######## for snow (Stomakhin et al. 2013) ####
+    theta_c: float  # critical compression: singular values of F_e >= 1 - theta_c
+    theta_s: float  # critical stretch:     singular values of F_e <= 1 + theta_s
+    hardening_max: float  # cap on exp(xi (1 - Jp)), the compaction stiffening
+    hardening_min: float  # floor on it: plastically stretched (torn) snow stays a soft powder, not stress-free dust
+    theta_s_loose: float  # critical stretch of uncompacted powder (near-cohesionless)
+    sinter_dj: float      # compaction (1 - Jp) over which theta_s ramps from loose to the full value
+    sinter_j0: float      # compaction (1 - Jp) below which the powder does not sinter at all
+    snow_granular: int    # 1: snow yields as a cohesive sand (Drucker-Prager cone + compaction cap), 0: the stretch box
+
     ######## for bread: tensile continuum damage ####
     fracture_strain: wp.array(dtype=float)  # per-particle max principal log strain
     particle_damage: wp.array(dtype=float)  # D in [0,1]; stress scaled by (1 - D)

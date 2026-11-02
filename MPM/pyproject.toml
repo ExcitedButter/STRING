@@ -20,6 +20,7 @@ dependencies = [
     "imageio-ffmpeg>=0.5",
     "scikit-image>=0.22",
     "matplotlib>=3.8",
+    "rtree>=1.0",
 ]
 
 [tool.uv]

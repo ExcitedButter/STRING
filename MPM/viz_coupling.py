@@ -40,15 +40,22 @@ def main():
     writer = iio.get_writer(out, fps=15, codec="libx264", quality=8,
                             macro_block_size=1)
     for k, ply in enumerate(plys[::args.stride]):
-        i = k * args.stride
+        # frame number from the file name (runs saved with --save-every > 1
+        # would otherwise mis-pair particles and hands)
+        i = int(re.search(r"sim_(\d+)\.ply$", os.path.basename(ply)).group(1))
         pts = read_ply(ply)
         hand = os.path.join(args.run_dir, f"hand_{i:06d}.npz")
+        h = np.load(hand) if os.path.exists(hand) else None
         fig = plt.figure(figsize=(7, 6), dpi=110)
         ax = fig.add_subplot(111, projection="3d")
-        ax.scatter(pts[:, 0], pts[:, 1], pts[:, 2], s=4.0, c=pts[:, 2],
-                   cmap="YlOrBr", vmin=0.09, vmax=0.26, linewidths=0)
-        if os.path.exists(hand):
-            h = np.load(hand)
+        if h is not None and "jp" in h.files and len(h["jp"]) == len(pts):
+            # snow: colour by plastic volume ratio (dark = compacted/hardened)
+            ax.scatter(pts[:, 0], pts[:, 1], pts[:, 2], s=4.0, c=h["jp"],
+                       cmap="Blues_r", vmin=0.4, vmax=1.0, linewidths=0)
+        else:
+            ax.scatter(pts[:, 0], pts[:, 1], pts[:, 2], s=4.0, c=pts[:, 2],
+                       cmap="YlOrBr", vmin=0.09, vmax=0.26, linewidths=0)
+        if h is not None:
             cs, rs = h["centers"], h["radii"]
             ax.scatter(cs[:, 0], cs[:, 1], cs[:, 2],
                        s=(rs * 1400) ** 2, c="#3563B8", alpha=0.55,

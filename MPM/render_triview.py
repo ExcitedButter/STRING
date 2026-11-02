@@ -22,6 +22,7 @@ layout changes re-render in a fraction of the first pass.
 import argparse
 import glob
 import json
+import math
 import os
 import re
 import sys
@@ -61,7 +62,7 @@ CRUST_COL = (0.85, 0.47, 0.13)  # orange-brown shell
 BG = (3, 5, 8)
 TEAL = (38, 150, 140)
 FRAME_DT = 1.0 / 30.0  # run_tear saves one frame per 1/30 s of sim time
-CACHE_VERSION = 1  # bump when surface() or the crust split changes
+CACHE_VERSION = 3  # bump when surface(), the crust split or the snow look changes
 
 
 def disable_distance_fog():
@@ -95,12 +96,13 @@ def capsule_crust_mask(p0_cm, shell_cm):
         np.pi * r * r * sq * (2.0 * hl + 4.0 / 3.0 * r))
 
 
-def surface(p_cm, voxel, sigma, level):
+def surface(p_cm, voxel, sigma, level, with_normals=False):
     """Marching-cubes surface of a particle cloud: CIC splat (bincount --
     np.add.at is ~10x slower at 900k points) on a voxel grid anchored to
     absolute coordinates, Gaussian blur, fixed absolute iso level."""
     if len(p_cm) == 0:
-        return np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32)
+        empty = np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32)
+        return empty + (np.zeros((0, 3), np.float32),) if with_normals else empty
     lo = np.floor((p_cm.min(0) - 4 * voxel) / voxel) * voxel
     dims = np.maximum(((p_cm.max(0) + 4 * voxel - lo) / voxel).astype(int) + 2, 8)
     f = (p_cm - lo) / voxel
@@ -119,9 +121,139 @@ def surface(p_cm, voxel, sigma, level):
                                     minlength=grid.size)
     grid = gaussian_filter(grid.reshape(dims).astype(np.float32), sigma)
     if grid.max() <= level:
-        return np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32)
-    v, fc, _, _ = marching_cubes(grid, level=level)
-    return (v * voxel + lo).astype(np.float32), fc.astype(np.int32)
+        empty = np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32)
+        return empty + (np.zeros((0, 3), np.float32),) if with_normals else empty
+    v, fc, nrm, _ = marching_cubes(grid, level=level)
+    v = (v * voxel + lo).astype(np.float32)
+    if with_normals:
+        return v, fc.astype(np.int32), nrm.astype(np.float32)
+    return v, fc.astype(np.int32)
+
+
+def value_noise(pts, cell, seed=3):
+    """Deterministic 3-D value noise in [0, 1] on a `cell`-sized lattice,
+    trilinearly interpolated: a fixed field in space, so a surface that
+    does not move keeps its grain from frame to frame."""
+    q = np.asarray(pts, np.float64) / cell
+    i0 = np.floor(q).astype(np.int64)
+    f = q - i0
+    f = f * f * (3.0 - 2.0 * f)
+
+    def h(ix, iy, iz):
+        n = (ix * 73856093) ^ (iy * 19349663) ^ (iz * 83492791) ^ (seed * 1013904223)
+        n = (n * 2654435761) & 0xFFFFFFFF
+        n = (n ^ (n >> 13)) * 1274126177 & 0xFFFFFFFF
+        return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+
+    out = np.zeros(len(q))
+    for dx in (0, 1):
+        wx = f[:, 0] if dx else 1.0 - f[:, 0]
+        for dy in (0, 1):
+            wy = f[:, 1] if dy else 1.0 - f[:, 1]
+            for dz in (0, 1):
+                wz = f[:, 2] if dz else 1.0 - f[:, 2]
+                out += wx * wy * wz * h(i0[:, 0] + dx, i0[:, 1] + dy, i0[:, 2] + dz)
+    return out
+
+
+def grain(v, n, amp_cm, cells=(0.6, 0.25)):
+    """Snow grain: displace the surface along its normals by two octaves
+    of value noise (`cells`: 0.6 cm and 0.25 cm), +-amp_cm. A smooth blurred
+    iso-surface under a glossy shader reads as plasticine; a matte, finely
+    rough one reads as snow (0.6 cm beads read as foamed plastic: the snow
+    look uses 0.3 / 0.12 cm)."""
+    if len(v) == 0 or amp_cm <= 0:
+        return v
+    d = (value_noise(v, cells[0], 3) - 0.5) + 0.5 * (value_noise(v, cells[1], 11) - 0.5)
+    return (v + (d * 2.0 * amp_cm)[:, None] * n).astype(np.float32)
+
+
+def read_depth_gl(viewer):
+    """Window-space depth of the last frame (row 0 at the top, like
+    read_frame_gl), from the viewer's frame FBO."""
+    import ctypes
+    from newton._src.viewer.viewer_gl import RendererGL
+    gl = RendererGL.gl
+    w, h = viewer.renderer._screen_width, viewer.renderer._screen_height
+    gl.glBindFramebuffer(gl.GL_FRAMEBUFFER, viewer.renderer._frame_fbo)
+    gl.glFinish()
+    buf = (ctypes.c_float * (w * h))()
+    gl.glReadPixels(0, 0, w, h, gl.GL_DEPTH_COMPONENT, gl.GL_FLOAT, buf)
+    gl.glBindFramebuffer(gl.GL_FRAMEBUFFER, 0)
+    return np.frombuffer(buf, dtype=np.float32).reshape(h, w)[::-1].copy()
+
+
+def camera_matrix(viewer, target_cm):
+    """The viewer camera's clip = M [x y z 1] (world cm), as a 4x4; pyglet's
+    Mat4 is column-major, which the probe on the camera's target settles."""
+    V = np.asarray(viewer.camera.get_view_matrix(), np.float64).reshape(4, 4)
+    P = np.asarray(viewer.camera.get_projection_matrix(), np.float64).reshape(4, 4)
+    best = None
+    for M in (P.T @ V.T, P @ V):
+        c = M @ np.append(np.asarray(target_cm, np.float64), 1.0)
+        off = np.hypot(c[0] / c[3], c[1] / c[3])
+        if best is None or off < best[0]:
+            best = (off, M)
+    return best[1]
+
+
+def translucent_snow(bg, d_bg, sn, d_sn, pts_cm, viewer, target_cm, radius_cm, alpha):
+    """Composite the snow as translucent particles. `bg`/`d_bg`: the scene
+    without the snow (colour, window depth), `sn`/`d_sn`: with the snow as
+    opaque lit spheres. Every particle in front of the scene lays opacity
+    `alpha` over the pixels of its disc (radius_cm, perspective-scaled), so
+    n particles along a ray cover 1 - (1 - alpha)^n; the covered colour is
+    the opaque pass's shading where it drew a sphere, else a flat snow
+    white. Pixels the spheres did not reach keep the opaque pass (so the
+    snow's shadows on the table and hands stay)."""
+    H, W = d_bg.shape
+    cam = viewer.camera
+    n_, f_ = float(cam.near), float(cam.far)
+
+    def eye_z(d):   # window depth -> distance along the view axis
+        return 2.0 * f_ * n_ / ((f_ + n_) - (2.0 * d - 1.0) * (f_ - n_))
+
+    M = camera_matrix(viewer, target_cm)
+    p = np.hstack([pts_cm, np.ones((len(pts_cm), 1))]) @ M.T
+    w = p[:, 3]
+    ok = w > 1e-6
+    u = (p[ok, 0] / w[ok] * 0.5 + 0.5) * W
+    v = (0.5 - p[ok, 1] / w[ok] * 0.5) * H
+    z = w[ok]  # eye-space distance (clip w) for a perspective projection
+    inside = (u >= 0) & (u < W) & (v >= 0) & (v < H)
+    u, v, z = u[inside], v[inside], z[inside]
+    iu, iv = u.astype(np.int64), v.astype(np.int64)
+    # in front of what the scene shows there (a hand, the table)?
+    z_scene = eye_z(d_bg[iv, iu].astype(np.float64))
+    front = z - radius_cm < z_scene + 0.05
+    u, v, z = u[front], v[front], z[front]
+    focal = 0.5 * H / math.tan(math.radians(float(cam.fov)) / 2.0)
+    r_px = radius_cm / np.maximum(z, 1e-3) * focal
+    cover = np.zeros(H * W, np.float64)
+    # Gaussian footprints by radius class, each summing to the disc's area
+    for rc in np.unique(np.round(np.clip(r_px, 0.0, 3.0) * 4.0) / 4.0):
+        sel = np.round(np.clip(r_px, 0.0, 3.0) * 4.0) / 4.0 == rc
+        if not sel.any():
+            continue
+        k = max(1, int(math.ceil(rc)))
+        off = np.array([(dx, dy) for dx in range(-k, k + 1) for dy in range(-k, k + 1)], np.float64)
+        s = max(rc * 0.6, 0.35)
+        wgt = np.exp(-(off ** 2).sum(1) / (2 * s * s))
+        wgt *= max(math.pi * rc * rc, 1.0) / wgt.sum()
+        uu, vv = u[sel], v[sel]
+        for (dx, dy), g in zip(off, wgt):
+            px = np.floor(uu + dx).astype(np.int64)
+            py = np.floor(vv + dy).astype(np.int64)
+            m = (px >= 0) & (px < W) & (py >= 0) & (py < H)
+            cover += np.bincount(py[m] * W + px[m], weights=np.full(m.sum(), g), minlength=H * W)
+    a = (1.0 - (1.0 - alpha) ** cover.reshape(H, W))[..., None]
+    bgf, snf = bg.astype(np.float64) / 255.0, sn.astype(np.float64) / 255.0
+    drawn = (d_sn < d_bg - 1e-7)[..., None]        # the opaque pass put a sphere here
+    white = snf[drawn[..., 0]].mean(0) if drawn.any() else np.array([0.93, 0.95, 1.0])
+    base = np.where(drawn, bgf, snf)
+    lit = np.where(drawn, snf, white)
+    out = base * (1.0 - a) + lit * a
+    return (np.clip(out, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
 
 
 def draw_tag(d, x, y, name, fnt, k=1):
@@ -327,6 +459,113 @@ def load_bread_run(run, args):
     return frame_ids, n_frames, joints_at, bread_meshes, right
 
 
+SNOW_COL = (0.93, 0.96, 1.00)   # snow white, a touch cool; matte (roughness 1) in the renderer
+
+
+def load_snow_run(run, args):
+    """A snowball run directory (run_snowball.py): one white surface from
+    all particles, no crust split. Same return shape as load_bread_run."""
+    def by_number(pattern, rx):
+        out = {}
+        for path in glob.glob(os.path.join(run, pattern)):
+            m = re.search(rx, os.path.basename(path))
+            if m:
+                out[int(m.group(1))] = path
+        return out
+
+    plys = by_number("sim_*.ply", r"sim_(\d+)\.ply$")
+    hands = by_number("hand_*.npz", r"hand_(\d+)\.npz$")
+    frame_ids = sorted(set(plys) & set(hands))
+    n_frames = len(frame_ids)
+    h0 = np.load(hands[frame_ids[0]])
+    offset, scale = h0["map_offset"], float(h0["map_scale"])
+
+    def to_cm(p_dom):
+        return ((p_dom - offset) / scale) * 100.0
+
+    p0 = to_cm(read_ply(plys[frame_ids[0]]))
+    # loose powder: spacing from the mound's bounding box fill (half an
+    # ellipsoid fills pi/6 of its box)
+    box = np.prod(p0.max(0) - p0.min(0))
+    spacing = (box * np.pi / 6.0 / len(p0)) ** (1.0 / 3.0)
+    level = args.iso_frac * (args.voxel / spacing) ** 3
+    print(f"[triview] snow: {len(p0)} particles, spacing {spacing:.3f} cm, "
+          f"voxel {args.voxel} cm, iso level {level:.2f}")
+    cache = os.path.join(run, "triview_cache",
+                         f"snow_v{args.voxel:.3f}_s{args.sigma:.2f}_i{args.iso_frac:.2f}")
+    os.makedirs(cache, exist_ok=True)
+
+    def src_id(path):
+        st = os.stat(path)
+        return [os.path.basename(path), st.st_size, st.st_mtime_ns]
+
+    # the snow look: pure white, a little less than matte (the grain then
+    # glints like crystals), finer grain
+    col, rough = ((0.97, 0.98, 1.0), 0.85) if args.snow_look else (SNOW_COL, 1.0)
+    cells, amp = ((0.3, 0.12), 0.05) if args.snow_look else ((0.6, 0.25), args.snow_grain)
+
+    def stamp(i):
+        return json.dumps({"version": CACHE_VERSION, "ply": src_id(plys[i]),
+                           "voxel": args.voxel, "sigma": args.sigma,
+                           "iso_frac": args.iso_frac, "snow": True,
+                           "grain": amp, "cells": cells,
+                           "flakes": bool(args.snow_flakes)}, sort_keys=True)
+
+    def flakes_split(p):
+        """--snow-flakes: grains with fewer than 8 neighbours within two
+        particle spacings are airborne or scattered; they are drawn as
+        (translucent) spheres, the rest as the surface."""
+        from scipy.spatial import cKDTree
+        tree = cKDTree(p)
+        sp = float(np.median(tree.query(p, k=2)[0][:, 1]))
+        cnt = tree.query_ball_point(p, r=2.0 * sp, return_length=True)
+        return cnt >= 8
+
+    def snow_meshes(i):
+        if args.snow_points > 0 and not args.snow_flakes:
+            p = to_cm(read_ply(plys[i]))
+            return [("points", p[p[:, 2] > -0.2])]
+        extra = []
+        if args.snow_flakes:
+            p = to_cm(read_ply(plys[i]))
+            p = p[p[:, 2] > -0.2]
+            dense = flakes_split(p)
+            extra = [("points", p[~dense])]
+        path = os.path.join(cache, f"f{i:04d}.npz")
+        want = stamp(i)
+        try:
+            with np.load(path) as z:
+                if str(z["stamp"]) == want:
+                    return [(z["v0"], z["f0"], col, rough)] + extra
+        except (FileNotFoundError, KeyError, ValueError, OSError,
+                zipfile.BadZipFile):
+            pass
+        p = to_cm(read_ply(plys[i]))
+        p = p[p[:, 2] > -0.2]
+        if args.snow_flakes:
+            p = p[dense]
+        # snow lying on the table: mirror the particles near the plane
+        # across it, so the density field does not fade out at z = 0 and
+        # the surface meets the table with a flat base instead of curling
+        # under (which made the heap read as a ball hovering above the
+        # table). The mirrored half of the mesh lies inside the table box.
+        near = p[:, 2] < 3.0 * args.sigma * args.voxel + 1.0
+        mirror = p[near] * np.array([1.0, 1.0, -1.0], np.float32)
+        v0, f0, n0 = surface(np.vstack([p, mirror]), args.voxel, args.sigma, level,
+                             with_normals=True)
+        v0 = grain(v0, n0, amp, cells)
+        tmp = f"{path}.{os.getpid()}.tmp.npz"
+        np.savez(tmp, v0=v0, f0=f0, stamp=np.array(want))
+        os.replace(tmp, path)
+        return [(v0, f0, col, rough)] + extra
+
+    def joints_at(i):
+        return np.load(hands[i])["joint_q"]
+
+    right = f"IK-planned motion  |  Stomakhin snow, {len(p0) / 1000.0:.0f}k particles"
+    return frame_ids, n_frames, joints_at, snow_meshes, right
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawTextHelpFormatter)
@@ -363,6 +602,31 @@ def main():
     ap.add_argument("--iso-frac", type=float, default=0.5,
                     help="iso level as a fraction of the interior density")
     ap.add_argument("--crust-cm", type=float, default=0.7)
+    ap.add_argument("--snow", action="store_true",
+                    help="a run_snowball.py run: one matte white snow surface "
+                         "with grain instead of the bread crust/crumb split")
+    ap.add_argument("--snow-grain", type=float, default=0.10,
+                    help="snow surface grain amplitude (cm) along the normals")
+    ap.add_argument("--snow-look", action="store_true",
+                    help="light the scene like a snow field (Stomakhin et al. 2013's "
+                         "figures): bright, slightly warm sun, blue-tinted sky ambient "
+                         "and shadows, light grey-blue background, finer grain "
+                         "(0.3 / 0.12 cm cells, +-0.05 cm) on a pure-white surface")
+    ap.add_argument("--look-exposure", type=float, default=1.4,
+                    help="--snow-look: the viewer's exposure (its default 1.6)")
+    ap.add_argument("--snow-points", type=float, default=0.0, metavar="R",
+                    help="draw the snow as one lit sphere of radius R (cm) per particle "
+                         "instead of the reconstructed surface (grains as small as you "
+                         "like; the surface cannot wrap grains below ~2 mm)")
+    ap.add_argument("--snow-flakes", action="store_true",
+                    help="hybrid: the packed snow as the surface, scattered and airborne "
+                         "grains (fewer than 8 neighbours within two spacings) as spheres "
+                         "of --snow-points radius, translucent with --snow-alpha")
+    ap.add_argument("--snow-alpha", type=float, default=0.0, metavar="A",
+                    help="with --snow-points: each particle covers its pixels with opacity "
+                         "A (0.1 = 90%% transparent), so thin spray stays see-through and "
+                         "thick snow adds up to solid; shaded by the opaque sphere pass "
+                         "(translucent_snow)")
     ap.add_argument("--no-shadows", action="store_true")
     ap.add_argument("--shadow-extents", type=float, default=220.0,
                     help="half-size (cm) of the camera-centered shadow box")
@@ -406,12 +670,20 @@ def main():
         frame_dt = FRAME_DT
         guides_at = None
         phase_at = lambda i: ""  # noqa: E731
-        (frame_ids, n_frames, joints_at, bread_meshes,
-         right_default) = load_bread_run(run, args)
-        caption_default = (
-            "Simulation: keyframe-authored grasp, lift and tear; bread is a "
-            "CD-MPM phase-field fracture solid.   YAM arms: recorded "
-            "joint-space trajectory replay.")
+        if args.snow:
+            (frame_ids, n_frames, joints_at, bread_meshes,
+             right_default) = load_snow_run(run, args)
+            caption_default = (
+                "Simulation: IK-planned plunge, scoop, lift, squeeze, roll into the clasp, press, set down "
+                "and pat; snow is a Stomakhin elastoplastic solid with compaction hardening and sintering.  "
+                "YAM arms: planned joint-space trajectory replay.")
+        else:
+            (frame_ids, n_frames, joints_at, bread_meshes,
+             right_default) = load_bread_run(run, args)
+            caption_default = (
+                "Simulation: keyframe-authored grasp, lift and tear; bread is a "
+                "CD-MPM phase-field fracture solid.   YAM arms: recorded "
+                "joint-space trajectory replay.")
 
     disable_distance_fog()
     pw, ph = args.panel
@@ -438,18 +710,39 @@ def main():
         rnd.shadow_extents = args.shadow_extents
     except AttributeError:
         rnd._shadow_extents = args.shadow_extents
+    if args.snow_look:
+        # a snow field: the sun bright and a touch warm, the sky ambient
+        # (and so the shadows) blue, a light grey-blue sky behind, softer
+        # shadow edges. The viewer's ambient is a sky/ground hemisphere
+        # times the albedo, its direct light Cook-Torrance, ACES-mapped.
+        # (the viewer clears to sky_upper, whatever background_color says)
+        rnd.sky_upper = rnd.sky_lower = rnd.background_color = (0.78, 0.81, 0.86)
+        rnd.ambient_sky = (0.50, 0.60, 0.86)
+        rnd.ambient_ground = (0.30, 0.33, 0.44)
+        rnd._light_color = (0.92, 0.90, 0.86)
+        rnd.exposure = args.look_exposure
+        rnd.shadow_radius = 5.0
     viewer.begin_frame(0.0)  # pipeline warm-up: the first end_frame is blank
     viewer.log_state(bench.state)
     viewer.end_frame()
 
-    MAX_V, MAX_F = 600000, 1200000
+    # a grainy snow surface (voxel 0.15 cm, sigma 0.7) of 330k particles is
+    # ~1.5M vertices
+    MAX_V, MAX_F = 2000000, 4000000
 
     def render_views(i):
         bench.joint_q[:] = joints_at(i)
         bench._fk()
         meshes = bread_meshes(i)
+        # ("points", p_cm) entries: particles drawn as spheres (--snow-points)
+        pts_np = [np.ascontiguousarray(m[1], dtype=np.float32) for m in meshes if isinstance(m[0], str)]
+        points = [wp.array(p, dtype=wp.vec3) for p in pts_np]
         padded = []
-        for v, f, col in meshes:
+        for m in meshes:
+            if isinstance(m[0], str):
+                continue
+            v, f, col = m[:3]
+            rough = m[3] if len(m) > 3 else 0.85
             if len(v) > MAX_V or len(f) > MAX_F:
                 raise RuntimeError(f"surface too dense: {len(v)} v {len(f)} f")
             if len(v) == 0:
@@ -457,30 +750,50 @@ def main():
             vp = np.repeat(v[:1], MAX_V, axis=0); vp[: len(v)] = v
             fp = np.zeros((MAX_F, 3), np.int32); fp[: len(f)] = f
             padded.append((wp.array(vp, dtype=wp.vec3),
-                           wp.array(fp.flatten(), dtype=wp.int32), col))
+                           wp.array(fp.flatten(), dtype=wp.int32), col, rough))
         boxes = [(wp.array(np.ascontiguousarray(v, dtype=np.float32), dtype=wp.vec3),
                   wp.array(f.flatten(), dtype=wp.int32), col)
                  for v, f, col in (guides_at(i) if guides_at else [])]
         out = []
-        for cam in cams:
-            viewer.set_camera(*look_at(cam["pos"], cam["target"]))
-            viewer.camera.fov = float(cam["fov"])
+        def draw(hide_points):
             viewer.begin_frame(i * frame_dt)
             viewer.log_state(bench.state)
-            for k, (vw, fw, col) in enumerate(padded):
+            for k, (vw, fw, col, rough) in enumerate(padded):
                 name = f"/bread{k}"
                 q = viewer._qualify(name) if hasattr(viewer, "_qualify") else name
                 if q in getattr(viewer, "objects", {}):
                     # MeshGL uploads indices only once; marching cubes changes
                     # topology every frame, so force the re-upload
                     viewer.objects[q].indices = None
-                viewer.log_mesh(name, vw, fw, color=col, roughness=0.85,
-                                backface_culling=False)
+                viewer.log_mesh(name, vw, fw, color=col, roughness=rough,
+                                metallic=0.0, backface_culling=False)
             for k, (vw, fw, col) in enumerate(boxes):
                 viewer.log_mesh(f"/guide{k}", vw, fw, color=col, roughness=0.9,
                                 backface_culling=False)
+            for k, pw_ in enumerate(points):
+                if hide_points:
+                    viewer.log_points(f"/snow{k}", None)
+                    continue
+                # (this viewer takes only per-point colour arrays)
+                col = wp.array(np.tile(np.array([SNOW_COL], np.float32), (len(pw_), 1)),
+                               dtype=wp.vec3)
+                viewer.log_points(f"/snow{k}", pw_, radii=args.snow_points, colors=col)
             viewer.end_frame()
-            im = Image.fromarray(read_frame_gl(viewer))
+
+        translucent = args.snow_alpha > 0 and len(points) > 0
+        for cam in cams:
+            viewer.set_camera(*look_at(cam["pos"], cam["target"]))
+            viewer.camera.fov = float(cam["fov"])
+            if translucent:
+                draw(hide_points=True)      # what lies behind the snow
+                bg, d_bg = read_frame_gl(viewer), read_depth_gl(viewer)
+            draw(hide_points=False)
+            frame = read_frame_gl(viewer)
+            if translucent:
+                frame = translucent_snow(bg, d_bg, frame, read_depth_gl(viewer),
+                                         np.vstack(pts_np), viewer, cam["target"],
+                                         args.snow_points, args.snow_alpha)
+            im = Image.fromarray(frame)
             if args.ss > 1:
                 im = im.resize((vw_, vh_), Image.LANCZOS)
             out.append(im)

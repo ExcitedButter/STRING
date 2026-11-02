@@ -62,6 +62,17 @@ class MPM_Simulator_WARP:
         )
         self.mpm_model.damage_alpha = 30.0
         self.mpm_model.damage_eta = 0.01
+        # snow defaults: the paper's reference snow (Stomakhin et al. 2013)
+        self.mpm_model.theta_c = 2.5e-2
+        self.mpm_model.theta_s = 7.5e-3
+        self.mpm_model.xi = 10.0
+        self.mpm_model.hardening = 0
+        self.mpm_model.hardening_max = 50.0
+        self.mpm_model.hardening_min = 0.1
+        self.mpm_model.theta_s_loose = 7.5e-3  # = theta_s: no sintering unless asked
+        self.mpm_model.sinter_dj = 0.0
+        self.mpm_model.sinter_j0 = 0.0
+        self.mpm_model.snow_granular = 0  # the paper's stretch box unless asked
         self.mpm_model.friction_angle = 25.0
         sin_phi = wp.sin(self.mpm_model.friction_angle / 180.0 * 3.14159265)
         self.mpm_model.alpha = wp.sqrt(2.0 / 3.0) * 2.0 * sin_phi / (3.0 - sin_phi)
@@ -202,6 +213,12 @@ class MPM_Simulator_WARP:
         self.mpm_state.particle_vol = wp.from_numpy(
             particle_volume, dtype=float, device=device
         )
+        wp.launch(
+            kernel=set_value_to_float_array,
+            dim=self.n_particles,
+            inputs=[self.mpm_state.particle_Jp, 1.0],
+            device=device,
+        )
 
         print("Particles initialized from sampling file.")
         print("Total particles: ", self.n_particles)
@@ -252,6 +269,14 @@ class MPM_Simulator_WARP:
             device=device,
         )
         # initial trial deformation gradient is set to identity
+
+        # plastic volume ratio Jp = 1: no compaction yet (snow hardening)
+        wp.launch(
+            kernel=set_value_to_float_array,
+            dim=self.n_particles,
+            inputs=[self.mpm_state.particle_Jp, 1.0],
+            device=device,
+        )
 
         print("Particles initialized from torch data.")
         print("Total particles: ", self.n_particles)
@@ -365,6 +390,22 @@ class MPM_Simulator_WARP:
             self.mpm_model.hardening = kwargs["hardening"]
         if "xi" in kwargs:
             self.mpm_model.xi = kwargs["xi"]
+        if "theta_c" in kwargs:
+            self.mpm_model.theta_c = kwargs["theta_c"]
+        if "theta_s" in kwargs:
+            self.mpm_model.theta_s = kwargs["theta_s"]
+        if "hardening_max" in kwargs:
+            self.mpm_model.hardening_max = kwargs["hardening_max"]
+        if "hardening_min" in kwargs:
+            self.mpm_model.hardening_min = kwargs["hardening_min"]
+        if "theta_s_loose" in kwargs:
+            self.mpm_model.theta_s_loose = kwargs["theta_s_loose"]
+        if "sinter_dj" in kwargs:
+            self.mpm_model.sinter_dj = kwargs["sinter_dj"]
+        if "sinter_j0" in kwargs:
+            self.mpm_model.sinter_j0 = kwargs["sinter_j0"]
+        if "snow_granular" in kwargs:
+            self.mpm_model.snow_granular = int(kwargs["snow_granular"])
         if "friction_angle" in kwargs:
             self.mpm_model.friction_angle = kwargs["friction_angle"]
             sin_phi = wp.sin(self.mpm_model.friction_angle / 180.0 * 3.14159265)

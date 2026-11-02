@@ -373,6 +373,116 @@ def kirchoff_stress_cdmpm(
     return g * tau_dev + tau_vol
 
 
+# Snow (Stomakhin et al., "A material point method for snow simulation",
+# SIGGRAPH 2013). Multiplicative split F = F_e F_p. The elastic singular
+# values are clamped to [1 - theta_c, 1 + theta_s]; whatever is clamped away
+# goes into the plastic part, tracked by its determinant Jp. Compaction
+# (Jp < 1) hardens the material: mu, lam scale by exp(xi (1 - Jp)), capped
+# at hardening_max. Loose powder (Jp ~ 1) therefore flows and crumbles,
+# while snow squeezed into a ball stiffens and holds together -- the stress
+# is the fixed-corotated model, which carries tension up to theta_s, so
+# compacted particles cohere.
+@wp.func
+def snow_hardening(model: MPMModelStruct, Jp: float):
+    return wp.clamp(wp.exp(model.xi * (1.0 - Jp)), model.hardening_min, model.hardening_max)
+
+
+# Sintering: loose powder has almost no tensile strength (a handful parts
+# from the drift), compacted snow has the paper's. The critical stretch
+# ramps from theta_s_loose to theta_s over `sinter_dj` of compaction past
+# `sinter_j0`, so a packed ball coheres while the drift it was taken from
+# does not come along -- and snow only nudged a few percent stays powder
+# (with j0 = 0 a 3 % compaction already gave 15x the loose cohesion and the
+# loose snow under the lifted cup hung as a strand). With sinter_dj = 0
+# this is the plain model.
+@wp.func
+def snow_theta_s(model: MPMModelStruct, Jp: float):
+    if model.sinter_dj <= 0.0:
+        return model.theta_s
+    s = wp.clamp((1.0 - Jp - model.sinter_j0) / model.sinter_dj, 0.0, 1.0)
+    return model.theta_s_loose + (model.theta_s - model.theta_s_loose) * s
+
+
+@wp.func
+def snow_return_mapping(
+    F_trial: wp.mat33, state: MPMStateStruct, model: MPMModelStruct, p: int
+):
+    U = wp.mat33(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    V = wp.mat33(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    sig = wp.vec3(0.0)
+    wp.svd3(F_trial, U, sig, V)
+    lo = 1.0 - model.theta_c
+    hi = 1.0 + snow_theta_s(model, state.particle_Jp[p])
+    sig_c = wp.vec3(
+        wp.clamp(sig[0], lo, hi), wp.clamp(sig[1], lo, hi), wp.clamp(sig[2], lo, hi)
+    )
+    # the clamped-away stretch is plastic: Jp_new = Jp * det(sig) / det(sig_c)
+    J_trial = sig[0] * sig[1] * sig[2]
+    J_e = sig_c[0] * sig_c[1] * sig_c[2]
+    Jp = state.particle_Jp[p] * J_trial / J_e
+    # keep Jp in a sane range: a flipped or collapsed trial F must not poison
+    # the hardening for the rest of the run
+    state.particle_Jp[p] = wp.clamp(Jp, 0.05, 20.0)
+    return U * wp.diag(sig_c) * wp.transpose(V)
+
+
+# Granular snow (snow_granular = 1): loose powder yields like a cohesive
+# sand, packed snow like a sintered solid. In the log principal strains e of
+# F_e: a compaction cap -- volumetric compression past 3 log(1 - theta_c) is
+# plastic and lowers Jp, which stiffens the snow by snow_hardening as in the
+# box model; a Drucker-Prager cone (Klar et al. 2016, friction from
+# model.alpha) whose apex is moved into tension by a cohesion equal to the
+# sintered critical stretch snow_theta_s(Jp), so loose powder barely coheres
+# and packed snow holds together; and tension past the apex projects onto
+# it -- the grains separate. The box clamps each stretch alone, so loose
+# powder pulled apart draws out plastically without limit into strands and
+# skirts (reads as sticky); here the separated volume goes back into Jp
+# (dilation loosens, capped at the loose state).
+@wp.func
+def snow_granular_return_mapping(
+    F_trial: wp.mat33, state: MPMStateStruct, model: MPMModelStruct, p: int
+):
+    U = wp.mat33(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    V = wp.mat33(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    sig = wp.vec3(0.0)
+    wp.svd3(F_trial, U, sig, V)
+    e = wp.vec3(
+        wp.log(wp.max(sig[0], 1e-6)), wp.log(wp.max(sig[1], 1e-6)), wp.log(wp.max(sig[2], 1e-6))
+    )
+    Jp = state.particle_Jp[p]
+    tr = e[0] + e[1] + e[2]
+    cap = 3.0 * wp.log(1.0 - model.theta_c)
+    if tr < cap:
+        d = tr - cap
+        e = e - wp.vec3(d / 3.0, d / 3.0, d / 3.0)
+        Jp = Jp * wp.exp(d)
+        tr = cap
+    c = snow_theta_s(model, Jp)
+    tr_c = tr - 3.0 * c
+    if tr_c > 0.0:
+        e = wp.vec3(c, c, c)
+        Jp = wp.min(Jp * wp.exp(tr_c), wp.max(Jp, 1.0))
+    else:
+        e_hat = e - wp.vec3(tr / 3.0, tr / 3.0, tr / 3.0)
+        n_hat = wp.length(e_hat)
+        dg = n_hat + (3.0 * model.lam[p] + 2.0 * model.mu[p]) / (2.0 * model.mu[p]) * tr_c * model.alpha
+        if dg > 0.0 and n_hat > 1e-12:
+            e = e - e_hat * (dg / n_hat)
+    state.particle_Jp[p] = wp.clamp(Jp, 0.05, 20.0)
+    return U * wp.diag(wp.vec3(wp.exp(e[0]), wp.exp(e[1]), wp.exp(e[2]))) * wp.transpose(V)
+
+
+@wp.func
+def kirchoff_stress_snow(
+    F: wp.mat33, U: wp.mat33, V: wp.mat33, J: float, mu: float, lam: float,
+    h: float
+):
+    # fixed corotated with hardened Lame parameters
+    R = U * wp.transpose(V)
+    id = wp.mat33(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
+    return 2.0 * h * mu * (F - R) * wp.transpose(F) + id * h * lam * J * (J - 1.0)
+
+
 # for toothpaste
 @wp.func
 def viscoplasticity_return_mapping_with_StVK(
@@ -665,6 +775,15 @@ def compute_stress_from_F_trial(
             state.particle_F[p] = viscoplasticity_return_mapping_with_StVK(
                 state.particle_F_trial[p], model, p, dt
             )
+        elif model.material == 4:  # snow
+            if model.snow_granular == 1:
+                state.particle_F[p] = snow_granular_return_mapping(
+                    state.particle_F_trial[p], state, model, p
+                )
+            else:
+                state.particle_F[p] = snow_return_mapping(
+                    state.particle_F_trial[p], state, model, p
+                )
         elif model.material == 5:
             state.particle_F[p] = von_mises_return_mapping_with_damage(
                 state.particle_F_trial[p], model, p
@@ -698,6 +817,17 @@ def compute_stress_from_F_trial(
                 state.particle_F[p], U, sig, J, model.mu[p], model.lam[p],
                 model.particle_damage[p]
             )
+        if model.material == 4:
+            if model.snow_granular == 1:
+                # the cone lives in Hencky strain: its stress, hardened
+                stress = snow_hardening(model, state.particle_Jp[p]) * kirchoff_stress_drucker_prager(
+                    state.particle_F[p], U, V, sig, model.mu[p], model.lam[p]
+                )
+            else:
+                stress = kirchoff_stress_snow(
+                    state.particle_F[p], U, V, J, model.mu[p], model.lam[p],
+                    snow_hardening(model, state.particle_Jp[p])
+                )
         if model.material == 1:
             stress = kirchoff_stress_StVK(
                 state.particle_F[p], U, V, sig, model.mu[p], model.lam[p]

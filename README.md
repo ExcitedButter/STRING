@@ -1,17 +1,18 @@
 # cleave
 
-Two simulation demos of the dual YAM arm + Sharpa hand rig, sharing one environment.
+Three simulation demos of the dual YAM arm + Sharpa hand rig, sharing one environment.
 
 | folder | what | solver |
 | --- | --- | --- |
 | `FEM/` | riffle-shuffling 54 playing cards | C++/CUDA barrier-free augmented-Lagrangian contact solver (cards are shells) |
-| `MPM/` | tearing a loaf of bread | Material Point Method in NVIDIA Warp (CD-MPM phase-field fracture) |
+| `MPM/` | tearing a loaf of bread; making a snowball | Material Point Method in NVIDIA Warp (CD-MPM phase-field fracture; Stomakhin elastoplastic snow) |
 
-Each folder has its own README with the details. In both, the hands replay a precomputed trajectory
+Each folder has its own README with the details. In all of them, the hands replay a precomputed trajectory
 and drive the simulated object one way (the object does not push back on the robot).
 
 `FEM/` is a copy of https://github.com/ZiXuanVickyLu/sharpa_hand_demo (commit 442f7ef, MIT; third-party
-parts keep their own licenses, see `FEM/THIRD_PARTY_NOTICES.md`). `MPM/` is a copy of the `mpm-sim` project.
+parts keep their own licenses, see `FEM/THIRD_PARTY_NOTICES.md`). `MPM/` is a copy of the `mpm-sim` project
+(bread tear and snowball demos, November 2026).
 
 ## Environment
 
@@ -61,3 +62,20 @@ python render_triview.py outputs/tear_128 --isolated
 ```
 
 `--n-grid 64` runs in under a minute; the reference run is `--n-grid 384 --dt 3.5e-5` (about 24 GB of GPU memory).
+
+## MPM: snowball
+
+```bash
+cd MPM
+python run_snowball.py --gesture hold --n-grid 192 --per-cell 3 \
+    --motion assets/snowball/motion.npz --theta-s-loose 6e-4 --sinter-j0 0.05 --sinter-dj 0.10 \
+    --place-dx 0 --place-dy -0.10 --out outputs/snowball_192
+python render_triview.py outputs/snowball_192 --out outputs/snowball_192/snowball_close.mp4 \
+    --cams assets/snowball/cams_hold_close.json --snow --snow-look --voxel 0.15 --sigma 1.0 --iso-frac 0.5
+```
+
+This is the reference run (192³ grid, 27 particles per cell, 570k particles, 1977 frames = 65.9 s of motion):
+about 2 h and 18 GB of output on an RTX 3090 Ti. `--n-grid 64` is a quick check (about 50 min; it runs through but fails the S3c/S3d ball gates, whose clamps are tuned for 192³). The high-resolution variant is
+the same command with `--per-cell 6` (8x the particles, 4.56 M; about 7 h and 19 GB of GPU memory on the
+3090 Ti, about 145 GB of output). The run ends with its verdict table and exits 0 only on a full pass. The motion
+was planned by `snow_plan.py`; `MPM/README.md` has the planner command, the stills and the ball close-up.
