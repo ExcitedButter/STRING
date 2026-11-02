@@ -426,9 +426,10 @@ at the end of plunge, scoop, lift, cupped, clasped, press1 and lower).
 The shipped file was planned with `--prefix-motion` on an earlier motion
 that is not in the repo: its first 1665 frames were reused and only the tail
 from `lift_p` on was re-solved. Without `--prefix-motion` every frame is re-solved
-and the result can differ from the asset at the 1e-9 level that `--resume`
-checks, so plan from scratch for a new run but replay the asset to reproduce
-the reference. The asset is the copy the reference run re-wrote at its end
+(about 25 min on the CPU); on the reference machine that reproduced the asset
+exactly (all 1977 frames bit-identical), but another CPU or library build may
+differ at the 1e-9 level that `--resume` checks, so replay the asset to
+reproduce the reference. The asset is the copy the reference run re-wrote at its end
 (keys `joint_q` (1977 × 56), `fps` 30, `phase`, `rows`); the planner's own
 output adds a `scene` key that nothing reads.
 

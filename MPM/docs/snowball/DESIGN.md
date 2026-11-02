@@ -640,9 +640,11 @@ The delivered motion was planned with `--prefix-motion
 outputs/snowball_pat_v9/motion.npz` added: the planner reused that
 motion's 1665 leading frames (through `hold_x2`) and re-solved only
 `lift_p` to `end`. Planned from scratch, the command above re-solves every
-frame and can differ from the delivered joint rows at the 1e-9 level the
-resume check enforces, so it reproduces the gesture, not a byte-identical
-replay. `assets/snowball/motion.npz` is that planner output as the run
+frame; on the machine of the reference run that reproduced the delivered
+motion exactly (all 1977 joint rows, phases and targets bit-identical,
+checked 2 Nov 2026, about 25 min on the CPU). Another CPU or library build
+may differ at the 1e-9 level the resume check enforces, so replay the asset
+to reproduce the reference. `assets/snowball/motion.npz` is that planner output as the run
 wrote it back: the planner's `joint_q`, `fps`, `phase` and `rows` arrays
 (1977 frames, 77 phases), without the planner's informational `scene`
 key, which nothing reads. In the planner `--place-dx`/`--place-dy` are the
