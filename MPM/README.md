@@ -43,8 +43,8 @@ Stomakhin et al., *A Material Point Method for Snow Simulation* (SIGGRAPH
   about three minutes, 64³ about twenty seconds. The snowball reference run
   (192³, `--per-cell 3`, 570k particles) took about 2 h on an RTX 3090 Ti and
   writes about 18 GB; its high-resolution variant (`--per-cell 6`, 4.6M
-  particles) takes about 7 h, uses about 19 GB of GPU memory and writes about
-  145 GB. Rendering the snowball video adds a 25 GB (24 GiB) surface cache.
+  particles) took 6.2 h, used about 19 GB of GPU memory and wrote 147 GB.
+  Rendering the snowball video adds a 25 GB (24 GiB) surface cache.
 - Python >= 3.10.
 - Headless OpenGL (EGL) for the renderers.
 
@@ -330,10 +330,10 @@ uv run python run_snowball.py --gesture hold --n-grid 192 --per-cell 6 \
     --place-dx 0 --place-dy -0.10 --out outputs/snowball_192_pc6
 ```
 
-Measured on the RTX 3090 Ti: 4,564,288 particles, about 12.5 s per frame so
-far (frames 0-120, before contact; about 7 h for the 1977 frames), about
-19 GB of GPU memory, about 145 GB of output (55 MB per PLY, 18 MB per NPZ).
-At this density the fragment analysis
+Measured on the RTX 3090 Ti: 4,564,288 particles (0.87 mm apart), 6.2 h for
+the 1977 frames (11.3 s per frame on average; 12.5 s before contact, 11.3 s
+with the snow in the hands), about 19 GB of GPU memory, 147 GB of output
+(55 MB per PLY, 18 MB per NPZ). At this density the fragment analysis
 behind the gates (the handful, the H gates, S3) runs on a random 1-in-8
 subsample of the particles: the bond radius is a fixed length, 2.2 × dx/2,
 tuned at 27 particles per cell, and at 216 per cell every particle has
@@ -341,9 +341,21 @@ about 1200 neighbours within it. The drift sampler evaluates its noise
 height field in chunks (about 280M lattice points at this density exceeded
 the 24 GB GPU). Neither changes a `--per-cell 3` run: the subsample stride
 is 1 there (the analysis runs on every particle), and the chunked evaluation
-is pointwise, so it gives the same drift. Results: see below.
+is pointwise, so it gives the same drift.
 
-<!-- HIRES_RESULTS -->
+The high-resolution run passed all 15 gates too; the [gate table](#gates)
+lists both runs side by side. The finer sampling changes the ball's shape
+more than anything else: it comes out rounder, 5.5 × 5.6 × 6.7 cm (aspect
+1.21 against 1.40 at the reference density), its centroid ends 3.9 cm from
+the carry target (4.9 cm) and it rests on 1.6 cm of carried bed snow
+(0.9 cm). The compaction and holding figures agree to within about a
+percent: the handful is 922,239 particles, again 20.2 % of the snow, with a
+median Jp of 0.069 (0.063), 97.6 % hardened (97.5 %), 98.7 % in one fragment
+(98.5 %) and 838 cm³ held after the pick (836 cm³). The hand gates S5a and
+S5b are identical because the motion is the same. Its video renders with the
+same flags as the reference (the 0.87 mm spacing is finer than the 0.15 cm
+voxel): the first pass took 57 min, the ball close-up 11 min, with a 22 GB
+(21 GiB) cache; see [Rendering the snowball](#rendering-the-snowball).
 
 A quick check at low resolution runs the same flags and motion on a coarser
 grid:
@@ -365,27 +377,34 @@ carried), so it exits 1.
 ### Gates
 
 The run judges the snow gates S1-S6 at the end and the hold gates H1-H3 at
-phase ends. The reference run passed all 15 lines:
+phase ends. Both 192³ runs passed all 15 lines (the reference run with
+`--per-cell 3`, the high-resolution run with `--per-cell 6`):
 
-| gate | criterion | measured | bound |
-|---|---|---|---|
-| S1a | median Jp of the handful at the last frame | 0.0629 | <= 0.90 |
-| S1b | share of the handful hardened >= 4.5× (Jp < 0.85) | 0.9750 | >= 0.30 |
-| S2 | share of the other snow lifted > 3 cm above the drift's peak with the handful | 0.0000 | <= 0.03 |
-| S3a | share of the handful in its largest bonded fragment at the end | 0.9854 | >= 0.80 |
-| S3b | bottom (2nd percentile) of that fragment above the table, m | 0.0093 | in [-0.005, 0.045] |
-| S3c | the ball's xy displacement since the lift vs the carry target, m | 0.0492 | < 0.10 |
-| S3d | aspect of the fragment's 2nd-98th percentile extents | 1.3963 | <= 2.0 |
-| S4 | share of all snow above the drift's peak + 3 cm at the end (on the withdrawn hands) | 0.0000 | < 0.01 |
-| S5a | lowest hand-mesh vertex above the table over all frames, cm | 0.0543 | >= 0 |
-| S5b | hand-hand mesh gap over all frames, cm | 0.1523 | > 0 |
-| S6 | drift centroid motion between the settle and first contact, m | 0.0001 | < 0.001 |
-| H1 | loose snow held free of the table when the pick ends (frame 275), cm³ | 836.4 | >= 150 |
-| H2 | share of it still held at the end of `cupped` (frame 305) | 0.9969 | >= 0.85 |
-| H2b | snow-contact area of the smaller palm at `cupped`, cm² | 343.8 | >= 10 |
-| H3 | minimum share held at every phase end after `cupped` and before `lower` | 0.9771 | >= 0.80 |
+| gate | criterion | reference | `--per-cell 6` | bound |
+|---|---|---|---|---|
+| S1a | median Jp of the handful at the last frame | 0.0629 | 0.0688 | <= 0.90 |
+| S1b | share of the handful hardened >= 4.5× (Jp < 0.85) | 0.9750 | 0.9761 | >= 0.30 |
+| S2 | share of the other snow lifted > 3 cm above the drift's peak with the handful | 0.0000 | 0.0000 | <= 0.03 |
+| S3a | share of the handful in its largest bonded fragment at the end | 0.9854 | 0.9873 | >= 0.80 |
+| S3b | bottom (2nd percentile) of that fragment above the table, m | 0.0093 | 0.0158 | in [-0.005, 0.045] |
+| S3c | the ball's xy displacement since the lift vs the carry target, m | 0.0492 | 0.0392 | < 0.10 |
+| S3d | aspect of the fragment's 2nd-98th percentile extents | 1.3963 | 1.2097 | <= 2.0 |
+| S4 | share of all snow above the drift's peak + 3 cm at the end (on the withdrawn hands) | 0.0000 | 0.0000 | < 0.01 |
+| S5a | lowest hand-mesh vertex above the table over all frames, cm | 0.0543 | 0.0543 | >= 0 |
+| S5b | hand-hand mesh gap over all frames, cm | 0.1523 | 0.1523 | > 0 |
+| S6 | drift centroid motion between the settle and first contact, m | 0.0001 | 0.0002 | < 0.001 |
+| H1 | loose snow held free of the table when the pick ends (frame 275), cm³ | 836.4 | 838.4 | >= 150 |
+| H2 | share of it still held at the end of `cupped` (frame 305) | 0.9969 | 0.9962 | >= 0.85 |
+| H2b | snow-contact area of the smaller palm at `cupped`, cm² | 343.8 | 343.5 \* | >= 10 |
+| H3 | minimum share held at every phase end after `cupped` and before `lower` | 0.9771 | 0.9774 | >= 0.80 |
 
-In numbers: the handful is 115,302 particles, 20 % of the snow. The finished
+\* H2b counts the particles touching the palm and turns the count into an
+area with a per-particle footprint calibrated at 27 particles per cell. The
+high-resolution run's log printed 2747.7 cm², eight times that, before the
+count was normalised by the particle density (`run_snowball.py`; a no-op at
+`--per-cell 3`); 343.5 cm² is the same count divided by 8.
+
+In numbers, for the reference run: the handful is 115,302 particles, 20 % of the snow. The finished
 ball has a median Jp of 0.063 with 97.5 % of it hardened, 98.5 % in one
 fragment, and measures 4.8 × 6.1 × 6.8 cm (2nd-98th percentile of the main
 fragment, aspect 1.40): a lumpy hand-made ball. It was carried 10 cm toward
@@ -471,6 +490,9 @@ under `$R/triview_cache/`, 25 GB (24 GiB), so the stills and any second
 pass with other cameras or captions take well under a second per frame
 (about 0.4 s from the cache, about 15 min for the whole video). The
 close-up took about 7 min with its own 5 GB cache under the subset folder.
+The high-resolution run (`--per-cell 6`) renders with the same flags; its
+first pass took 57 min (1.7 s per frame), the close-up 11 min, and its
+cache is 22 GB (21 GiB).
 `--frames` takes a
 comma list, not a range, which is why step 3 goes through `subset_run.py`
 (symlinks by default; `--copy` copies). Start with a two-frame test,

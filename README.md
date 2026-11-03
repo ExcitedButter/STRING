@@ -76,6 +76,6 @@ python render_triview.py outputs/snowball_192 --out outputs/snowball_192/snowbal
 
 This is the reference run (192³ grid, 27 particles per cell, 570k particles, 1977 frames = 65.9 s of motion):
 about 2 h and 18 GB of output on an RTX 3090 Ti. `--n-grid 64` is a quick check (about 50 min; it runs through but fails the S3c/S3d ball gates, whose clamps are tuned for 192³). The high-resolution variant is
-the same command with `--per-cell 6` (8x the particles, 4.56 M; about 7 h and 19 GB of GPU memory on the
-3090 Ti, about 145 GB of output). The run ends with its verdict table and exits 0 only on a full pass. The motion
+the same command with `--per-cell 6` (8x the particles, 4.56 M; 6.2 h and about 19 GB of GPU memory on the
+3090 Ti, 147 GB of output; it passes the same 15 gates with a rounder ball, see `MPM/README.md`). The run ends with its verdict table and exits 0 only on a full pass. The motion
 was planned by `snow_plan.py`; `MPM/README.md` has the planner command, the stills and the ball close-up.

@@ -776,3 +776,27 @@ checkpoint, frames 948-1976 in 64 min at 3.8 s/frame, about 2 h in all
   delivered pick (`outputs/snowball_hold_v22/motion.npz`). With the
   checkpoint this is how the tail of the motion was iterated without
   recomputing the pick.
+
+### 6.6 High-resolution check (`--per-cell 6`, 2026-11-02)
+
+The same grid, motion and material with six particles per cell per axis
+(216 per cell, 0.87 mm apart; 4,564,288 particles, 8× the reference)
+passed all 15 gates. The README's gate table lists the two runs side by
+side. The ball comes out rounder (5.5 × 5.6 × 6.7 cm, aspect 1.21 against
+1.40), ends 3.9 cm from the carry target (4.9 cm) and rests 1.6 cm above
+the table (0.9 cm); the compaction, hardening, fragment and holding figures
+agree with the reference to within about a percent (median Jp 0.069 vs
+0.063, 97.6 % vs 97.5 % hardened, 98.7 % vs 98.5 % intact, 838 vs 836 cm³
+held after the pick). Cost on the RTX 3090 Ti: 6.2 h (11.3 s per frame),
+about 19 GB of GPU memory, 147 GB of output; the video rendered with the
+reference flags in 57 min and the ball close-up in 11 min.
+
+Two changes to the analysis code were needed at this density and are
+no-ops at `--per-cell 3`: the drift sampler evaluates its noise height
+field in 2M-point chunks (the 280M-point lattice exceeded the GPU), and
+the fragment analysis behind the gates runs on a random 1-in-8 subsample
+(the bond radius 2.2 × dx/2 is a fixed length; at 216 per cell it holds
+about 1200 neighbours per particle, and the full pair list exhausted 54 GB
+of host memory). H2b's per-particle area footprint, calibrated at 27 per
+cell, is now scaled by the particle-density ratio; the run's log, written
+before that change, printed 2747.7 cm² for it, 8× the 343.5 cm² reported.

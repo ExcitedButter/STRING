@@ -701,8 +701,11 @@ def main():
                             f">= {HOLD_KEEP_CUP:.2f}", k2 >= HOLD_KEEP_CUP))
     # the snow pressed on the palm (the touching band is ~2 lattice layers
     # deep): the left palm once its fingers folded the lump over it, or --
-    # without a fold -- the smaller of the two palms in the cup
-    band = (100.0 * spacing) ** 2 / 2.0
+    # without a fold -- the smaller of the two palms in the cup. The count of
+    # touching particles grows with the particle density, so the area per
+    # particle is calibrated at 27 per cell and scaled by the density ratio
+    # (x1 at --per-cell 3; without it --per-cell 6 reported 8x the area)
+    band = (100.0 * spacing) ** 2 / 2.0 * (27.0 / args.per_cell ** 3)
     if "foldL" in ends:
         a_cm2 = ends["foldL"].get("l palm", 0) * band
         hold_checks.append(("H2b snow on the left palm after the fold (cm2)", a_cm2,
