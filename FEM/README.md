@@ -313,18 +313,33 @@ in contact with a hand. The two hands come within 2.1 cm of each other; every ar
 (the check is against the convex envelope of the generator's simple frame, which the right wrist link grazes by a few
 millimetres at one note, frame 772, within the envelope's margin over the rounded body).
 The clips are `output/demo/harp_play.mp4` (three views side by side) and `harp_play_LEFT.mp4`, `harp_play_FRONT.mp4`,
-`harp_play_RIGHT.mp4`, each with the sound track of `tool/harp_audio.py`; `harp_play.wav` is the track alone. The track is the
-simulated bridge forces and a short, stated chain to a sound pressure: every string's force on its soundboard anchor (plus 0.35
-of the out-of-plane component), weighted by the board's width at the anchor (the board's mobility falls toward its stiff
-treble end), blended at equal power with its time derivative (a compact radiator's pressure follows the board's acceleration),
-sent through six resonances standing for the soundbox, and passed through a soft limiter against release transients (a D5
-plucked near its end pulled 15 N for 1.5 ms against 2 to 6 N for every other note). Measured on the track, the 56 notes'
-levels in the quarter second after each pluck span 11 dB, the 3rd, 4th and 5th octaves 4, 7 and 3 dB under the loudest note:
-the bass is louder, as a harp's is, because its strings pull harder on the board and ring for 6 to 10 s (a harpist damps them
-with the palm; the robot does not), and every note's sound starts 0.07 s after its strum begins, when the fingertip crosses the
-string. Nothing in the track is sampled or sequenced. Before step 0 the strings settle for a second under gravity with their
-losses raised fifty-fold (`strings.settle`): they are built straight, and released from that shape the 47 strings of the
-concert harp hummed at -31 dB for a second before the first note; settled, the largest node speed at step 0 is 1e-6 m/s.
+`harp_play_RIGHT.mp4`, each with the sound track of `tool/harp_sound.py`; `harp_play.wav` is the track alone and
+`harp_play_sound.json` the body model it came from. The track is simulated, not synthesised: the solver records every string's
+force on its soundboard anchor at 48 kHz (`audio.f32`, the bridge force of the simulated string under the fingertip's contact),
+and `harp_sound.py` drives a model of the instrument's body with those forces and takes the sound pressure at a microphone 1 m
+in front of the soundboard. The body: the tapered soundboard of the layout (1.33 m, 50 to 12 cm wide) as an orthotropic
+Kirchhoff plate with its centre bar, thickness 10 to 3 mm, all edges clamped, discretised with Morley triangles (scikit-fem,
+2880 elements) and solved for its 400 modes up to 6 kHz; the air of the soundbox (the measured 29 litres) as a compliance on
+every mode's volume displacement, and the air plug of the five measured sound holes as the mass it works against, which gives
+the harp its T1 / A0 pair; the radiation of the board as a baffled planar source (the Rayleigh integral, every element's
+acceleration at its retarded time) plus the sound holes as a monopole. Three constants are calibrated to Le Carrou's
+measurements of the Camac's body (its T1 and A0 modes at 152.2 and 168.5 Hz with the strings damped, the uncoupled board and
+air frequencies of his identified two-degree-of-freedom model, 162.5 and 166.4 Hz, and that model's drive-point mobility at
+the G2 anchor, 4.4e-3 m/s per N at T1): the board's areal mass, 7.5 times the spruce plate's, because the body's first mode
+carries the box with it (the model's mobility at the G2 anchor comes out at 4.0e-3 at T1 and 5.0e-3 at A0 against the
+identified 4.4e-3 and 0.9e-3: right at T1, five times too mobile at A0); the plate's moduli, scaled so that the board's
+first mode sits at 158 Hz, which makes the plate's effective modulus 40 GPa across the grain, a carbon laminate's number, and
+the Camac's board is a carbon-fibre laminate with maple veneers, a spruce centre bar and an aluminium bar, as the thesis
+describes it; and the cavity's compliance, 1.6 times the rigid box's, standing for the give of the plywood back. The
+calibrated model's coupled modes come out at 152.0 and 168.1 Hz, with the measured dampings 2.3 % and 1.4 % on them and 2 % on
+the other modes; the plate's higher modes are its own. Measured on the track: the pressure peaks at 0.61 Pa (90 dB SPL)
+with an RMS of 0.08 Pa (72 dB) at 1 m, a harp's level in a room; the first second is silence; the notes' levels in the quarter
+second after each pluck span 32 dB, the 3rd, 4th and 5th octaves averaging 71, 63 and 68 dB SPL: the body is a resonant
+thing and plays favourites among the notes, as a real body does, and the bass carries the most because its strings pull
+hardest and sit on the T1 / A0 pair. The plain weighted sum of the forces is still available as `--sound mix`
+(`tool/harp_audio.py`). Before step 0 the strings settle for a second under gravity with their losses raised fifty-fold
+(`strings.settle`): they are built straight, and released from that shape the 47 strings hummed at -31 dB for a second
+before the first note.
 
 ```bash
 uv run python tool/gen_harp.py --blender /path/to/blender                            # asset/harp: the Blender frame, strings, layout; harp_rest / harp_pluck configs
@@ -367,8 +382,8 @@ CMakeLists.txt CMakePresets.json cmake/   build system (presets: release, releas
 ext/        vendored HouGeoIO (bgeo I/O), cnpy, warp_svd; FetchContent for the rest
 src/        the solver: core, ccd, geometry, scene, gpu, fem, contact, linsys, solver, io; strings (the harp's vibrating strings)
 app/        cs_run (headless), cs_view (viewer), config/ (the demo scenes)
-tool/       scene generators and analysis scripts (gen_harp / blender_harp / analyze_harp / harp_audio / render_harp for the harp;
-            bake_hand_motion bakes any recording into colliders; make_restart_variant also carries a plastic bending state); ik/ (the motion generators), robot/ (the robot model loader),
+tool/       scene generators and analysis scripts (gen_harp / blender_harp / analyze_harp / harp_sound / harp_audio / render_harp for the
+            harp; bake_hand_motion bakes any recording into colliders; make_restart_variant also carries a plastic bending state); ik/ (the motion generators), robot/ (the robot model loader),
             render/ (the clip renderer's modules); pyproject.toml at the root declares their Python environment
 asset/      meshes and keyframes of the demos
 doc/        the math and implementation specifications, the acceleration guide, references

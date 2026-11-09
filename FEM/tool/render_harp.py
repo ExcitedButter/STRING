@@ -9,8 +9,9 @@ Needs the Python environment of pyproject.toml and a GPU with EGL:
 
 Without --sim (the plectrum tests) the robot is left out and the colliders of x_<step>.npy are drawn instead. The strings
 are drawn --string-radius mm thick (their real radius is 0.25-0.8 mm: invisible at video resolution), C strings red and
-F strings blue as on a real harp. --audio synthesises the sound track from the run's bridge-force recording
-(tool/harp_audio.py) and muxes it into every clip. Cameras from --cams, asset/harp/cams.json or the built-in set (cm)."""
+F strings blue as on a real harp. --audio makes the sound track from the run's bridge-force recording
+(tool/harp_sound.py: the soundboard, the cavity and the radiation simulated; --sound mix for the plain weighted force sum of
+tool/harp_audio.py) and muxes it into every clip. Cameras from --cams, asset/harp/cams.json or the built-in set (cm)."""
 import argparse, json, os, re, subprocess, sys
 import numpy as np
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), d) for d in ("render", "robot", "")]
@@ -101,7 +102,8 @@ def main():
     ap.add_argument("--isolated", action="store_true"); ap.add_argument("--iso-size", type=int, nargs=2, default=[1280, 680])
     ap.add_argument("--no-labels", action="store_true"); ap.add_argument("--fps", type=float, default=None, help="default: 1 / (dt * save_every)")
     ap.add_argument("--near", type=float, default=5.0); ap.add_argument("--string-radius", type=float, default=1.2, help="mm, drawn")
-    ap.add_argument("--audio", action="store_true", help="synthesise the sound from the run's bridge forces and mux it into the clips")
+    ap.add_argument("--audio", action="store_true", help="make the sound track from the run's bridge forces and mux it into the clips")
+    ap.add_argument("--sound", default="simulated", choices=["simulated", "mix"], help="simulated: tool/harp_sound.py, the soundboard, cavity and radiation simulated (default); mix: tool/harp_audio.py, the weighted force sum")
     ap.add_argument("--title", default="YAM + SHARPA  ·  playing the concert harp, simulated strings"); ap.add_argument("--case-id", default="08")
     a = ap.parse_args()
     cfg = json.load(open(a.config)); n_sub = int(cfg["simulation"]["save_every"]); dt = float(cfg["simulation"]["dt"])
@@ -190,7 +192,7 @@ def main():
         lp, rp = phase_at(f, phases["L"]), phase_at(f, phases["R"])
         cap = "[left: %s | right: %s]   %d simulated strings (nylon, gut and steel-wound, a concert harp's lengths and gauges): the plucks are contact and friction between the fingertips and the strings" % (lp or "-", rp or "-", len(S))
         panels = [v if v.size == (pw, ph) else v.resize((pw, ph), Image.LANCZOS) for v in views]
-        comp = lay.compose(panels, names, "%s   %s" % (a.case_id, a.title), clock, "strings ARE simulated  |  hands: recorded joint trajectory  |  sound: synthesised from the simulated bridge forces" if a.audio else "strings ARE simulated  |  hands: recorded joint trajectory", cap)
+        comp = lay.compose(panels, names, "%s   %s" % (a.case_id, a.title), clock, "strings ARE simulated  |  hands: recorded joint trajectory  |  sound: simulated soundboard + cavity driven by the simulated strings" if a.audio else "strings ARE simulated  |  hands: recorded joint trajectory", cap)
         return comp, views
 
     tag_k = max(1, round(vw_ / pw)); f_tag = font("DejaVuSansMono-Bold.ttf", 12 * tag_k)
@@ -225,10 +227,11 @@ def main():
     viewer.close()
     if a.audio:
         wav = stem + ".wav"
-        subprocess.check_call([sys.executable, os.path.join(ROOT, "tool", "harp_audio.py"), a.run, "--out", wav])
+        tool = "harp_sound.py" if a.sound == "simulated" else "harp_audio.py"
+        subprocess.check_call([sys.executable, os.path.join(ROOT, "tool", tool), a.run, "--out", wav] + (["--report", stem + "_sound.json"] if a.sound == "simulated" else []))
         pairs = [(silent, a.out)] + [(p, p.replace("_silent.mp4", ".mp4")) for p in iso_paths.values()]
         for src, dst in pairs:
-            subprocess.check_call([sys.executable, os.path.join(ROOT, "tool", "harp_audio.py"), a.run, "--wav", wav, "--mux", src, "--out", dst])
+            subprocess.check_call([sys.executable, os.path.join(ROOT, "tool", tool), a.run, "--wav", wav, "--mux", src, "--out", dst])
             os.remove(src); print("wrote", dst)
     else:
         print("wrote", a.out)

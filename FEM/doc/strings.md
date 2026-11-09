@@ -158,3 +158,34 @@ The concert harp of 47 strings, 8,800 nodes: 34 ms per solver step without a col
 alone; the 22-string lap harp of the first version took 15 ms), 35 to 41 ms with a 320-triangle plectrum at one string,
 more with the two hands' 30k triangles at the strings during a strum (the pair loop; the sphere test keeps the full
 closest-point evaluations to the few pairs within a millimetre). The shipped playing run's cost is in the README.
+
+## 7. From the bridge forces to a sound (`tool/harp_sound.py`)
+
+The solver's `audio.f32` is a force, not a sound: the string's pull on its anchor on a soundboard the solver treats as
+rigid. `tool/harp_sound.py` simulates the body that force drives, one way (the strings' end loss $Q_{\text{end}}$, calibrated
+on the measured decay of a string on the real harp, already holds the board's absorption, so nothing is fed back):
+
+- the soundboard as an orthotropic Kirchhoff plate of the layout's tapered outline (1.33 m, 0.50 to 0.12 m wide), thickness
+  10 to 3 mm, grain across the board, with the centre bar as a stiff band, all edges clamped; Morley triangles (scikit-fem,
+  2880 elements, 5973 dofs), its modes up to 6 kHz by a shift-invert eigensolve, mass-normalised;
+- the soundbox's air (29 litres, measured) as a compliance $\kappa = \rho c^2/V$ on the modes' volume displacements $V_n$,
+  and the five sound holes' air plug ($S_h$ = 0.047 m², measured) as a mass on it: the coupled modal problem
+  $K = \mathrm{diag}(\omega_n^2, 0) + \kappa\, v v^T$, $v = (V_n, S_h)$, with masses $(1, m_h)$, solved once; every coupled
+  mode is then a second-order resonator driven by the projected string forces (bilinear discretisation at 48 kHz);
+- the radiation: the board as a baffled planar source, the Rayleigh integral $p = \frac{\rho}{2\pi}\sum_e \Delta A_e\,
+  a_e(t - r_e/c)/r_e$ over the elements to a microphone 1 m in front of the board's centre on its normal, plus the sound
+  holes' volume velocity as a monopole at the back of the box.
+
+Three constants are calibrated to Le Carrou's measurements of the Camac's body (thesis §4.4: the strings-damped modes T1
+152.2 Hz and A0 168.5 Hz, and the identified two-degree-of-freedom matrices $M, B, K$ of the air piston and the board point
+$w_{34}$, whose uncoupled frequencies are 166.4 and 162.5 Hz and whose drive-point mobility at $w_{34}$ peaks at
+4.4e-3 m/s/N): the board's areal mass (`--mass-scale` 7.5: the T1 mode moves the box with the board), set so that the model's
+mobility at the G2 anchor matches (4.0e-3 at T1; at A0 the model is 5.0e-3 against the identified 0.9e-3, the one place it
+is wrong, the mass coupling of the identified $M$ having no counterpart here); the plate's moduli, scaled so that its first
+mode sits at the uncoupled board frequency corrected for the pair's product ($f_b f_H = f_- f_+$), which makes the
+effective modulus 40 GPa across the grain, a carbon laminate's, and the Camac's board is one (thesis §1.2.2: carbon fibre
+with maple veneers, a spruce centre bar and an aluminium bar); and the cavity's effective compliance from the pair's sum
+($\omega_-^2 + \omega_+^2 = \omega_b^2 + \omega_H^2 + \kappa_{\text{eff}} V_1^2$), 1.6 times the rigid box's; the
+air-plug mass follows from $\omega_H$ (6.5 g, an effective neck of 115 mm). The calibrated coupled pair is 152.0 / 168.1 Hz.
+The measured dampings (2.3 % and 1.4 %) go on that pair, 2 % on the other modes. The plate is a calibrated stand-in whose
+higher modes are its own; the pressure it radiates for this run peaks at 0.61 Pa at 1 m (90 dB SPL, 72 dB RMS).

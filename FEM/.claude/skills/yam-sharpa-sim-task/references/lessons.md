@@ -368,3 +368,16 @@ thick, 27 per packet) but the mechanisms are general. When a new task shows the 
     clearance term, added on the symptom, cost 14 deg of tilt everywhere and was removed (the thumb is 4-5 cm clear in
     a correctly oriented hand); a wrist-vs-board term likewise. Terms added on symptoms stack up; a one-at-a-time probe
     of key poses is cheaper than any recording.
+
+55. **"Simulate the sound" means simulate the body; calibrate it to the instrument's measured modes, in closed form.** The
+    first harp tracks were the bridge forces summed and filtered (a hand-set six-resonator "body"): honest, but not a
+    simulation, and the user heard it. The replacement (tool/harp_sound.py) is a finite-element plate of the real board's
+    outline (Morley triangles, scikit-fem) coupled to the measured cavity volume and sound-hole area, radiating by the
+    Rayleigh integral to a microphone. What made it right was the data in the thesis the strings came from: the body's
+    measured T1/A0 pair and the identified two-degree-of-freedom matrices. With those, the two unknowns (the plate's
+    modulus scale, the cavity's effective compliance) follow algebraically from the pair's product and sum, no optimiser;
+    a least-squares fit of a rib stiffness and a neck length first wandered off (the plate's first mode is set by the
+    across-width stiffness, not the rib, and the pump-mode selection jumped between iterations). The spruce plate's modulus
+    came out at 0.49 of the handbook value (5.3 GPa) against the 5.9 GPa Le Carrou fitted to his beam, and the cavity 12 x
+    more compliant than a rigid 29-litre box: both say the board and box are a composite laminate and a flexible shell,
+    which the thesis confirms. Report the absolute level (Pa, dB SPL at 1 m) as a check of the chain's physics.

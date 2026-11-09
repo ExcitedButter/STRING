@@ -55,8 +55,9 @@ python tool/render_hand_shuffle.py --run output/output/hand_shuffle_phys --confi
 
 The same build. A 47-string concert harp (the Camac Atlantide's measured string lengths, gauges and angles, in nylon, gut
 and steel-wound wire) stands on the floor in front of the rig; the two hands roll arpeggios on it with index, middle and
-ring fingers, every string is a simulated vibrating string, and the clip's sound is synthesised from the simulated bridge
-forces (`FEM/README.md`, "Playing the harp"; `FEM/doc/strings.md`).
+ring fingers, every string is a simulated vibrating string, and the clip's sound is simulated too: a finite-element
+soundboard and the soundbox's cavity, calibrated to the real instrument's measured body modes, driven by the simulated strings'
+bridge forces and radiating to a microphone (`FEM/README.md`, "Playing the harp"; `FEM/doc/strings.md` section 7).
 
 ```bash
 cd FEM
