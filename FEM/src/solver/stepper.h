@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace cs {
 
@@ -34,12 +35,16 @@ struct StepStats {
     double gpu_mem_mb = 0.0;    // device memory in use at the end of the step (cudaMemGetInfo, device-wide)
     double energy = 0.0;        // final incremental potential value (free DOFs)
     double max_penetration = 0.0; // debug sweep, 0 when disabled
+    int plastic_yielded = 0;    // hinges (scalar) or faces (tensor) whose fold yielded in this step's return map (MS §3.7b)
+    int strings_in_contact = 0; // vibrating strings touched by a collider in this step (doc/strings.md)
+    double strings_max_amp = 0.0; // largest transverse string displacement over the step (m)
     double time_ms = 0.0;
     std::map<std::string, double> stage_ms; // per-stage timings for the CSV
     bool hit_iteration_cap = false;
 };
 
 class ContactSystem;
+class StringSystem;
 
 class Stepper {
 public:
@@ -56,6 +61,8 @@ public:
     const StepStats& last_stats() const;
     // The contact system (null on the elastic-only path); for tests and debug hooks.
     ContactSystem* contact_system();
+    // The vibrating strings (doc/strings.md); null without a "strings" block in the config.
+    StringSystem* strings();
     const Scene& scene() const;
 
     // Exported state (the anchor x^{t+1}), all vertices.
@@ -73,6 +80,18 @@ public:
     // Testing hooks: total incremental potential at the current x_hat, and the elastic energy.
     double incremental_potential() const;
     double elastic_energy() const;
+
+    // Plastic bending state (MS §3.7b, IS §5.x): present when a cloth material has a "plastic"
+    // object. The state is a flat row-major [rows, cols] array (BendingSystem::plastic_state);
+    // cols is 0 without plasticity. The index arrays name the hinges (4 vertex ids each) and,
+    // for the tensor representation, the plastic faces (3 vertex ids each).
+    bool plastic() const;
+    int plastic_state_rows() const;
+    int plastic_state_cols() const;
+    void plastic_state(std::vector<double>& flat) const;
+    void set_plastic_state(const std::vector<double>& flat, int rows, int cols);
+    const std::vector<int>& plastic_hinges() const;
+    const std::vector<int>& plastic_faces() const;
 
     struct Impl;
     Impl& impl() { return *impl_; }

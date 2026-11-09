@@ -4,14 +4,14 @@ Three simulation demos of the dual YAM arm + Sharpa hand rig, sharing one enviro
 
 | folder | what | solver |
 | --- | --- | --- |
-| `FEM/` | riffle-shuffling 54 playing cards | C++/CUDA barrier-free augmented-Lagrangian contact solver (cards are shells) |
+| `FEM/` | riffle-shuffling 54 playing cards; playing arpeggios on a concert harp | C++/CUDA barrier-free augmented-Lagrangian contact solver (cards are shells; the harp's strings are a fine-stepped vibrating-string module of their own) |
 | `MPM/` | tearing a loaf of bread; making a snowball | Material Point Method in NVIDIA Warp (CD-MPM phase-field fracture; Stomakhin elastoplastic snow) |
 
 Each folder has its own README with the details. In all of them, the hands replay a precomputed trajectory
 and drive the simulated object one way (the object does not push back on the robot).
 
-`FEM/` is a copy of https://github.com/ZiXuanVickyLu/sharpa_hand_demo (commit 442f7ef, MIT; third-party
-parts keep their own licenses, see `FEM/THIRD_PARTY_NOTICES.md`). `MPM/` is a copy of the `mpm-sim` project
+`FEM/` is a copy of https://github.com/ZiXuanVickyLu/sharpa_hand_demo (commit 442f7ef plus that project's harp demo
+and its plastic bending model, November 2026, MIT; third-party parts keep their own licenses, see `FEM/THIRD_PARTY_NOTICES.md`). `MPM/` is a copy of the `mpm-sim` project
 (bread tear and snowball demos, November 2026).
 
 ## Environment
@@ -50,6 +50,25 @@ python tool/render_hand_shuffle.py --run output/output/hand_shuffle_phys --confi
     --sim asset/hand_shuffle_phys/hand_shuffle_phys_sim.json --cams asset/hand_shuffle_phys/cams.json \
     --out output/video/hand_shuffle_phys.mp4 --isolated
 ```
+
+## FEM: harp
+
+The same build. A 47-string concert harp (the Camac Atlantide's measured string lengths, gauges and angles, in nylon, gut
+and steel-wound wire) stands on the floor in front of the rig; the two hands roll arpeggios on it with index, middle and
+ring fingers, every string is a simulated vibrating string, and the clip's sound is synthesised from the simulated bridge
+forces (`FEM/README.md`, "Playing the harp"; `FEM/doc/strings.md`).
+
+```bash
+cd FEM
+build/release/cs_run app/config/harp_play.json                 # 11270 steps, about 9 min on an RTX 3090 Ti
+python tool/analyze_harp.py output/output/harp_play --notes output/ik/harp/notes.json --settle 0.3 --channel 0
+EGL_DEVICE=0 python tool/render_harp.py --run output/output/harp_play --config app/config/harp_play.json \
+    --sim asset/harp/harp_play_sim.json --out output/demo/harp_play.mp4 --isolated --audio
+```
+
+`output/ik/harp/notes.json` comes from the recording (`python tool/ik/gen_harp_motion.py --out output/ik/harp`, 7 min on the
+CPU, reproduces the shipped motion bit for bit); regenerating the harp's frame needs Blender 4.5 (`python tool/gen_harp.py
+--blender /path/to/blender`); without it the shipped `asset/harp/harp_frame.obj` is used as it is.
 
 ## MPM: bread tear
 

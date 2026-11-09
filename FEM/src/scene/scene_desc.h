@@ -20,6 +20,7 @@ struct SimulationDesc {
     std::string output_dir = "output/run";
     bool save_bgeo = true;
     bool save_npy = false;              // x_<step>.npy positions (float32, global numbering) + surface_faces.npy
+    bool save_plastic = false;          // plastic_<step>.npy, the bending plastic state (MS §3.7b) with every saved frame
     int save_every = 1;
     // IS §5.x restart: checkpoints (float64 x and v every N steps, 0 = off), restart from a saved state
     // (restart_step >= 1 with a positions file; velocities optional, empty = from rest), and the guard that
@@ -28,6 +29,8 @@ struct SimulationDesc {
     int restart_step = -1;
     std::string restart_positions;
     std::string restart_velocities;
+    std::string restart_plastic;        // ckpt_plastic_<step>.npy of the run being continued; empty = pristine folds
+    std::string restart_strings;        // ckpt_strings_<step>.npy of the run being continued (doc/strings.md); empty = strings at rest
     int abort_after_capped_steps = 0;
 };
 
@@ -109,6 +112,17 @@ struct LinearSolverDesc {
 enum class MaterialModel { SNH, NH, COR, ClothStVK, ClothCOR, ClothSNH };
 inline bool is_cloth_model(MaterialModel m) { return m >= MaterialModel::ClothStVK; }
 
+// Plastic bending of a cloth material (MS §3.7b): a hinge keeps the part of its fold beyond the
+// yield angle, with linear isotropic hardening. Present only when the material has a "plastic"
+// object; everything else about the material is unchanged.
+struct PlasticDesc {
+    bool enable = false;
+    double yield_strain = 0.002;        // epsilon_Y of the outer fibre; kappa_Y = 2 epsilon_Y / h
+    double hardening = 1.0;             // H, relative to the hinge stiffness; spring-back fraction H / (1 + H)
+    std::optional<double> thickness;    // h of kappa_Y; none = the material's thickness
+    std::string representation = "scalar";   // "scalar": theta_p per hinge | "tensor": kappa_p per face
+};
+
 struct MaterialDesc {
     std::string name;
     MaterialModel model = MaterialModel::SNH;
@@ -122,6 +136,7 @@ struct MaterialDesc {
     double thickness = 1e-3;
     double k_bend = 0.0;
     std::string bending_hessian = "gauss_newton";
+    PlasticDesc plastic;
     // Derived Lamé parameters (filled by the parser): mu_L, lambda_L, and for SNH the
     // reparameterized lambda_hat and alpha_hat (MS §3.2).
     double mu_lame = 0.0;
@@ -215,6 +230,42 @@ struct ContactTableDesc {
     std::vector<Friction> friction;
 };
 
+// Vibrating strings (doc/strings.md, src/strings): one-dimensional bodies with their own fine-stepped
+// integrator inside every solver step, touching the named colliders only. The strings themselves
+// (ends, tension, linear density, stiffnesses, losses) come from a JSON file the scene generator
+// writes (tool/gen_harp.py); this block holds the numerical and contact settings.
+struct StringsContactDesc {
+    double stiffness = 2e4;             // penalty stiffness (N/m) of a node against a collider triangle (a 4 N pluck sinks 0.2 mm)
+    double damping_ratio = 0.3;         // normal damping as a fraction of critical for the node mass
+    double friction = 0.3;              // Coulomb coefficient against the colliders
+    double offset = 5e-4;               // added to the string radius: the contact radius (m)
+    double eps_v = 1e-3;                // friction regularisation velocity (m/s)
+    int every = 4;                      // fine steps between contact evaluations (the force is held in between)
+};
+
+struct StringsAudioDesc {
+    int rate = 48000;                   // samples per second of the bridge-force recording (0 = off); dt * rate must be an integer
+    std::string file = "audio.f32";     // raw float32, [sample][string][2] (soundboard normal, out of plane), in the output directory
+};
+
+struct StringsDesc {
+    bool enable = false;                // true when the config has a "strings" object
+    std::string file;                   // the strings' description (resolved like other asset files)
+    bool all_colliders = true;          // no "colliders" key: the strings feel every collider
+    std::vector<std::string> colliders; // otherwise exactly these (an empty list: none)
+    double node_spacing = 0.003;        // m between nodes (a string's own "spacing" or "n" overrides it)
+    double courant = 0.5;               // fine step = courant x the stable step of the explicit scheme
+    int substeps = 0;                   // > 0 forces this many fine steps per solver step (rounded up to a multiple of the audio samples)
+    int group_nodes = 6;                // nodes per broad-phase group (one candidate list each)
+    int candidate_cap = 2048;           // initial capacity of a group's candidate list (grows when a list overflows)
+    double margin = 0.02;               // m the group boxes are grown by (the motion within one step)
+    bool save = true;                   // write strings_<step>.npy with every saved frame
+    double settle = 1.0;                // s the strings settle under gravity before step 0, with their losses scaled by settle_damping
+    double settle_damping = 50.0;       //   (they start straight; without it the 47 strings of a harp hummed audibly for a second)
+    StringsContactDesc contact;
+    StringsAudioDesc audio;
+};
+
 struct LoggingDesc {
     std::string level = "info";
     std::string stats_csv = "stats.csv";
@@ -233,6 +284,7 @@ struct SceneDesc {
     std::vector<PlaneDesc> planes;
     std::vector<SphereDesc> spheres;
     ContactTableDesc contact_table;
+    StringsDesc strings;
     LoggingDesc logging;
     std::string base_dir;               // directory relative asset paths are resolved against
 };

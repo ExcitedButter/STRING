@@ -46,6 +46,7 @@ file(GLOB_RECURSE CS_DEVICE_SOURCES CONFIGURE_DEPENDS
     ${CS_SRC_DIR}/contact/*.cu
     ${CS_SRC_DIR}/linsys/*.cu
     ${CS_SRC_DIR}/solver/*.cu
+    ${CS_SRC_DIR}/strings/*.cu
 )
 add_library(cs_device STATIC ${CS_DEVICE_SOURCES})
 set_target_properties(cs_device PROPERTIES

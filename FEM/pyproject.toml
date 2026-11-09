@@ -16,6 +16,7 @@ dependencies = [
     "pyglet>=2.0",
     "PyOpenGL>=3.1",
     "trimesh>=4",
+    "rtree>=1.4.1",
 ]
 
 [tool.uv]

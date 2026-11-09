@@ -14,6 +14,7 @@
 #include "linsys/reduce.cuh"
 #include "contact/contact_system.cuh"
 #include "fem/bending.cuh"
+#include "strings/string_system.cuh"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -197,6 +198,7 @@ struct Stepper::Impl {
     // vertices, so each CCD interpolates from where the wall actually is.
     std::vector<real> sphere_rt, sphere_ra;
     std::unique_ptr<BendingSystem> bending;   // cloth bending (MS §3.7), null when there is none
+    std::unique_ptr<StringSystem> strings;    // vibrating strings (doc/strings.md), null without a "strings" block
     DeviceArray<real> extra_diag;             // contact + bending diagonal blocks for the preconditioner
 
     DeviceArray<real3> G, p, dx;
@@ -260,6 +262,7 @@ struct Stepper::Impl {
             std::unique_ptr<BendingSystem> b(new BendingSystem(scene));
             if (!b->empty()) bending = std::move(b);
         }
+        if (scene.desc.strings.enable) strings.reset(new StringSystem(scene, scene.desc.strings, double(h)));
         extra_diag.resize(9 * size_t(std::max(scene.n_free, 1)));
         log().info("Stepper: {} vertices ({} free), {} tets, {} BSR blocks, contact {}", scene.n_vertices,
                    scene.n_free, scene.n_tets, pattern.n_blocks, want_contact ? "on" : "off");
@@ -649,6 +652,12 @@ struct Stepper::Impl {
                                            held_ptr, sb.x_tilde.data(), sb.x_hat.data(), sb.x_anchor.data());
         CS_CUDA_KERNEL_CHECK();
         e_pos_valid = false;   // x_hat re-initialised for the step
+        if (nf == 0) {
+            // Nothing to solve (a scene of colliders and strings alone, doc/strings.md): the driven vertices land
+            // on their targets, which k_predict put into x_hat, and the step closes below.
+            sb.x_anchor.copy_from(sb.x_hat);
+            stats.beta_final = 0.0;
+        } else {
         mu = estimate_mu();
         stats.mu = double(mu);
         stall_counter = 0;
@@ -848,10 +857,27 @@ struct Stepper::Impl {
             contact->update_slack(sb.x_hat.data(), sb.x_anchor.data());
         }
         stats.energy = model_energy_at_x_hat();
+        }
+
+        // The vibrating strings (doc/strings.md): their own fine-stepped integrator over this step, against the
+        // colliders moving from x^t (x_prev) to the step's targets.
+        if (strings) {
+            ScopedTimer t("strings");
+            strings->step(sb.x_prev.data(), sb.x_target.data());
+            stats.strings_in_contact = strings->last_in_contact();
+            stats.strings_max_amp = strings->last_max_amp();
+        }
 
         // 7. close the step (MS §14)
         k_finish<<<grid_for(n), kBlock>>>(n, real(1) / h, sb.x_anchor.data(), sb.x_prev.data(), sb.v.data());
         CS_CUDA_KERNEL_CHECK();
+        // MS §3.7b: the plastic state was frozen through the step; one return map on the committed
+        // positions (x_prev now holds them) moves the hinges' reference angles for the next step.
+        if (bending && bending->plastic()) {
+            ScopedTimer t("plastic");
+            bending->plastic_update(sb.x_prev.data());
+            stats.plastic_yielded = bending->last_yielded();
+        }
 
         if (contact && scene.desc.logging.debug_check_penetration) {
             int violations = 0;
@@ -877,6 +903,7 @@ int Stepper::frame() const { return impl_->frame; }
 const StepStats& Stepper::last_stats() const { return impl_->stats; }
 
 ContactSystem* Stepper::contact_system() { return impl_->contact.get(); }
+StringSystem* Stepper::strings() { return impl_->strings.get(); }
 const Scene& Stepper::scene() const { return impl_->scene; }
 
 void Stepper::positions(Eigen::Matrix3Xd& X) const {
@@ -933,6 +960,26 @@ void Stepper::velocities(Eigen::Matrix3Xd& V) const {
         V.col(int(i)) = Eigen::Vector3d(double(v[i].x), double(v[i].y), double(v[i].z));
 }
 
+bool Stepper::plastic() const { return impl_->bending && impl_->bending->plastic(); }
+int Stepper::plastic_state_rows() const { return plastic() ? impl_->bending->plastic_state_rows() : 0; }
+int Stepper::plastic_state_cols() const { return plastic() ? impl_->bending->plastic_state_cols() : 0; }
+void Stepper::plastic_state(std::vector<double>& flat) const {
+    flat.clear();
+    if (plastic()) impl_->bending->plastic_state(flat);
+}
+void Stepper::set_plastic_state(const std::vector<double>& flat, int rows, int cols) {
+    if (!plastic()) throw std::runtime_error("Stepper::set_plastic_state: the scene has no plastic material");
+    impl_->bending->set_plastic_state(flat, rows, cols);
+}
+const std::vector<int>& Stepper::plastic_hinges() const {
+    static const std::vector<int> none;
+    return impl_->bending ? impl_->bending->hinge_vertices() : none;
+}
+const std::vector<int>& Stepper::plastic_faces() const {
+    static const std::vector<int> none;
+    return impl_->bending ? impl_->bending->plastic_face_vertices() : none;
+}
+
 double Stepper::incremental_potential() const { return impl_->model_energy(impl_->sb.x_hat.data()); }
 double Stepper::elastic_energy() const {
     return double(fem_elastic_energy(impl_->sb, impl_->sb.x_hat.data(), impl_->scratch_r));
@@ -945,7 +992,8 @@ const std::vector<std::string>& step_stats_columns() {
         "alpha_min", "alpha_mean", "beta_final", "mu", "stall_adaptations", "energy",
         "max_penetration", "time_ms", "ms_elem_cache", "ms_gradient", "ms_assemble", "ms_pcg",
         "ms_line_search", "ms_ccd", "ms_active_set", "ms_contact", "hit_cap", "gpu_mem_mb", "ccd_filtered", "outer_continued",
-        "prescribed_hits", "inversion_limited", "inversion_pullbacks", "bc_partial_iters"};
+        "prescribed_hits", "inversion_limited", "inversion_pullbacks", "bc_partial_iters", "plastic_yielded",
+        "strings_contact", "strings_amp_mm", "ms_strings"};
     return cols;
 }
 
@@ -960,7 +1008,8 @@ std::vector<double> step_stats_row(const StepStats& s) {
             s.beta_final, s.mu, double(s.stall_adaptations), s.energy, s.max_penetration, s.time_ms,
             ms("elem_cache"), ms("gradient"), ms("assemble"), ms("pcg"), ms("line_search"), ms("ccd"),
             ms("active_set"), ms("contact"), s.hit_iteration_cap ? 1.0 : 0.0, s.gpu_mem_mb, double(s.ccd_filtered), double(s.outer_continued),
-            double(s.prescribed_hits), double(s.inversion_limited), double(s.inversion_pullbacks), double(s.bc_partial_iters)};
+            double(s.prescribed_hits), double(s.inversion_limited), double(s.inversion_pullbacks), double(s.bc_partial_iters),
+            double(s.plastic_yielded), double(s.strings_in_contact), s.strings_max_amp * 1000.0, ms("strings")};
 }
 
 }  // namespace cs

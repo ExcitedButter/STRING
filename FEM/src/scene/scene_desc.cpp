@@ -228,6 +228,7 @@ SimulationDesc parse_simulation(Reader r)
     d.output_dir = r.string("output_dir", d.output_dir);
     d.save_bgeo = r.boolean("save_bgeo", d.save_bgeo);
     d.save_npy = r.boolean("save_npy", d.save_npy);
+    d.save_plastic = r.boolean("save_plastic", d.save_plastic);
     d.save_every = r.integer("save_every", d.save_every);
     d.checkpoint_every = r.integer("checkpoint_every", d.checkpoint_every);
     d.abort_after_capped_steps = r.integer("abort_after_capped_steps", d.abort_after_capped_steps);
@@ -236,6 +237,8 @@ SimulationDesc parse_simulation(Reader r)
         d.restart_step = as_int(rr.require("step"), rr.key_path("step"));
         d.restart_positions = as_string(rr.require("positions"), rr.key_path("positions"));
         d.restart_velocities = rr.string("velocities", "");
+        d.restart_plastic = rr.string("plastic", "");
+        d.restart_strings = rr.string("strings", "");
         rr.finish();
         check(d.restart_step >= 1, rr.key_path("step"), "must be >= 1 (step 0 is the scene's own initial state)");
         check(!d.restart_positions.empty(), rr.key_path("positions"), "must name an npy file");
@@ -435,6 +438,22 @@ MaterialDesc parse_material(const std::string& name, Reader r)
     d.thickness = r.number("thickness", d.thickness);
     d.k_bend = r.number("k_bend", d.k_bend);
     d.bending_hessian = r.string("bending_hessian", d.bending_hessian);
+    if (r.get("plastic") != nullptr) {   // MS §3.7b plastic bending
+        Reader pr = r.child("plastic");
+        PlasticDesc& p = d.plastic;
+        p.enable = true;
+        p.yield_strain = pr.number("yield_strain", p.yield_strain);
+        p.hardening = pr.number("hardening", p.hardening);
+        if (const json* t = pr.get("thickness")) p.thickness = as_number(*t, pr.key_path("thickness"));
+        p.representation = pr.string("representation", p.representation);
+        pr.finish();
+        check(p.yield_strain > 0, pr.key_path("yield_strain"), "must be > 0");
+        check(p.hardening >= 0, pr.key_path("hardening"), "must be >= 0");
+        check(!p.thickness || *p.thickness > 0, pr.key_path("thickness"), "must be > 0");
+        check_enum(p.representation, {"scalar", "tensor"}, pr.key_path("representation"));
+        check(is_cloth_model(d.model), pr.path(), "plastic bending is a cloth-material option (model cloth_*)");
+        check(d.k_bend > 0, pr.path(), "plastic bending needs k_bend > 0 (there is no fold to keep without bending)");
+    }
     r.finish();
     check(!name.empty(), r.path(), "material name must not be empty");
     check(d.E > 0, r.key_path("E"), "must be > 0");
@@ -780,6 +799,60 @@ json selection_to_json(const SelectionDesc& s)
 
 }  // namespace
 
+StringsDesc parse_strings(Reader r, const std::string& base_dir)
+{
+    StringsDesc d;
+    d.enable = true;
+    d.file = resolve_file(as_string(r.require("file"), r.key_path("file")), base_dir, r.key_path("file"));
+    if (const json* c = r.get("colliders")) {
+        d.all_colliders = false;
+        check_array(*c, r.key_path("colliders"));
+        for (size_t i = 0; i < c->size(); ++i) d.colliders.push_back(as_string((*c)[i], indexed(r.key_path("colliders"), i)));
+    }
+    d.node_spacing = r.number("node_spacing", d.node_spacing);
+    d.courant = r.number("courant", d.courant);
+    d.substeps = r.integer("substeps", d.substeps);
+    d.group_nodes = r.integer("group_nodes", d.group_nodes);
+    d.settle = r.number("settle", d.settle);
+    d.settle_damping = r.number("settle_damping", d.settle_damping);
+    d.candidate_cap = r.integer("candidate_cap", d.candidate_cap);
+    d.margin = r.number("margin", d.margin);
+    d.save = r.boolean("save", d.save);
+    {
+        Reader c = r.child("contact");
+        d.contact.stiffness = c.number("stiffness", d.contact.stiffness);
+        d.contact.damping_ratio = c.number("damping_ratio", d.contact.damping_ratio);
+        d.contact.friction = c.number("friction", d.contact.friction);
+        d.contact.offset = c.number("offset", d.contact.offset);
+        d.contact.eps_v = c.number("eps_v", d.contact.eps_v);
+        d.contact.every = c.integer("every", d.contact.every);
+        c.finish();
+        check(d.contact.stiffness >= 0, c.key_path("stiffness"), "must be >= 0");
+        check(d.contact.damping_ratio >= 0, c.key_path("damping_ratio"), "must be >= 0");
+        check(d.contact.friction >= 0, c.key_path("friction"), "must be >= 0");
+        check(d.contact.offset >= 0, c.key_path("offset"), "must be >= 0");
+        check(d.contact.eps_v > 0, c.key_path("eps_v"), "must be > 0");
+        check(d.contact.every >= 1, c.key_path("every"), "must be >= 1");
+    }
+    {
+        Reader a = r.child("audio");
+        d.audio.rate = a.integer("rate", d.audio.rate);
+        d.audio.file = a.string("file", d.audio.file);
+        a.finish();
+        check(d.audio.rate >= 0, a.key_path("rate"), "must be >= 0 (0 = off)");
+        check(!d.audio.file.empty(), a.key_path("file"), "must not be empty");
+    }
+    r.finish();
+    check(d.node_spacing > 0, r.key_path("node_spacing"), "must be > 0");
+    check(d.courant > 0 && d.courant <= 1, r.key_path("courant"), "must be in (0, 1]");
+    check(d.settle >= 0 && d.settle_damping >= 1, r.key_path("settle"), "settle must be >= 0 s and settle_damping >= 1");
+    check(d.substeps >= 0, r.key_path("substeps"), "must be >= 0 (0 = automatic)");
+    check(d.group_nodes >= 1, r.key_path("group_nodes"), "must be >= 1");
+    check(d.candidate_cap >= 1, r.key_path("candidate_cap"), "must be >= 1");
+    check(d.margin >= 0, r.key_path("margin"), "must be >= 0");
+    return d;
+}
+
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -835,6 +908,12 @@ SceneDesc parse_scene_desc(const json& j, const std::string& base_dir)
         for (size_t i = 0; i < arr.size(); ++i) d.spheres.push_back(parse_sphere(arr[i], indexed("spheres", i)));
     }
     d.contact_table = parse_contact_table(root.child("contact_table"), names);
+    if (const json* st = root.get("strings")) d.strings = parse_strings(Reader(*st, "strings"), base_dir);
+    for (const std::string& c : d.strings.colliders) {
+        bool found = false;
+        for (const ColliderDesc& cd : d.colliders) found = found || cd.name == c;
+        check(found, "strings.colliders", "no collider named '" + c + "'");
+    }
     d.logging = parse_logging(root.child("logging"));
     root.finish();
     return d;
@@ -866,6 +945,7 @@ json scene_desc_to_json(const SceneDesc& d)
         s["output_dir"] = d.simulation.output_dir;
         s["save_bgeo"] = d.simulation.save_bgeo;
         s["save_npy"] = d.simulation.save_npy;
+        s["save_plastic"] = d.simulation.save_plastic;
         s["save_every"] = d.simulation.save_every;
         s["checkpoint_every"] = d.simulation.checkpoint_every;
         s["abort_after_capped_steps"] = d.simulation.abort_after_capped_steps;
@@ -875,6 +955,10 @@ json scene_desc_to_json(const SceneDesc& d)
             rs["positions"] = d.simulation.restart_positions;
             if (d.simulation.restart_velocities.empty()) rs["velocities"] = nullptr;
             else rs["velocities"] = d.simulation.restart_velocities;
+            if (d.simulation.restart_plastic.empty()) rs["plastic"] = nullptr;
+            else rs["plastic"] = d.simulation.restart_plastic;
+            if (d.simulation.restart_strings.empty()) rs["strings"] = nullptr;
+            else rs["strings"] = d.simulation.restart_strings;
         } else {
             s["restart"] = nullptr;
         }
@@ -945,7 +1029,13 @@ json scene_desc_to_json(const SceneDesc& d)
                           {"snh_lambda_reparam", m.snh_lambda_reparam},
                           {"mu_mem", m.mu_mem ? json(*m.mu_mem) : json(nullptr)},
                           {"thickness", m.thickness}, {"k_bend", m.k_bend},
-                          {"bending_hessian", m.bending_hessian}};
+                          {"bending_hessian", m.bending_hessian},
+                          {"plastic", m.plastic.enable
+                                          ? json{{"yield_strain", m.plastic.yield_strain},
+                                                 {"hardening", m.plastic.hardening},
+                                                 {"thickness", m.plastic.thickness ? json(*m.plastic.thickness) : json(nullptr)},
+                                                 {"representation", m.plastic.representation}}
+                                          : json(nullptr)}};
         }
         j["materials"] = std::move(mats);
     }
@@ -1009,6 +1099,29 @@ json scene_desc_to_json(const SceneDesc& d)
         json fr = json::array();
         for (const auto& f : d.contact_table.friction) fr.push_back(json::array({f.a, f.b, f.mu}));
         j["contact_table"] = {{"exclude", std::move(ex)}, {"friction", std::move(fr)}};
+    }
+    if (d.strings.enable) {
+        const StringsDesc& s = d.strings;
+        json sj;
+        sj["file"] = s.file;
+        if (s.all_colliders) sj["colliders"] = nullptr;
+        else sj["colliders"] = s.colliders;
+        sj["node_spacing"] = s.node_spacing;
+        sj["courant"] = s.courant;
+        sj["substeps"] = s.substeps;
+        sj["group_nodes"] = s.group_nodes;
+        sj["candidate_cap"] = s.candidate_cap;
+        sj["margin"] = s.margin;
+        sj["save"] = s.save;
+        sj["settle"] = s.settle;
+        sj["settle_damping"] = s.settle_damping;
+        sj["contact"] = {{"stiffness", s.contact.stiffness}, {"damping_ratio", s.contact.damping_ratio},
+                         {"friction", s.contact.friction}, {"offset", s.contact.offset}, {"eps_v", s.contact.eps_v},
+                         {"every", s.contact.every}};
+        sj["audio"] = {{"rate", s.audio.rate}, {"file", s.audio.file}};
+        j["strings"] = std::move(sj);
+    } else {
+        j["strings"] = nullptr;
     }
     j["logging"] = {{"level", d.logging.level},
                     {"stats_csv", d.logging.stats_csv},

@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <string>
 #include "solver/stepper.h"
+#include "strings/string_system.cuh"
 #include "scene/scene.h"
 #include "io/mesh_io.h"
 #include "core/log.h"
@@ -54,11 +55,47 @@ struct RunSession::Impl {
     Eigen::Matrix3Xd X;
     int first = 0, frame = 0, capped_run = 0, exit_code = 0;
     bool finished = false;
+    // Vibrating strings (doc/strings.md): the node positions with every saved frame (float32 [n, 3]), the state
+    // with every checkpoint (float64 [2, n, 3]: positions, velocities), the bridge-force audio appended per step.
+    std::ofstream audio;
+    std::vector<double> sx, sv;
+    void save_strings(const fs::path& file, bool with_velocities) {
+        StringSystem* st = stepper->strings();
+        if (!st) return;
+        st->positions(sx);
+        const size_t n = sx.size() / 3;
+        if (with_velocities) {
+            st->velocities(sv);
+            std::vector<double> both(sx);
+            both.insert(both.end(), sv.begin(), sv.end());
+            cnpy::npy_save(file.string(), both.data(), {size_t(2), n, size_t(3)});
+        } else {
+            std::vector<float> f(sx.begin(), sx.end());
+            cnpy::npy_save(file.string(), f.data(), {n, size_t(3)});
+        }
+    }
 
+    // The bending plastic state (MS §3.7b) as a [rows, cols] npy: float64 for checkpoints, float32
+    // for the per-frame export; nothing is written without a plastic material.
+    void save_plastic(const fs::path& file, bool f64) {
+        if (!stepper->plastic()) return;
+        std::vector<double> st;
+        stepper->plastic_state(st);
+        const size_t rows = size_t(stepper->plastic_state_rows()), cols = size_t(stepper->plastic_state_cols());
+        if (f64) {
+            cnpy::npy_save(file.string(), st.data(), {rows, cols});
+        } else {
+            std::vector<float> sf(st.begin(), st.end());
+            cnpy::npy_save(file.string(), sf.data(), {rows, cols});
+        }
+    }
     void export_frame(int f) {
         if (!options.export_frames) return;
-        if (!desc.simulation.save_bgeo && !desc.simulation.save_npy) return;
+        if (!desc.simulation.save_bgeo && !desc.simulation.save_npy && !desc.simulation.save_plastic) return;
         if (desc.simulation.save_every <= 0 || f % desc.simulation.save_every != 0) return;
+        if (desc.simulation.save_plastic) save_plastic(out_dir / ("plastic_" + std::to_string(f) + ".npy"), /*f64=*/false);
+        if (!desc.simulation.save_bgeo && !desc.simulation.save_npy) return;
+        if (desc.strings.save) save_strings(out_dir / ("strings_" + std::to_string(f) + ".npy"), /*with_velocities=*/false);
         stepper->positions(X);
         if (desc.simulation.save_npy) {
             const Eigen::Matrix<float, 3, Eigen::Dynamic> Xf = X.cast<float>();
@@ -76,6 +113,8 @@ struct RunSession::Impl {
         stepper->velocities(Vc);
         cnpy::npy_save((out_dir / ("ckpt_x_" + std::to_string(f) + ".npy")).string(), Xc.data(), {size_t(Xc.cols()), size_t(3)});
         cnpy::npy_save((out_dir / ("ckpt_v_" + std::to_string(f) + ".npy")).string(), Vc.data(), {size_t(Vc.cols()), size_t(3)});
+        save_plastic(out_dir / ("ckpt_plastic_" + std::to_string(f) + ".npy"), /*f64=*/true);
+        save_strings(out_dir / ("ckpt_strings_" + std::to_string(f) + ".npy"), /*with_velocities=*/true);
     }
 };
 
@@ -112,6 +151,18 @@ RunSession::RunSession(const SceneDesc& desc_in, const RunOptions& options) : im
         if (desc.simulation.save_npy && options.export_frames) {
             const Eigen::Matrix<int, 3, Eigen::Dynamic> Fi = m.F;   // column-major 3 x m == row-major [m, 3]
             cnpy::npy_save((m.out_dir / "surface_faces.npy").string(), Fi.data(), {size_t(Fi.cols()), size_t(3)});
+        }
+        if (stepper.plastic() && options.export_frames) {
+            // MS §3.7b: the index files that give the plastic state its meaning (IS §5.x): the hinges
+            // (a, b, c, d) in state order and, for the tensor representation, the plastic faces.
+            const std::vector<int>& hv = stepper.plastic_hinges();
+            cnpy::npy_save((m.out_dir / "plastic_hinges.npy").string(), hv.data(), {hv.size() / 4, size_t(4)});
+            const std::vector<int>& fv = stepper.plastic_faces();
+            if (!fv.empty()) cnpy::npy_save((m.out_dir / "plastic_faces.npy").string(), fv.data(), {fv.size() / 3, size_t(3)});
+        }
+        if (StringSystem* st = stepper.strings(); st && options.export_frames) {
+            std::ofstream f(m.out_dir / "strings_meta.json");
+            f << st->meta().dump(2) << "\n";
         }
 
         // IS §5.x restart: continue from a saved state at an absolute step index.
@@ -150,6 +201,71 @@ RunSession::RunSession(const SceneDesc& desc_in, const RunOptions& options) : im
                 log().warn("restart: prescribed vertices in the file are up to {:.3e} m from the scene's targets at step {} "
                            "(the motion changed before the restart step?); the scene's targets are used",
                            worst, m.first - 1);
+            // MS §3.7b: the plastic state belongs to the state; without its file the folds start pristine.
+            if (!desc.simulation.restart_plastic.empty()) {
+                if (!stepper.plastic())
+                    throw std::runtime_error("simulation.restart.plastic: the scene has no plastic material");
+                const fs::path file = resolve(desc.simulation.restart_plastic);
+                if (!fs::exists(file)) throw std::runtime_error("simulation.restart.plastic: no such file: " + file.string());
+                const cnpy::NpyArray a = cnpy::npy_load(file.string());
+                const size_t rows = size_t(stepper.plastic_state_rows()), cols = size_t(stepper.plastic_state_cols());
+                if (a.shape.size() != 2 || a.shape[0] != rows || a.shape[1] != cols || a.fortran_order)
+                    throw std::runtime_error("simulation.restart.plastic: " + file.string() + " must be a C-ordered [" +
+                                             std::to_string(rows) + ", " + std::to_string(cols) + "] array (ckpt_plastic_<step>.npy of this scene)");
+                std::vector<double> st(rows * cols);
+                if (a.word_size == sizeof(float)) {
+                    const float* d = a.data<float>();
+                    for (size_t i = 0; i < st.size(); ++i) st[i] = double(d[i]);
+                } else if (a.word_size == sizeof(double)) {
+                    const double* d = a.data<double>();
+                    for (size_t i = 0; i < st.size(); ++i) st[i] = d[i];
+                } else {
+                    throw std::runtime_error("simulation.restart.plastic: " + file.string() + " must be float32 or float64");
+                }
+                stepper.set_plastic_state(st, int(rows), int(cols));
+                log().info("restart: plastic bending state from {}", desc.simulation.restart_plastic);
+            } else if (stepper.plastic()) {
+                log().warn("restart: no simulation.restart.plastic file; the plastic bending state starts pristine (no kept folds)");
+            }
+            // doc/strings.md: the strings' state (positions and velocities of every node) is part of the state too.
+            if (StringSystem* st = stepper.strings()) {
+                if (!desc.simulation.restart_strings.empty()) {
+                    const fs::path file = resolve(desc.simulation.restart_strings);
+                    if (!fs::exists(file)) throw std::runtime_error("simulation.restart.strings: no such file: " + file.string());
+                    const cnpy::NpyArray a = cnpy::npy_load(file.string());
+                    const size_t n = size_t(st->n_nodes());
+                    if (a.shape.size() != 3 || a.shape[0] != 2 || a.shape[1] != n || a.shape[2] != 3 || a.fortran_order)
+                        throw std::runtime_error("simulation.restart.strings: " + file.string() + " must be a C-ordered [2, " +
+                                                 std::to_string(n) + ", 3] array (ckpt_strings_<step>.npy of this scene)");
+                    std::vector<double> xs(3 * n), vs(3 * n);
+                    if (a.word_size == sizeof(float)) {
+                        const float* d = a.data<float>();
+                        for (size_t i = 0; i < 3 * n; ++i) { xs[i] = double(d[i]); vs[i] = double(d[3 * n + i]); }
+                    } else if (a.word_size == sizeof(double)) {
+                        const double* d = a.data<double>();
+                        for (size_t i = 0; i < 3 * n; ++i) { xs[i] = d[i]; vs[i] = d[3 * n + i]; }
+                    } else {
+                        throw std::runtime_error("simulation.restart.strings: " + file.string() + " must be float32 or float64");
+                    }
+                    st->set_state(xs, vs);
+                    log().info("restart: strings from {}", desc.simulation.restart_strings);
+                } else {
+                    log().warn("restart: no simulation.restart.strings file; the strings start straight and at rest");
+                }
+            }
+        }
+        // doc/strings.md: the bridge-force recording, appended step by step (a restart continues the file from its step).
+        if (StringSystem* st = stepper.strings(); st && st->audio_rate() > 0 && options.export_frames) {
+            const fs::path af = m.out_dir / desc.strings.audio.file;
+            const std::uintmax_t keep = std::uintmax_t(m.first) * std::uintmax_t(st->audio_samples_per_step()) *
+                                        std::uintmax_t(st->n_strings()) * sizeof(float);
+            if (m.first > 0 && fs::exists(af)) {
+                if (fs::file_size(af) > keep) fs::resize_file(af, keep);
+                m.audio.open(af, std::ios::binary | std::ios::app);
+            } else {
+                m.audio.open(af, std::ios::binary | std::ios::trunc);
+            }
+            if (!m.audio) throw std::runtime_error("strings.audio.file: cannot open " + af.string());
         }
         m.frame = m.first;
         m.export_frame(m.first);
@@ -188,9 +304,17 @@ bool RunSession::step() {
                "{:8.1f} ms",
                frame + 1, s.outer_iters, s.inner_newton, s.pcg_iters_avg, s.pairs_pt + s.pairs_ee + s.pairs_ph,
                s.alpha_mean, s.beta_final, s.time_ms);
+    if (StringSystem* st = m.stepper->strings())
+        log().info("        strings: {} of {} in contact, largest displacement {:.2f} mm", s.strings_in_contact, st->n_strings(),
+                   s.strings_max_amp * 1000.0);
     m.frame = frame + 1;
     m.export_frame(frame + 1);
     m.checkpoint(frame + 1);
+    if (StringSystem* st = m.stepper->strings(); st && m.audio.is_open()) {
+        const std::vector<float>& a = st->audio_last_step();
+        m.audio.write(reinterpret_cast<const char*>(a.data()), std::streamsize(a.size() * sizeof(float)));
+        m.audio.flush();
+    }
     // IS §5.x: a sequence of capped steps is a prescribed squeeze with no feasible step; stop paying for it.
     m.capped_run = s.hit_iteration_cap ? m.capped_run + 1 : 0;
     if (desc.simulation.abort_after_capped_steps > 0 && m.capped_run >= desc.simulation.abort_after_capped_steps) {

@@ -45,7 +45,13 @@ released cards wedge under the rounded fingertips.
 
 - Thin flexible things (cards, lace strips, cloth): `cloth_stvk`; `mu_mem` sets in-plane stiffness,
   `k_bend` the bending. Cards: 0.3 mm thick, `k_bend` 1.85e-3 (the user wanted them softer than paper's
-  3.7e-3). A lace is a strip 5-8 mm wide, 1-2 mm thick, `k_bend` higher than a card's; test it resting and
+  3.7e-3). A sheet that should keep its folds (a plastic bag, paper) adds
+  `"plastic": {"yield_strain": e, "hardening": H, "representation": "scalar" | "tensor"}` to the material
+  (MS §3.7b): a hinge yields past `theta_Y = 2 e / thickness * (A_1 + A_2) / |e|` and keeps `(theta - theta_Y)/(1+H)`;
+  choose `e` per mesh size so that `theta_Y` is a fraction of the fold angle per hinge you expect (a real film's
+  yield strain never yields on a mm mesh), `H` 1 keeps half of each fold, 4 springs back 80 %. Use "tensor" when
+  creases run at any angle to the mesh. Restart needs `restart.plastic` (ckpt_plastic_<step>.npy);
+  `tool/gen_plastic_fold.py` and `tool/analyze_plastic_fold.py` are the measured reference. A lace is a strip 5-8 mm wide, 1-2 mm thick, `k_bend` higher than a card's; test it resting and
   hanging over an edge before any hand touches it. `self_collision: true` where the object folds on itself.
 - Soft volumes: `tet` bodies with `SNH` (E 1e5-1e6, nu 0.3, density 1000, `snh_lambda_reparam`) as in the
   trapped-balls demo; `inversion_free` "auto" turns on for NH bodies.
@@ -94,3 +100,17 @@ S (a different push, a different friction from S on): `tool/make_restart_variant
 `simulation.restart` (paths relative to `output/`) and output dir `<name>`; link the base run's earlier
 frames into the new output directory so the sequence reads as one. The restart requires the same vertex
 layout: a new bake of the same rig and the same object meshes qualifies; a changed mesh does not.
+
+## Strings (the harp): the `strings` block
+
+Not bodies: a fine-stepped module of their own (doc/strings.md, lesson 46). `{"file": "harp/harp_strings.json",
+"colliders": ["hand_left", "hand_right"], "contact": {"stiffness": 2e4, "damping_ratio": 0.3, "friction": 0.3, "offset":
+5e-4, "every": 4}, "audio": {"rate": 48000}, "settle": 1.0, "settle_damping": 50}` (the strings are built straight and settle under gravity before step 0; without it they hum for a second) with `contact.enable = false` and no bodies when only colliders and
+strings are in the scene (n_free = 0 takes the stepper's shortcut). A string has at most 256 nodes (one CUDA block); the
+file may give a string its own `n` or `spacing` (the concert harp's 1.45 m wires: n 256, 5.7 mm; the rest 3 mm).
+`tool/gen_harp.py` writes the string file from the measured string table and the materials, the frame mesh, the layout
+(cm, for the IK and the renderer: anchors, directions, the pluck points at the playing height, the frame's key points
+and the soundbox's extent at the table plane for the render's cut table) and the configs (`harp_rest`, `harp_pluck`,
+`--hands` -> `harp_play` from the bake). Output: `strings_<step>.npy`,
+`ckpt_strings_<step>.npy`, `audio.f32` (bridge forces, [sample][string][2]), `strings_contact` / `strings_amp_mm` in
+stats.csv. Restart: `simulation.restart.strings`.

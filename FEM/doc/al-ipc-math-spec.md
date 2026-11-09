@@ -248,6 +248,108 @@ dihedral gradient. Two Hessians are specified and switchable:
   adjacency (a hinge couples $x_0$ and $x_3$, a vertex pair no triangle produces, so the pattern
   is the union of triangle and hinge adjacency).
 
+### 3.7b Plastic bending (2026-11-03)
+
+A hinge of a cloth material that carries a `plastic` object behaves as a 1D elastoplastic
+element. Its reference angle is $\bar\theta + \theta_p$, where $\theta_p$ is the fold the hinge
+keeps permanently, and only the elastic remainder stores energy:
+
+$$
+\theta_{\rm ela} = \theta - \bar\theta - \theta_p,\qquad
+U_{\text{bend}} = \sum_{\text{hinges}} k_b\,\frac{|\bar e|}{\bar h}\,\theta_{\rm ela}^2 ,
+$$
+
+the energy of §3.7 with the plastic angle folded into the rest angle, so gradient and
+Gauss–Newton Hessian are those of §3.7 unchanged. The plastic state is **frozen during a step**
+and updated **once, after the step, on the committed positions** $x^{t+1}$ (a staggered
+return map; the step itself is an elastic predictor with the current reference angles).
+
+**Return map, linear isotropic hardening.** With the yield function
+$\mathcal Y = |\theta_{\rm ela}| - (\theta_Y + H\alpha)$, if $\mathcal Y > 0$:
+
+$$
+\Delta\gamma = \frac{\mathcal Y}{1+H},\qquad
+\theta_p \leftarrow \theta_p + \operatorname{sign}(\theta_{\rm ela})\,\Delta\gamma,\qquad
+\alpha \leftarrow \alpha + \Delta\gamma .
+$$
+
+$H$ is the hardening modulus relative to the hinge stiffness (dimensionless), $\alpha$ the
+accumulated plastic angle. Loaded monotonically to $\theta$ past yield, a hinge keeps
+$\theta_p = (\theta - \theta_Y)/(1+H)$, independently of the path, and springs back by
+$\theta - \theta_p = (H\theta + \theta_Y)/(1+H)$, the fraction $H/(1+H)$ of a large fold: small
+$H$ is paper (keeps most of a fold), large $H$ is film (springs back). The tangent stiffness
+beyond yield is $c_h H/(1+H)$.
+
+**Yield in curvature units.** The material is given per sheet, not per mesh:
+$\kappa_Y = 2\varepsilon_Y/h$ (the outer fibre of a sheet of thickness $h$ reaches its yield
+strain $\varepsilon_Y$). Each hinge converts it with
+$$\theta_Y = \kappa_Y\,\ell_e,\qquad \ell_e = \frac{\bar A_1 + \bar A_2}{|\bar e|} = \frac{h_1 + h_2}{2},$$
+the mean of the two faces' altitudes: a cylindrical fold of curvature $\kappa$ whose axis is
+parallel to the hinge opens it by exactly $\kappa\,\ell_e$ (the plane through a face's three
+vertices has the slope of a quadratic surface at half the face's altitude, so the two faces'
+normals meet at $\kappa(h_1+h_2)/2$; checked numerically on equilateral and right-isosceles
+meshes). The dual length $2(\bar A_1+\bar A_2)/(3|\bar e|)$ of the discrete-shell literature is
+$\tfrac23\ell_e$ and would make the hinge yield at $\tfrac23\kappa_Y$; the implementation uses
+$\ell_e$ so that both representations below yield at the same curvature.
+
+**Tensor representation (creases at any angle).** The scalar map is a per-hinge model: a
+crease oblique to the mesh is a set of hinges each seeing part of it. The tensor
+representation stores the plastic state per face as a symmetric $2\times2$ curvature tensor
+$\kappa_p^T$ in the face's rest frame, with its own hardening variable $\alpha_T$. Hinge
+angles and face curvature are linked by the discrete shape operator
+
+$$
+\mathcal A_T(\{\theta_e\}) = \sum_{e\in T}\frac{s_e\,\theta_e\,|\bar e|}{2\bar A_T}\,\hat n_e\otimes\hat n_e ,
+$$
+
+$\hat n_e$ the in-plane unit normal of edge $e$ in the face's frame, $s_e = \pm1$ the sign that
+orients the hinge's angle to the face's winding normal (the kernel's dihedral sign depends on
+the hinge's vertex order), a boundary edge contributing nothing. On equilateral and
+right-isosceles meshes this reproduces a uniform curvature tensor exactly (the edge along the
+curved direction then carries a small negative "sag" angle, and the sum needs it). The return
+map is applied along the principal elastic curvature $\kappa_1$ of largest magnitude, with
+crease normal $\hat c$:
+$$\mathcal Y = |\kappa_1| - (\kappa_Y + H\alpha_T),\qquad
+\kappa_p^T \leftarrow \kappa_p^T + \operatorname{sign}(\kappa_1)\frac{\mathcal Y}{1+H}\,\hat c\otimes\hat c,\qquad
+\alpha_T \leftarrow \alpha_T + \frac{\mathcal Y}{1+H},$$
+and each hinge's plastic angle is the projection of its two faces' tensors: the linearised
+dihedral angle of the piecewise-quadratic surface with those curvatures,
+$$\theta_p = s_e\sum_{T\in\{b,f\}}\frac{(o_T-u)^\top\kappa_p^T(o_T-w)}{2h_T},$$
+with $u, w$ the edge's endpoints, $o_T$ the apex and $h_T = 2\bar A_T/|\bar e|$ the altitude of
+face $T$, all in its rest frame. This projection is the exact inverse of $\mathcal A_T$ on the
+meshes above, so a face bent into its plastic state has zero elastic angle on every hinge and
+the plastic state does not drift. Both representations use the same material parameters;
+one scene takes one representation.
+
+**Measured behaviour** (`tool/gen_plastic_fold.py`, `tool/analyze_plastic_fold.py`,
+`tool/check_plastic_replica.py`). (i) A strip with one free column between two clamped tabs,
+folded to $\Phi = 90°$ by keyframes and released, keeps $(\Phi - N_h\theta_Y)/(1+H)$ over its
+$N_h = 3$ hinge columns to 0.01° (42.85° at $H=1$, 17.15° at $H=4$; the elastic strip returns to
+0.00°), and the tensor path gives the same numbers on that aligned mesh. (ii) A 25-column strip
+clamped at both ends does **not** fold uniformly: with the end pose prescribed, any non-uniform
+plastic state needs a transverse force, the clamps carry the largest moment and yield first,
+and the strip keeps 59° of 120° instead of the uniform 42° — plastic hinges form at the
+clamps. That is the crease localisation a crumpling sheet is meant to show, controlled by $H$,
+not an artefact. (iii) Re-integrating the return map in numpy from the per-step positions
+reproduces the solver's state to float32 export precision for both representations.
+(iv) Without a plastic material $\theta_{\rm ref}\equiv\bar\theta$ and the hand-shuffle demo
+is bitwise unchanged.
+
+**Resolution.** $\theta_Y = \kappa_Y\ell_e$ scales with the mesh size: a real polyethylene film
+($\varepsilon_Y\sim0.05$, $h = 30\,\mu$m, $\kappa_Y\sim3000$ m$^{-1}$) would never yield on a
+millimetre mesh ($\theta_Y > \pi$). $\varepsilon_Y$ is therefore an effective parameter set so
+that $\kappa_Y\ell_e$ is the fraction of the expected fold angle per hinge at which creases
+should start; the garment reference values are $\varepsilon_Y = 0.002$ with $H = 4$ (a jacket,
+80 % spring-back) and $H = 1$ (trousers, keep half of each fold).
+
+| symbol | meaning | config key |
+| --- | --- | --- |
+| $\theta_p$, $\alpha$ | plastic angle and hardening variable per hinge (state) | checkpointed, `restart.plastic` |
+| $\varepsilon_Y$, $h$ | yield strain of the outer fibre, sheet thickness | `plastic.yield_strain`, `plastic.thickness` (default: the material's `thickness`) |
+| $\kappa_Y$, $\theta_Y$ | $2\varepsilon_Y/h$; $\kappa_Y\ell_e$ per hinge | derived |
+| $H$ | hardening relative to $k_h$; spring-back $H/(1+H)$ | `plastic.hardening` |
+| $\kappa_p^T$, $\alpha_T$, $\hat c$ | per-face plastic curvature tensor, hardening variable, crease normal | `plastic.representation: "tensor"` |
+
 ### 3.8 What a shell does not need
 
 * **No inversion guard** (§10.4): $\det(F^\top F)\ge0$ always, so $J$ can reach zero but never

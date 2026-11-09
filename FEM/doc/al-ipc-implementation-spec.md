@@ -188,6 +188,16 @@ shrink). `real = double` by default (`CS_USE_DOUBLE`); `float` builds are for ex
   it through an element-kind tag on the gather map; hinges `hinge_idx` int4 $(x_0,x_1,x_2,x_3)$,
   `hinge_rest` (rest length, $\bar h$, $\bar\theta$), and, for the Gauss–Newton form, the
   per-hinge scalar and 12-vector $\nabla\theta$ consumed by the rank-one SpMV path of §6.5.
+  Plastic bending (MS §3.7b, 2026-11-03): `hinge_ref` $= \bar\theta + \theta_p$ is what the energy
+  and gradient read (equal to `hinge_rest` without a plastic material, so that path is
+  bitwise unchanged); scalar representation `hinge_theta_p`, `hinge_alpha`, `hinge_yield_theta`
+  ($\theta_Y$, $< 0$ marks an elastic hinge), `hinge_hard` ($H$); tensor representation per
+  plastic face `face_hinge` (3 ints, $-1$ = boundary edge), `face_g` (9 reals: the shape-operator
+  weights $s_e|\bar e|/(2\bar A_T)\,(n_x^2, n_xn_y, n_y^2)$ per edge), `face_kappa_p` (3: $\kappa_{11},
+  \kappa_{12}, \kappa_{22}$), `face_alpha`, `face_yield` ($\kappa_Y$), `face_hard`, and per hinge
+  `hinge_face` (int2, $(-1,-1)$ for a non-plastic hinge) and `hinge_w` (6 reals: the projection
+  weights $s_e(W_{11}, 2W_{12}, W_{22})$ of both faces). All static data is built on the host in
+  double at construction; one scene takes one representation (mixing is refused).
 * Surface: `surf_vert` (int), `surf_edge` (int2), `surf_tri` (int3, outward), each with
   `body_id`; per-body `self_collision` flag; vertex→incident-surface-primitive CSR for
   adjacency filtering.
@@ -280,8 +290,10 @@ the loader into the run's `resolved_config.json`.
     "dt": 0.01, "frames": 300, "gravity": [0, -9.81, 0],
     "output_dir": "output/scene_name", "save_bgeo": true, "save_every": 1,
     "save_npy": false,            // 2026-09-19: also write x_<step>.npy (float32 [n_vertices, 3], global numbering) and once surface_faces.npy (int32 [m, 3]); for renderers without a bgeo reader
+    "save_plastic": false,        // 2026-11-03 (MS §3.7b): also write plastic_<step>.npy (float32, the bending plastic state) with every saved frame
     "checkpoint_every": 0,        // 2026-09-19 (§5.x restart): every N steps write ckpt_x_<step>.npy and ckpt_v_<step>.npy (float64); 0 = off
-    "restart": null,              // { "step": k, "positions": "<npy>", "velocities": "<npy>" | null }, §5.x restart
+                                  //   and, with a plastic material, ckpt_plastic_<step>.npy (float64)
+    "restart": null,              // { "step": k, "positions": "<npy>", "velocities": "<npy>" | null, "plastic": "<npy>" | null }, §5.x restart
     "abort_after_capped_steps": 0, // stop the run (exit code 4) after this many consecutive steps at the outer iteration cap; 0 = off
     "seed_velocity": null                      // optional per-body initial velocities live in bodies[]
   },
@@ -335,14 +347,25 @@ the loader into the run's `resolved_config.json`.
   ],
   "materials": { "...": "tet materials as above; a cloth material is",
     "sheet": { "model": "cloth_stvk" | "cloth_cor" | "cloth_snh", "mu_mem": 1e3, "nu": 0.3, "k_bend": 1e-3,
-               "thickness": 1e-3, "density": 1000, "bending_hessian": "gauss_newton" | "full" } },
+               "thickness": 1e-3, "density": 1000, "bending_hessian": "gauss_newton" | "full",
+               "plastic": null | { "yield_strain": 0.002, "hardening": 1.0,     // MS §3.7b plastic bending (needs k_bend > 0)
+                                   "thickness": null,                          // h of kappa_Y = 2 eps_Y / h; null = the material's thickness
+                                   "representation": "scalar" | "tensor" } } },
   "planes": [ { "point": [0, 0, 0], "normal": [0, 1, 0], "friction": 0.5 } ],
   "spheres": [ { "center": [0, 0, 0], "radius": 1.0, "inverted": true, "friction": 0.0,
                  "radius_keyframes": [[0.0, 1.0], [2.0, 0.4], [3.0, 5.0]] } ],
   "contact_table": { "exclude": [["ball", "container"]], "friction": [["ball", "container", 0.3]] },
+  "strings": null | { "file": "harp/harp_strings.json", "colliders": ["hand_left", "hand_right"],   // vibrating strings (doc/strings.md, 2026-11-06):
+                      "node_spacing": 0.003, "courant": 0.5, "substeps": 0, "group_nodes": 6, "candidate_cap": 2048, "margin": 0.02, "save": true, "settle": 1.0, "settle_damping": 50,
+                      "contact": { "stiffness": 2e4, "damping_ratio": 0.3, "friction": 0.3, "offset": 5e-4, "eps_v": 1e-3, "every": 4 },
+                      "audio": { "rate": 48000, "file": "audio.f32" } },   // a fine-stepped module of its own, never in the contact system
   "logging": { "level": "info", "stats_csv": "stats.csv", "timing": true, "debug_check_penetration": false }
 }
 ```
+
+`simulation.restart` also takes `"strings": "ckpt_strings_<step>.npy"` (doc/strings.md §4). A scene of colliders and
+strings alone has `n_free == 0`; `Stepper::step` then skips the subproblem and the outer loop (the driven vertices land
+on their targets) and only the strings are stepped.
 
 Selection and motion keys are the ones `coupled_solver` scenes already use (`dirichlet_boundary_condition.h`
 script block, `mesh.cpp` placement keys), so its assets and scene fragments port with minimal edits.
@@ -455,7 +478,24 @@ the riffle), and must not burn a night on a dead step (one run sat 12 h at $\alp
   continues (`x_<k+1>.npy`, ...; frame k itself is exported again as the restart state), the
   stats CSV holds the steps from k on.
 * **`simulation.checkpoint_every`** N > 0: after every N-th step write `ckpt_x_<step>.npy` and
-  `ckpt_v_<step>.npy`, float64 [n_vertices, 3], the exact pair for a later restart.
+  `ckpt_v_<step>.npy`, float64 [n_vertices, 3], the exact pair for a later restart, and, when
+  a cloth material is plastic (MS §3.7b), `ckpt_plastic_<step>.npy`.
+* **`simulation.restart.plastic`** (2026-11-03): the plastic bending state is part of the state
+  between steps. The file is a C-ordered float64 or float32 array in the layout of
+  `BendingSystem::plastic_state`: scalar representation `[n_hinges, 2]` = $(\theta_p, \alpha)$
+  per hinge in hinge order (elastic hinges hold zeros); tensor representation
+  `[n_plastic_faces, 4]` = $(\kappa_{11}, \kappa_{12}, \kappa_{22}, \alpha)$ per face in each face's
+  rest frame. The run writes the index files that give the rows their meaning once at start:
+  `plastic_hinges.npy` (int32 [n_hinges, 4], the hinge $(a, b, c, d)$ in global vertex ids) and,
+  for the tensor representation, `plastic_faces.npy` (int32 [n_faces, 3]). A restart of a
+  plastic scene without this key warns and starts with pristine folds; a wrong shape is
+  rejected. Measured: a strip folded and released, checkpointed at step 400 and restarted from
+  `ckpt_x/v/plastic_400.npy`, is bitwise equal to the uninterrupted run at steps 405, 600 and
+  825 for both representations; without the plastic file the kept fold is lost (2.4 cm of
+  position difference at the end). `tool/make_restart_variant.py` picks the plastic checkpoint
+  next to the positions file by itself.
+* **`simulation.save_plastic`** true: `plastic_<step>.npy` (float32, same layout) with every
+  saved frame, for rendering creases or for `tool/check_plastic_replica.py`.
 * **`simulation.abort_after_capped_steps`** N > 0: after N consecutive steps that ended at
   `contact.max_outer_iters` the run logs an error and returns exit code 4. A capped step is
   tolerated by the solver (it keeps the last feasible anchor), but a sequence of them means a
@@ -581,6 +621,16 @@ No atomics.
   extraction. `lumped_masses` adds $\rho tA_e/3$ per vertex; `fem_max_diagonal` and the
   gradient sum three element families (tet, shell, hinge).
 * Line search: reject a trial with $A(\hat x)/A_e < 10^{-3}$ on any triangle (MS §3.8).
+* Plastic bending (MS §3.7b, 2026-11-03), once per step after `k_finish` on `x_prev` (the
+  committed positions), timed as stage `plastic`: scalar representation `k_plastic_scalar`
+  (one thread per hinge: $\theta$ at $x^{t+1}$, the return map, `hinge_ref` rewritten); tensor
+  representation `k_hinge_ela` (per hinge $\theta - \theta_{\rm ref}$), `k_face_return` (per face: the
+  shape operator from its up to three hinges, the closed-form eigenpair of largest magnitude,
+  the return map on $\kappa_p$ and $\alpha$) and `k_hinge_project` (per hinge: $\theta_p$ from the
+  two faces' tensors, `hinge_ref` rewritten). Each kernel writes only its own rows; the count
+  of yielded hinges or faces is an integer `atomicAdd` (exact in any order) and goes to the
+  stats CSV as `plastic_yielded`. Nothing else in the step changes: the energy, gradient and
+  Hessian kernels read `hinge_ref` where they read `hinge_rest` before.
 
 ### 6.5 Contact Hessian (MS §5.4) — matrix-free
 
@@ -932,6 +982,7 @@ scenes, run by CTest.
 | M9 | Shell membrane (MS §3.5, §3.6, §3.8): `"cloth"` body type, cloth materials, `k_shell_cache`, padded-cache reuse of the tet assembly, area-lumped mass, own-surface contact primitives with $\xi = t/2$ | `test_shell_eigensystem` against a finite-difference $6\times6$ at two stiffness scales and near $\sigma_1=\sigma_2$; `test_shell_block_assembly` against the dense projected Hessian; a hanging sheet matches a CPU Newton reference to 1e-6; `k_bend = 0` cloth drops onto a plane penetration-free |
 | M10 | Mixed element families in the linear system: element-kind gather map, three-family gradient/diagonal/energy, `estimate_mu` on a pure-cloth scene | `estimate_mu` on cloth matches a host computation to 1e-10; a scene with one tet body and one cloth body assembles an SpMV that matches a dense reference |
 | M11 | Bending (MS §3.7): hinge extraction, `k_hinge_cache`, Gauss–Newton rank-one through §6.5, full $12\times12$ behind `bending_hessian` | `test_bending_terms` energy/gradient vs finite differences; a strip curls to a prescribed rest angle; `k_bend = 0` is bitwise the M9 result |
+| M11b | Plastic bending (MS §3.7b, 2026-11-03): `plastic` material object, per-hinge or per-face plastic state, return-map kernels after `k_finish`, checkpoint/restart of the state, `plastic_yielded` statistic | `tool/check_plastic_replica.py` re-integrates both return maps in numpy from per-step positions: solver state reproduced to float32 export precision; `tool/gen_plastic_fold.py` three-hinge fold keeps $(\Phi - N_h\theta_Y)/(1+H)$ to 0.01° for $H = 1, 4$, scalar and tensor alike, elastic strip returns to 0.00°; restart from `ckpt_plastic_400.npy` bitwise; 20 steps of `hand_shuffle_phys` bitwise equal to the previous binary |
 | M12 | [Z25] Fig. 22 twisting cloth from the authors' OGC script: keyframed grips, $K_{\min}=2$, $\epsilon$ large | penetration-free for the whole run, and the sheet returns flat when the twist unwinds (the paper's own pass/fail); #CG and #contacts reported against Table 2 as information |
 | M7 | Analytic sphere colliders with a prescribed radius (MS §4.1 PS, §10.1, §12.3) and the MEDIT `.mesh` reader; Fig. 21 trapped squishy balls | `test_sphere_contact` (rest clearance and no penetration inside a static inverted sphere; a shrinking sphere compresses a body without penetration), `test_mesh_load` MEDIT case |
 | M6 | Performance plan of §12: microbenchmark gate first, then the adopted items in measured order; float screen and mixed-precision PCG behind their tests | per-stage timings within 3× of [Z25] on the RTX 4090 |

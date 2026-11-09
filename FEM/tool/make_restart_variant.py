@@ -11,6 +11,8 @@ ap.add_argument("base"); ap.add_argument("name")
 ap.add_argument("--step", type=int, required=True)
 ap.add_argument("--from", dest="src", required=True, help="positions npy, relative to output/")
 ap.add_argument("--velocities", default=None)
+ap.add_argument("--plastic", default=None, help="plastic bending state npy (ckpt_plastic_<step>.npy), relative to output/; "
+                "default: the ckpt_plastic file next to --from when the base config has a plastic material")
 ap.add_argument("--mu-card", type=float, default=None)
 ap.add_argument("--mu-hand", type=float, default=None)
 ap.add_argument("--mu-plane", type=float, default=None)
@@ -23,7 +25,12 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 c = json.load(open(a.base))
 sim = c["simulation"]
 sim["output_dir"] = a.name
-sim["restart"] = {"step": a.step, "positions": a.src, "velocities": a.velocities}
+plastic = a.plastic
+if plastic is None and any("plastic" in m and m["plastic"] for m in c["materials"].values()):
+    cand = os.path.join(os.path.dirname(a.src), "ckpt_plastic_%d.npy" % a.step)
+    if os.path.exists(os.path.join(root, "output", cand)): plastic = cand
+    else: print("warning: the base has a plastic material but no", cand, "exists; the restart starts with pristine folds")
+sim["restart"] = {"step": a.step, "positions": a.src, "velocities": a.velocities, "plastic": plastic}
 sim["abort_after_capped_steps"] = a.abort_capped
 if a.frames is not None: sim["frames"] = a.frames
 if a.inner_max is not None: c["newton"]["inner_max_iters"] = a.inner_max
@@ -41,7 +48,8 @@ if a.link_from:
     os.makedirs(dst, exist_ok=True)
     n = 0
     for f in os.listdir(src):
-        if f.startswith("x_") and f.endswith(".npy") and int(f[2:-4]) < a.step or f == "surface_faces.npy":
+        if f.startswith("x_") and f.endswith(".npy") and int(f[2:-4]) < a.step or f in ("surface_faces.npy", "plastic_hinges.npy", "plastic_faces.npy") \
+                or f.startswith("plastic_") and f[8:-4].isdigit() and int(f[8:-4]) < a.step:
             t = os.path.join(dst, f)
             if not os.path.lexists(t): os.symlink(os.path.join(src, f), t); n += 1
     print("linked", n, "earlier frames from", src)
