@@ -40,6 +40,12 @@ class MPMModelStruct:
     sinter_j0: float      # compaction (1 - Jp) below which the powder does not sinter at all
     snow_granular: int    # 1: snow yields as a cohesive sand (Drucker-Prager cone + compaction cap), 0: the stretch box
 
+    # water (material 6): a weakly compressible fluid, Tait equation of state
+    fluid_gamma: float      # Tait exponent: 7 for water (Monaghan 1994); 1 is a linear p(J)
+    fluid_viscosity: float  # dynamic viscosity mu (Pa s): deviatoric Cauchy stress 2 mu D
+    fluid_tension: int      # 1: a stretched fluid (J > 1) carries negative pressure; 0: none
+    fluid_bulk_alpha: float # artificial bulk viscosity zeta = alpha sqrt(K rho) dx on div v: damps acoustic ringing
+
     ######## for bread: tensile continuum damage ####
     fracture_strain: wp.array(dtype=float)  # per-particle max principal log strain
     particle_damage: wp.array(dtype=float)  # D in [0,1]; stress scaled by (1 - D)
@@ -53,6 +59,7 @@ class MPMModelStruct:
 
     ####### for damping
     rpic_damping: float
+    flip: float  # grid-to-particle velocity: (1 - flip) PIC + flip FLIP (v_p + grid change); 0 = APIC/PIC as before
     grid_v_damping_scale: float
 
     ####### for PhysGaussian: covariance

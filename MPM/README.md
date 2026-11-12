@@ -9,7 +9,9 @@ second, the hands scoop a palmful of powder snow out of a drift, pack it
 between the palms, round it on the snow bed and set the finished snowball on
 the bare table; the snow is the Stomakhin elastoplastic model with compaction
 hardening and sintering. In both, the hands drive the material as moving
-boundary conditions.
+boundary conditions. A third, robot-free demo pours water from a test tube
+into a container of water: a weakly compressible water material and moving
+thin-walled rigid colliders.
 
 This repository ships
 
@@ -27,9 +29,12 @@ This repository ships
   snowball gesture);
 - `hand_boundary.py`, the collider spheres fitted to the Sharpa link meshes
   that the snow feels;
+- the water demo: the `pour` scene of `run_mpm.py`, the water material in
+  `mpm_utils.py`, `rigid_shell.py` (the container and test-tube colliders)
+  and its renderer `render_pour.py`;
 - the validation gates (`check_contact.py`, `check_ik_clearance.py`,
-  `check_cdmpm_ref.py`, `check_snow.py`) and the design documents in
-  `docs/bread_tear/` and `docs/snowball/`.
+  `check_cdmpm_ref.py`, `check_snow.py`, `check_water.py`) and the design
+  documents in `docs/bread_tear/` and `docs/snowball/`.
 
 For the method itself, see the [MPM course notes](https://www.math.ucla.edu/~cffjiang/research/mpmcourse/mpmcourse.pdf),
 Wolper et al., *CD-MPM* (SIGGRAPH 2019) for the fracture model and
@@ -44,7 +49,10 @@ Stomakhin et al., *A Material Point Method for Snow Simulation* (SIGGRAPH
   (192³, `--per-cell 3`, 570k particles) took about 2 h on an RTX 3090 Ti and
   writes about 18 GB; its high-resolution variant (`--per-cell 6`, 4.6M
   particles) took 6.2 h, used about 19 GB of GPU memory and wrote 147 GB.
-  Rendering the snowball video adds a 25 GB (24 GiB) surface cache.
+  Rendering the snowball video adds a 25 GB (24 GiB) surface cache. The
+  water pour (144³, 343k particles, 108 frames) takes about 2 min on the
+  3090 Ti and writes 428 MB; its gates (`check_water.py`) about 4 min; the
+  high-resolution pour (288³, 2.75M particles) about 35 min and 3.4 GB.
 - Python >= 3.10.
 - Headless OpenGL (EGL) for the renderers.
 
@@ -508,6 +516,236 @@ step (its §6 describes the delivered gesture), `docs/snowball/snow_RENDER.md`
 what a run writes (file formats, coordinate frames, the camera files) and how
 the renderer turns it into pictures.
 
+## Water: pouring a test tube into a container
+
+An open container holds 4.5 cm of water. A test tube holding 6 cm of water
+hangs upright above it, turns about its mouth and pours its water into the
+pool. No robot: the scene is `pour` in `run_mpm.py`, and it exercises two new
+pieces, the water material and the moving shell colliders.
+
+### The water model
+
+Material `water` (id 6; `fluid` is an alias), `mpm_utils.kirchoff_stress_water`:
+a weakly compressible Newtonian fluid,
+
+```
+sigma = -p I + 2 mu D,        p = (K / gamma) (J^-gamma - 1),        D = sym(grad v),
+```
+
+the Tait equation of state (Monaghan 1994; Becker and Teschner 2007) with
+gamma = 7 for water. The `set_parameters_dict` keys are `bulk_modulus` (K),
+`fluid_gamma`, `fluid_viscosity` (mu, Pa s), `fluid_tension` (0 or 1) and
+`density`; `run_mpm.WATER` holds the values the scenes use.
+
+- K is the bulk modulus at rest (dp/dJ = -K at J = 1) and the stiffness
+  grows as J^-(gamma + 1) under compression. It is an artificial stiffness,
+  not water's 2.2 GPa: the density error of a flow is about rho v² / K and
+  the sound speed c = sqrt(K / rho) sets the time step, (c + v) dt below
+  about half a cell. The scenes use K = 4e5 Pa, c = 20 m/s, a 1 % density
+  error at 2 m/s; `run_mpm.py` prints c dt / dx for each run.
+- `fluid_tension` 0 (the default): a stretched fluid (J > 1) carries no
+  pressure, so drops in flight do not pull their neighbours back, which is
+  what keeps a splash from clumping. 1 allows negative pressure.
+- D comes from the APIC affine velocity C, which is grad v for the quadratic
+  kernel. Water's 1 mPa s is far below the scheme's numerical viscosity; the
+  term is there for thicker liquids.
+- A fluid has no shear memory. `g2p` advances only the volume ratio,
+  J <- J (1 + dt div v), and stores F = J^(1/3) I, so F stays isotropic and
+  well conditioned however far the fluid flows. The trace form matters: the
+  usual multiplicative update det(I + dt grad v) is 1 + dt² w² for a rotation
+  at rate w, so vortical noise inflates J by a few 1e-5 every step, and with
+  no tension nothing ever pulls an expanded fluid back. With that update a
+  resting pool read 3 % over its volume within a second (measured on the
+  hydrostatic check below); the trace form holds it.
+- Transfers: the water scenes blend 80 % FLIP into the grid-to-particle
+  velocity update (`flip` in `WATER`, `mpm_utils.g2p`: the particle keeps its
+  own velocity plus the grid's change over the step, 20 % of the grid
+  velocity mixed in; positions always move with the grid velocity, as in
+  Stomakhin et al. 2013). Pure APIC is too dissipative for the water to look
+  like water: a 12 cm pool 8 cm deep kicked at 0.3 m/s (5 mm cells) sloshes
+  at the theoretical 0.40 s period but loses 15 % of its amplitude per half
+  period, and the short ripples a jet raises are gone within a tenth of a
+  second, so the pool reads as jelly. FLIP 0.8 loses 5 % per half period
+  (0.9: 3.5 %) and keeps the ripples. Its price is particle-level velocity
+  jitter that the grid never sees (and no viscosity can reach: shear 0.01 and
+  0.03 Pa s and a Monaghan bulk viscosity, `fluid_bulk_alpha`, changed the
+  kicked pool's numbers in the fourth digit): about 0.1 m/s at the 99th
+  percentile after a shake at 0.8, 0.9 m/s at 0.9, where it grows rather than
+  persists, and 0.99 threw particles out of the grid. The pool also packs
+  about 2 % looser. The pour therefore settles its pool with APIC and
+  switches to FLIP when the tube starts to move, and `check_water.py` tests
+  the material and the colliders with APIC unless given `--flip`.
+
+### Shell colliders
+
+`rigid_shell.ShellCollider` puts a thin rigid wall on the grid: an open box
+(dims hx, hy, H: the inner half-widths and height; its origin is the centre of
+the inner floor) or a test tube (dims r, L: the inner radius and the length
+of the cylinder from the mouth to the centre of the hemisphere that closes it;
+origin at the mouth centre, axis +z out of the mouth), each a signed-distance
+field of a wall `thickness` thick, static (`pose`) or moving along
+`pose_fn(t) -> (center, R)`; the body velocity v + omega x r is the central
+difference of the pose over a substep. Every substep:
+
+- grid nodes within `margin` (1.5 cells) of a wall face, on either side,
+  lose the approaching normal component of their velocity relative to the
+  body and keep the tangential one (`slip`, the default, with Coulomb
+  `friction` on that contact; `sticky` nodes inside the wall and within
+  `skin` of a face take the body velocity instead); nodes deeper inside the
+  wall than `skin` (half a cell) lose the normal component both ways, since a
+  node there cannot tell which side a particle came from;
+- before the transfer to the grid, a particle found inside the wall is put
+  back a tenth of a cell outside the nearest face and loses its velocity into
+  the wall (`shell_push_out`).
+
+The approach-only constraint leaves fluid free to leave a wall and lets it
+rest at the face itself; the push-out keeps it from ever reaching the wall's
+middle, since it would have to cross half the thickness in one substep, so a
+two-cell wall is watertight. The gates below measure zero particles through
+and zero penetration. Two earlier versions are worth recording: with the
+constraint only inside the wall, pressure from particles that had entered it
+pushed the face node outward and carried 1 % of a resting pool through a
+two-cell wall; constraining the face nodes both ways stopped that but held
+drops against the wall, and with FLIP transfers, which drive particles into
+walls harder than APIC, a quarter of a poured tube clung to its lip. Give
+walls at least two cells. The same signed distances in numpy
+(`cavity_sdf_np`, `solid_sdf_np`, `shell_mesh`) sample the fluid inside a
+shell and mesh it for the renderer.
+
+### The pour scene
+
+```bash
+uv run python run_mpm.py pour                       # outputs/pour: sim_*.ply + shells.npz
+EGL_DEVICE=0 uv run python render_pour.py outputs/pour --out outputs/pour/pour.mp4
+EGL_DEVICE=0 uv run python render_pour.py outputs/pour --frames 0,45,60,80,107 --png-dir outputs/pour/png
+# high resolution: 288^3, 2.75M particles (about 35 min), rendered with a 0.1 cm voxel
+uv run python run_mpm.py pour --n-grid 288 --dt 2.08333333e-5 --substeps 1600 --output outputs/pour_288
+EGL_DEVICE=0 uv run python render_pour.py outputs/pour_288 --voxel 0.1 --out outputs/pour_288/pour.mp4
+```
+
+The container is 12 x 12 x 12 cm inside with its floor 3 cm up and 4.5 cm of
+water; the test tube has an inner radius of 1.25 cm, a 9 cm cylinder over a
+hemispherical bottom and 6 cm of water, and hangs upright with its bottom
+4.75 cm above the rim and its axis 2.5 cm past the centre. It stands still
+for 0.4 s, then turns about its mouth by 135 degrees over 1.6 s (a smoothstep
+in the angle, about -y, so the mouth comes to face down and toward the centre
+of the pool) while the mouth descends as far as keeps every part of the tube
+over the container 3 cm above the rim (the body swings up and outward as it
+tilts): it reaches 4.75 cm above the rim at 90 degrees and stays there, so the
+water leaves a lip 3.5 cm over the rim, falls 11-14 cm into the pool, and the
+7.5 cm of wall above the pool keep the splash inside (the first version, an
+upright-cleared mouth 16 cm up over an 8 cm container, splashed 0.7 % of the
+poured water onto the table). The two clearance rules behind the descent
+(the body's tip over the pool, then its underside over the wall) meet at 31
+degrees, and the descent ends at 90; both joins are soft (a 1.5 cm scale), so
+the mouth's speed is continuous. With hard joins the descent speed jumped
+from 0.10 to 0.39 m/s at 31 degrees, and at 288³ that kick sent a 0.05 ml
+tongue of water up the tube wall and out of the mouth at 60 degrees, 0.3 s
+before the pour; 40 of its particles cleared the far wall. The tube holds to
+the end at 3.6 s: 108 frames at 30 fps. Both shells are slip walls at least two cells and 4 mm thick, and a friction plane
+at the container's outer bottom is the table. The pool settles with APIC
+transfers for the first 0.4 s and switches to the scene's FLIP share when the
+tube starts to move. At setup the tube's outer surface is swept along the
+schedule against the container and the table and the clearance printed (a
+collision is an error), and at the last frame the run reports how much water
+lies outside the container. The scene's defaults, a 144³ grid over 36 cm (2.5 mm cells,
+1.25 mm particle spacing, 343k particles) and dt = 1/24000 s in 800
+substeps per frame, come from the `@scene` decorator and apply unless the
+flag is given; `--n-grid 72 --dt 8.3333e-5 --substeps 400` is a 20 s check
+once the kernels are cached, about a minute the first time (43k particles;
+render it with `--voxel 0.4`). The time step scales with the cell: keep
+c dt / dx at 1/3 (dt = dx / 60 m/s) when changing `--n-grid`. `--per-cell`
+sets the particles per cell along each axis (2 by default, 8 per cell; 3
+gives 27), independently of the grid.
+The scene writes `shells.npz` (kinds, dims, thickness and the pose of every
+shell at every frame) next to the `.ply` files; `render_pour.py` meshes the
+shells from their signed distance, draws the water as a reconstructed glossy
+surface with stray particles (fewer than 6 neighbours within two spacings)
+as drops of 0.8 spacings' radius, and blends the shells in as glass
+where they are in front, from two cameras (a 3/4 view and the side the tube
+tilts in).
+
+The reference run (RTX 3090 Ti, 2026-11-10): 342,997 particles (331,776 in
+the pool, 648 cm³; 11,221 in the tube, 22 cm³), about 2 min for the 108
+frames (117 s alone on the GPU), 428 MB of output; the tube clears the
+container by 20.5 mm and the table by 142 mm throughout. The water reaches
+the lip at 1.43 s (a tilt of 96 degrees; the tilt outruns the water, which
+stays at the bottom until the tube is past horizontal), the tube is empty at
+1.9 s, and the stream, leaving the lip at about 1 m/s along the tube, lands
+3-4.5 cm past the pool's centre on the side away from the tube, 1.5-3 cm
+from the far wall. At the end no particle lies outside the container or
+inside its wall; all 11,221 of the tube's are in the pool, which rose from
+4.5 to 4.55 cm. The pool's free surface (95th-percentile heights on 1 cm
+columns): 6 mm of relief at the impact, a crater and crown; 1.4 mm 0.1 s
+after the pour; then a sustained lateral slosh of about ±1.5 mm at the 0.4 s
+period to the end. With APIC transfers the same pour left 1.3 mm at 2.0 s, 0.5-0.7 mm
+from 2.4 s on and a slosh of ±0.6 mm (`outputs/pour_apic`). Those are the real amplitudes of a
+gentle 22 ml pour; `render_pour.py` draws them with a 0.2 cm voxel and a 0.7
+voxel blur (sharper settings show particle-scale roughness instead).
+`render_pour.py` took 96 s for the 109 frames (1920 x 614, 30 fps, real
+time; the surface reconstruction of 343k particles is most of it) and about
+20 s for seven stills.
+
+The high-resolution run (`outputs/pour_288`, 2026-11-10) doubles the grid to
+288³ (1.25 mm cells, 0.625 mm spacing, 8 particles per cell) and halves the
+step (dt = 1/48000 s, 1600 substeps): 2,754,732 particles (2,654,208 in the
+pool; 100,524 in the tube, 25 cm³, since the lattice now fills the tube to
+within 0.6 mm of its wall), 34 min for the 108 frames with other jobs on the
+GPU (31 min alone), 3.4 GB of output. The walls are 4 mm (3.2 cells) and the
+tube clears the container by 19.6 mm and the table by 140 mm. The pour is the
+same event: the water reaches the lip at 1.4 s, the tube is empty at 1.9 s,
+the stream lands 3-4.5 cm past the centre, and at the end no particle lies
+outside the container or inside its wall. What the finer grid changes is what
+it keeps: the impact relief is the same 6 mm, but the sheet and crown break
+into drops instead of blobs, the relief is still 5.8 mm at 1.8 s (4.1 mm at
+144³), and the sustained slosh is ±2.2 mm against ±1.5 mm at 144³, because
+the coarser grid dissipates more of the motion. Render it with `--voxel 0.1`
+(the same 1.6 voxels per particle spacing, so the same iso level): 206 s for
+the video and 17 s for seven stills.
+
+### Water checks
+
+`uv run python check_water.py` runs three tests on the GPU (a few minutes):
+a 12 x 12 x 8 cm pool settling in an open box (64³, 5 mm cells), a dam break
+(a 10 x 10 x 20 cm slab released in a 60 cm channel) and a test tube of
+water shaken sideways (1 cm at 2 Hz under a sin² envelope for 1 s, then
+held). The gates run with APIC transfers (they test the material and the
+colliders); all 15 pass (RTX 3090 Ti, 2026-11-09):
+
+| gate | criterion | measured | bound |
+|---|---|---|---|
+| W1 | pool at rest after 1.2 s: 99th-percentile particle speed, m/s | 0.0027 | < 0.02 |
+| W2 | compression 1 - J of the layer 2-3 cm above the bottom / Tait(rho g h) at its depth | 0.88 | in [0.5, 1.5] |
+| W3a | particles beyond the box wall | 0 | = 0 |
+| W3b | penetration into the wall, 99.9th percentile, mm | 0.0 | < 5 (half the wall) |
+| W4 | volume change, sum(J V0) / sum(V0) - 1 | -0.0006 | abs < 0.01 |
+| W5 | stand-off of the water's bottom from the floor, mm | 0.4 | in [0, 7.5] |
+| W6 | water height against the 8 cm it was sampled with, mm | -1.2 | abs < 7.5 |
+| D1 | dam-break toe past the face at 0.15 s, cm | 15.8 | in [8.3, 42.0] |
+| D2a | particles beyond the channel wall | 0 | = 0 |
+| D2b | penetration into the wall, mm | 0.0 | < 5 |
+| D3 | volume change | +0.007 | abs < 0.02 |
+| T1a | particles beyond the tube wall after the shake | 0 | = 0 |
+| T1b | penetration into the tube wall, mm | 0.0 | < 5 |
+| T2 | the water's centroid off the tube's axis at the end, mm | 0.02 | < 3 |
+| T3 | at rest after the shake: 99th-percentile speed, m/s | 0.0024 | < 0.10 |
+
+The hydrostatic profile, 1 - J measured against the Tait law at depths of
+7.4, 4.4 and 1.4 cm: 0.00017, 0.00096, 0.00029 against 0.00180, 0.00107,
+0.00034. The interior matches; the bottom two cells read a tenth of the law
+because the grid constraint, not pressure, carries them. The dam-break toe
+at 0.15 s (tau = t sqrt(2 g / a) = 2.1) is 1.58 column widths past the face,
+between a free-falling toe (11 cm) and Ritter's hydrostatic front (42 cm).
+The 0.7 % volume gain in the dam break is the price of the explicit J update
+under violent flow; at rest the volume holds to 0.05 %. With `--flip 0.8`,
+the scenes' transfer scheme, the dynamic gates (D1-D3, T1, T2) still pass but
+the at-rest ones read FLIP's particle jitter: W1 0.096 m/s, T3 0.10 m/s, and
+W2 3.9 (the jitter scatters J); at `--flip 0.9` these are 0.17, 0.86 and 7.5.
+Before the fixes described above (the trace update of J, the push-out
+collider) the same script read a 3 % expansion of the resting pool, 605
+particles through the box wall and 327 of 1076 through the tube wall; it is
+the record of why the model is written the way it is.
+
 ## Pure-MPM scenes
 
 `run_mpm.py` runs the robot-free scenes (the bread demo's capsule sampler,
@@ -518,32 +756,36 @@ uv run python run_mpm.py --list
 then, for example,
 ```
 uv run python run_mpm.py sand
-uv run python run_mpm.py fluid --frames 200 --dt 0.001 --n-grid 150
+uv run python run_mpm.py fluid      # a water column collapsing in an open box (dam break), 2 s
+uv run python run_mpm.py pour
 uv run python run_mpm.py bread
 ```
 Frames are written as `.ply` to `./outputs/<scene>/`; resolution, time step,
-frame count, sampling and output are flags (`--help`).
+frame count, sampling and output are flags (`--help`). A scene may carry its
+own defaults for them (`fluid` and `pour` do); an explicit flag wins.
 
 A scene is one function `(solver, args)` registered with the `@scene`
 decorator in `run_mpm.py`: it loads the particles (`load_cuboid` /
 `load_cylinder` fill a primitive with a jittered lattice at `--n-grid`
 resolution), sets the material and adds the boundary conditions; stepping and
-output are shared.
+output are shared. It may return a callable `hook(frame, out_dir)` that runs
+after every saved frame (the pour scene writes its shells' poses with it).
 
 ## Layout
 
 | file | role |
 |---|---|
-| `mpm_solver_warp.py`, `mpm_utils.py`, `warp_utils.py`, `engine_utils.py` | the MPM solver (materials incl. `cdmpm` and `snow`, kernels, I/O) |
+| `mpm_solver_warp.py`, `mpm_utils.py`, `warp_utils.py`, `engine_utils.py` | the MPM solver (materials incl. `cdmpm`, `snow` and `water`, kernels, I/O) |
+| `rigid_shell.py` | the shell colliders (open box, test tube): signed-distance walls on the grid, static or moving, and their numpy twins for sampling and meshing |
 | `coupling.py` | hand-sphere contact boundary conditions (`HandColliderBC`, `GroupedColliderBC`) + rig-frame → MPM-domain mapping |
 | `robot_scene.py`, `roborender_sim/`, `assets/yam_sharpa/` | the Newton bench: URDFs, meshes, trajectories, tracker |
 | `run_tear.py`, `calib/tear_keyframes.npz` | the bread demo and its recorded trajectory |
 | `run_snowball.py`, `snow_plan.py`, `hand_boundary.py`, `check_snow.py` | the snowball demo: the coupled run and its gates, the IK planner, the mesh-fitted hand boundary, the snow material gate |
 | `assets/snowball/` | `motion.npz` (the planned trajectory the reference run replayed: 1977 frames, 30 fps, 77 phases), `cams_hold_close.json` and `cams_ball.json` (the video and close-up cameras) |
-| `render_triview.py`, `render_mesh.py`, `viz_coupling.py` | three-view video, single-camera mesh render, particle preview |
+| `render_triview.py`, `render_mesh.py`, `viz_coupling.py`, `render_pour.py` | three-view video, single-camera mesh render, particle preview, the water renderer (glossy surface, glass shells) |
 | `tools/` | `subset_run.py` (a run folder holding one frame range, for clips), `contact_sheet.py` (tiles stills into one sheet) |
 | `yam_kin.py`, `pose_studio.py`, `check_ik_clearance.py` | kinematics / IK tools |
-| `check_contact.py`, `check_cdmpm_ref.py` | contact and material verification |
-| `run_mpm.py` | pure-MPM scenes and the particle samplers (incl. the snow drift) |
+| `check_contact.py`, `check_cdmpm_ref.py`, `check_water.py` | contact and material verification (`check_water.py`: hydrostatics, dam break, shaken tube) |
+| `run_mpm.py` | pure-MPM scenes (`sand`, `fluid`, `pour`, `bread`, `snow`) and the particle samplers (incl. the snow drift) |
 | `calib/` | `home_joint_q.npz` (home pose), `piano_seed.npz` (the grasp basin), `tear_keyframes.npz` (the demo trajectory); the `env2_*` files are the rig calibration they came from |
 | `docs/bread_tear/`, `docs/snowball/` | design and method documents (`DESIGN.md` and `snow_RENDER.md` for the snowball) |

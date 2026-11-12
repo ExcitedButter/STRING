@@ -14,15 +14,38 @@ def kirchoff_stress_FCR(
     id = wp.mat33(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
     return 2.0 * mu * (F - R) * wp.transpose(F) + id * lam * J * (J - 1.0)
 
+# Water (material 6): a weakly compressible Newtonian fluid,
+#     sigma = -p I + 2 mu D,     p = (K / gamma) (J^-gamma - 1),     D = sym(grad v),
+# the Tait equation of state (Monaghan 1994; Becker & Teschner 2007) with
+# gamma = 7 for water. K is the bulk modulus at rest (dp/dJ = -K at J = 1) and
+# the stiffness grows as J^-(gamma + 1) under compression, so the fluid resists
+# being squeezed ever harder. K is an artificial stiffness chosen for the flow
+# at hand, not water's 2.2 GPa: the density error is about rho v^2 / K and the
+# sound speed sqrt(K / rho) sets the time step (dt < dx / (c + v)). With
+# fluid_tension = 0 a stretched fluid (J > 1) carries no pressure, so free
+# drops do not pull their neighbours back; that is what keeps a splash from
+# clumping. D comes from the APIC affine velocity C (= grad v for the quadratic
+# kernel). A fluid has no shear memory: g2p advances only the volume ratio,
+# J <- J (1 + dt div v), and stores F = J^(1/3) I, so F stays isotropic and
+# well conditioned however far the fluid flows (and the det form's spurious
+# dt^2 w^2 inflation under rotation never enters). Returns the Kirchhoff
+# stress J sigma, which p2g_apic_with_stress multiplies by the initial volume.
+# `zeta` is an artificial bulk viscosity, zeta tr(D) I: with FLIP transfers
+# the grid-scale acoustic ringing of the stiff equation of state is no longer
+# filtered away each step and a resting pool never settles; a bulk viscosity
+# damps those compressive modes and leaves the (nearly divergence-free)
+# sloshing alone. It is set as zeta = alpha sqrt(K rho) dx, Monaghan's form,
+# so the per-step damping of the grid-scale mode does not depend on dx.
 @wp.func
-def kirchoff_stress_water(
-    J: float, bulk: float
-):
-    gamma = 1.1 # gamma is set to be a liitle greater than 1 for weakly compressible fluids
-    pressure = -bulk * (wp.pow(J, -gamma) - 1.)
+def kirchoff_stress_water(J: float, bulk: float, gamma: float, viscosity: float,
+                          zeta: float, C: wp.mat33, tension: int):
+    p = bulk / gamma * (wp.pow(J, -gamma) - 1.0)
+    if tension == 0:
+        p = wp.max(p, 0.0)
     id = wp.mat33(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
-    cauchy_stress = id * pressure
-    return J * cauchy_stress
+    D = (C + wp.transpose(C)) * 0.5
+    cauchy = id * (-p + zeta * wp.trace(D)) + D * (2.0 * viscosity)
+    return J * cauchy
 
 @wp.func
 def kirchoff_stress_neoHookean(
@@ -726,6 +749,7 @@ def g2p(state: MPMStateStruct, model: MPMModelStruct, dt: float):
             fx - wp.vec3(1.5), -2.0 * (fx - wp.vec3(1.0)), fx - wp.vec3(0.5)
         )
         new_v = wp.vec3(0.0, 0.0, 0.0)
+        dv = wp.vec3(0.0, 0.0, 0.0)  # FLIP: the grid velocity change over the step
         new_C = wp.mat33(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
         new_F = wp.mat33(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
         for i in range(0, 3):
@@ -738,18 +762,40 @@ def g2p(state: MPMStateStruct, model: MPMModelStruct, dt: float):
                     weight = w[0, i] * w[1, j] * w[2, k]  # tricubic interpolation
                     grid_v = state.grid_v_out[ix, iy, iz]
                     new_v = new_v + grid_v * weight
+                    if model.flip > 0.0:
+                        m_i = state.grid_m[ix, iy, iz]
+                        if m_i > 1e-15:
+                            # grid_v_in still holds the momentum gathered by p2g
+                            dv = dv + (grid_v - state.grid_v_in[ix, iy, iz] / m_i) * weight
                     new_C = new_C + wp.outer(grid_v, dpos) * (
                         weight * model.inv_dx * 4.0
                     )
                     dweight = compute_dweight(model, w, dw, i, j, k)
                     new_F = new_F + wp.outer(grid_v, dweight)
 
-        state.particle_v[p] = new_v
+        # the particle velocity: PIC (the grid's), or blended with FLIP (its own
+        # plus the grid's change over the step, which carries far less numerical
+        # dissipation; Stomakhin et al. 2013 use 0.95); positions always move
+        # with the grid velocity, so FLIP's velocity noise stays out of them
+        if model.flip > 0.0:
+            state.particle_v[p] = new_v * (1.0 - model.flip) + (state.particle_v[p] + dv) * model.flip
+        else:
+            state.particle_v[p] = new_v
         state.particle_x[p] = state.particle_x[p] + dt * new_v
         state.particle_C[p] = new_C
         I33 = wp.mat33(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
-        F_tmp = (I33 + new_F * dt) * state.particle_F[p]
-        state.particle_F_trial[p] = F_tmp
+        if model.material == 6:
+            # fluid: carry only the volume ratio, J <- J (1 + dt div v). The
+            # multiplicative update det(I + dt grad v) is 1 + dt^2 w^2 for a
+            # rotation, so vortical noise inflates J a little every step, and
+            # with no tension nothing ever pulls an expanded fluid back; the
+            # trace form is exactly volume-preserving for rotation and shear.
+            J_f = wp.determinant(state.particle_F[p]) * (1.0 + dt * wp.trace(new_F))
+            s_f = wp.pow(wp.max(J_f, 1.0e-3), 1.0 / 3.0)
+            state.particle_F_trial[p] = wp.mat33(s_f, 0.0, 0.0, 0.0, s_f, 0.0, 0.0, 0.0, s_f)
+        else:
+            F_tmp = (I33 + new_F * dt) * state.particle_F[p]
+            state.particle_F_trial[p] = F_tmp
 
         if model.update_cov_with_F:
             update_cov(state, p, new_F, dt)
@@ -796,6 +842,8 @@ def compute_stress_from_F_trial(
             state.particle_F[p] = cdmpm_return_mapping(
                 state.particle_F_trial[p], model, p, dt
             )
+        elif model.material == 6:  # fluid: F_trial is already J^(1/3) I (see g2p)
+            state.particle_F[p] = state.particle_F_trial[p]
         else:  # elastic
             state.particle_F[p] = state.particle_F_trial[p]
 
@@ -841,9 +889,11 @@ def compute_stress_from_F_trial(
             stress = kirchoff_stress_StVK(
                 state.particle_F[p], U, V, sig, model.mu[p], model.lam[p]
             )
-        if model.material == 6: # fluid
+        if model.material == 6:  # fluid
+            zeta = model.fluid_bulk_alpha * wp.sqrt(model.bulk[p] * state.particle_density[p]) * model.dx
             stress = kirchoff_stress_water(
-                J, model.bulk[p]
+                J, model.bulk[p], model.fluid_gamma, model.fluid_viscosity, zeta,
+                state.particle_C[p], model.fluid_tension
             )
 
         stress = (stress + wp.transpose(stress)) / 2.0  # enfore symmetry

@@ -73,6 +73,10 @@ class MPM_Simulator_WARP:
         self.mpm_model.sinter_dj = 0.0
         self.mpm_model.sinter_j0 = 0.0
         self.mpm_model.snow_granular = 0  # the paper's stretch box unless asked
+        self.mpm_model.fluid_gamma = 7.0       # water (material 6): Tait exponent
+        self.mpm_model.fluid_viscosity = 0.0   # Pa s
+        self.mpm_model.fluid_tension = 0       # no negative pressure
+        self.mpm_model.fluid_bulk_alpha = 0.0  # no artificial bulk viscosity
         self.mpm_model.friction_angle = 25.0
         sin_phi = wp.sin(self.mpm_model.friction_angle / 180.0 * 3.14159265)
         self.mpm_model.alpha = wp.sqrt(2.0 / 3.0) * 2.0 * sin_phi / (3.0 - sin_phi)
@@ -80,6 +84,7 @@ class MPM_Simulator_WARP:
         self.mpm_model.gravitational_accelaration = wp.vec3(0.0, 0.0, 0.0)
 
         self.mpm_model.rpic_damping = 0.0  # 0.0 if no damping (apic). -1 if pic
+        self.mpm_model.flip = 0.0  # FLIP share of the particle velocity update (0: PIC/APIC)
 
         self.mpm_model.grid_v_damping_scale = 1.1  # globally applied
 
@@ -299,7 +304,7 @@ class MPM_Simulator_WARP:
                 self.mpm_model.material = 4
             elif kwargs["material"] == "plasticine":
                 self.mpm_model.material = 5
-            elif kwargs["material"] == "fluid":
+            elif kwargs["material"] in ("fluid", "water"):
                 self.mpm_model.material = 6
             elif kwargs["material"] == "bread":
                 self.mpm_model.material = 7
@@ -406,6 +411,14 @@ class MPM_Simulator_WARP:
             self.mpm_model.sinter_j0 = kwargs["sinter_j0"]
         if "snow_granular" in kwargs:
             self.mpm_model.snow_granular = int(kwargs["snow_granular"])
+        if "fluid_gamma" in kwargs:
+            self.mpm_model.fluid_gamma = float(kwargs["fluid_gamma"])
+        if "fluid_viscosity" in kwargs:
+            self.mpm_model.fluid_viscosity = float(kwargs["fluid_viscosity"])
+        if "fluid_tension" in kwargs:
+            self.mpm_model.fluid_tension = int(kwargs["fluid_tension"])
+        if "fluid_bulk_alpha" in kwargs:
+            self.mpm_model.fluid_bulk_alpha = float(kwargs["fluid_bulk_alpha"])
         if "friction_angle" in kwargs:
             self.mpm_model.friction_angle = kwargs["friction_angle"]
             sin_phi = wp.sin(self.mpm_model.friction_angle / 180.0 * 3.14159265)
@@ -434,6 +447,8 @@ class MPM_Simulator_WARP:
             )
         if "rpic_damping" in kwargs:
             self.mpm_model.rpic_damping = kwargs["rpic_damping"]
+        if "flip" in kwargs:
+            self.mpm_model.flip = float(kwargs["flip"])
         if "plastic_viscosity" in kwargs:
             self.mpm_model.plastic_viscosity = kwargs["plastic_viscosity"]
         if "softening" in kwargs:

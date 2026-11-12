@@ -3,12 +3,17 @@
 
     uv run python run_mpm.py --list
     uv run python run_mpm.py sand
-    uv run python run_mpm.py fluid --frames 200 --dt 0.001
+    uv run python run_mpm.py fluid
+    uv run python run_mpm.py pour
 
 A scene is one self-contained function `(solver, args)`: it loads the particles,
 sets the material parameters, and adds the boundary conditions. Stepping and
 writing frames are shared and driven by the command line. To add a scene, write a
-function and decorate it with @scene("name", "description").
+function and decorate it with @scene("name", "description", **defaults), where
+the defaults (n_grid, grid_lim, dt, substeps, frames) replace the command
+line's for that scene unless the flag is given. A scene may return a callable
+`hook(frame, out_dir)`; it runs after every saved frame (the pour scene writes
+its shells' poses with it).
 """
 
 import argparse
@@ -18,22 +23,26 @@ import numpy as np
 import torch
 import warp as wp
 
+from coupling import install_friction_plane
 from engine_utils import save_data_at_frame
 from mpm_solver_warp import MPM_Simulator_WARP
+from rigid_shell import ShellCollider, rot_axis, smoothstep, tube_cavity_sdf_np
 
 SCENES = {}
 
 
-def scene(name, description):
+def scene(name, description, **defaults):
     """Register a scene under `name`.
 
     A scene is a function `(solver, args)` that sets everything up: it loads the
     particles (via load_cuboid or load_cylinder), sets the material parameters,
-    and adds the boundary conditions.
+    and adds the boundary conditions. `defaults` are command-line defaults for
+    this scene (n_grid, grid_lim, dt, substeps, frames); an explicit flag wins.
     """
 
     def register(setup):
         setup.description = description
+        setup.defaults = defaults
         SCENES[name] = setup
         return setup
 
@@ -326,40 +335,227 @@ def sand(solver, args):
     solver.add_surface_collider((0.0, 0.0, 0.13), (0.0, 0.0, 1.0), "sticky", 0.0)
 
 
-@scene("fluid", "Water column collapsing inside an open box")
-def fluid(solver, args):
-    device = args.device
-    # the same column the old sand_column.h5 sampling described:
-    # radius 0.05, 0.24 tall, standing on the floor at z = 0.14
-    load_cylinder(solver, args, center=(0.5, 0.5, 0.26), radius=0.05, half_height=0.12)
+WATER = {
+    # the water material (mpm_utils.kirchoff_stress_water): Tait equation of
+    # state with gamma 7 and an artificial bulk modulus of 4e5 Pa, i.e. a sound
+    # speed of 20 m/s and a density error of rho v^2 / K = 1 % at 2 m/s; the
+    # time step must keep (c + v) dt below about half a cell. Water's own
+    # viscosity (1 mPa s) is far below the scheme's numerical viscosity but
+    # costs nothing. No tension: a stretched fluid carries no pressure. The
+    # grid-to-particle transfer is 80 % FLIP (mpm_utils.g2p): pure APIC loses
+    # 15 % of a slosh's amplitude per half period at 5 mm cells and kills a
+    # jet's ripples within a tenth of a second (the pool reads as jelly); FLIP
+    # 0.8 loses 5 % and keeps the ripples, at the price of particle-level
+    # velocity jitter that the grid never sees (about 0.1 m/s at the 99th
+    # percentile in a pool that has been shaken) and a pool about 2 % looser.
+    # Higher shares grow that jitter (0.9: 0.9 m/s; 0.99 blew up). --flip
+    # overrides; check_water.py runs with APIC unless told otherwise.
+    "material": "water",
+    "bulk_modulus": 4.0e5,
+    "fluid_gamma": 7.0,
+    "fluid_viscosity": 1.0e-3,
+    "fluid_tension": 0,
+    "fluid_bulk_alpha": 0.0,   # artificial bulk viscosity: available, not needed (it did not touch the jitter)
+    "flip": 0.8,
+    "density": 1000.0,
+    "g": [0.0, 0.0, -9.81],
+}
 
-    solver.set_parameters_dict(
-        {
-            "bulk_modulus": 2000.0,
-            "material": "fluid",
-            "friction_angle": 35,
-            "g": [0.0, 0.0, -4.0],
-            "density": 1000.0,
-        },
-        device=device,
-    )
+
+def water_params(args):
+    params = dict(WATER)
+    if getattr(args, "flip", None) is not None:
+        params["flip"] = args.flip
+    if getattr(args, "bulk_alpha", None) is not None:
+        params["fluid_bulk_alpha"] = args.bulk_alpha
+    return params
+
+
+def water_report(tag, solver, args, n_particles):
+    params = water_params(args)
+    c = (params["bulk_modulus"] / params["density"]) ** 0.5
+    dx = args.grid_lim / args.n_grid
+    print(f"[{tag}] {n_particles} water particles, dx {dx * 1000:.2f} mm, "
+          f"K {params['bulk_modulus']:.0e} Pa (c {c:.0f} m/s), dt {args.dt:.2e} s: "
+          f"c dt / dx = {c * args.dt / dx:.2f}; FLIP {params['flip']:.2f}, bulk alpha {params['fluid_bulk_alpha']:.2f}")
+
+
+@scene("fluid", "Water column collapsing inside an open box (dam break)",
+       n_grid=100, grid_lim=1.0, dt=1.0 / 30.0 / 200, substeps=200, frames=60)
+def fluid(solver, args):
+    """A 10 cm radius, 24 cm tall column of water standing on the floor of a
+    40 x 40 cm open box (floor at z = 0.13) collapses under gravity: 2 s at
+    30 frames per second. A dam break: the front runs out at about
+    2 sqrt(g h) and the water sloshes off the far walls."""
+    device = args.device
+    dx = args.grid_lim / args.n_grid
+    load_cylinder(solver, args, center=(0.5, 0.5, 0.26), radius=0.05, half_height=0.12)
+    solver.set_parameters_dict(water_params(args), device=device)
     # NOTE: no finalize_mu_lam_bulk() here. It recomputes bulk from E and nu,
     # which would overwrite the bulk_modulus set above with zero.
+    water_report("fluid", solver, args, solver.n_particles)
+    ShellCollider(solver, "box", (0.2, 0.2, 0.3), thickness=2.0 * dx,
+                  pose=((0.5, 0.5, 0.13), np.eye(3)), device=device)
+    solver.add_bounding_box()
 
-    box_length = 0.4
-    solver.add_surface_collider((0.0, 0.0, 0.13), (0.0, 0.0, 1.0), "cut", 0.0)
-    solver.add_surface_collider(
-        (0.5 - box_length / 2.0, 0.0, 0.0), (1.0, 0.0, 0.0), "cut", 0.0
-    )
-    solver.add_surface_collider(
-        (0.5 + box_length / 2.0, 0.0, 0.0), (-1.0, 0.0, 0.0), "cut", 0.0
-    )
-    solver.add_surface_collider(
-        (0.0, 0.5 + box_length / 2.0, 0.0), (0.0, -1.0, 0.0), "cut", 0.0
-    )
-    solver.add_surface_collider(
-        (0.0, 0.5 - box_length / 2.0, 0.0), (0.0, 1.0, 0.0), "cut", 0.0
-    )
+
+@scene("pour", "Water poured from a test tube into a container holding water",
+       n_grid=144, grid_lim=0.36, dt=1.0 / 30.0 / 800, substeps=800, frames=108)
+def pour(solver, args):
+    """An open container (inner 12 x 12 x 12 cm, floor 3 cm up) holds 4.5 cm
+    of water. A test tube (inner radius 1.25 cm, a 9 cm cylinder over a
+    hemispherical bottom, 6 cm of water) hangs upright above it, its bottom
+    4.75 cm above the rim and its axis 2.5 cm past the centre. It stands
+    still for 0.4 s, then turns about its mouth by 135 degrees over 1.6 s (a
+    smoothstep in the angle) while the mouth descends: the body swings up and
+    outward as it tilts, and the mouth comes down as far as keeps every part
+    of the tube over the container 3 cm above the rim (`mouth_z`), to
+    4.75 cm above the rim from 90 degrees on (soft minimum and maximum, so
+    the mouth's speed is continuous). So the water leaves a mouth whose
+    lip is 3.5 cm over the rim and falls 11-14 cm into the pool, and
+    the 7.5 cm of wall above the pool keep the splash inside. The pool
+    settles with APIC transfers and switches to the scene's FLIP share when
+    the tube starts to move (see `WATER`). The tube holds there to the
+    end, 3.6 s (108 frames at 30 fps). Both shells are slip walls at least two
+    cells and 4 mm thick (`rigid_shell.ShellCollider`); their poses go to `shells.npz` in
+    the output folder for `render_pour.py`. A friction plane at the
+    container's outer bottom is the table. At setup the tube's outer surface
+    is swept along the schedule against the container and the table (the
+    clearance is printed; a collision is an error); at the last frame the
+    run prints how much water lies outside the container.
+
+    Grid 144^3 over 36 cm (2.5 mm cells, 8 particles per cell: 1.25 mm
+    spacing, about 340k particles); water as in `WATER`; dt 1/24000 s keeps
+    the sound speed (20 m/s) plus the fall speed below half a cell per step.
+    The high-resolution run doubles the grid and halves the step:
+    `--n-grid 288 --dt 2.0833e-5 --substeps 1600` (1.25 mm cells, 0.625 mm
+    spacing, about 2.7M particles); `--per-cell 3` would put 27 per cell.
+    """
+    device = args.device
+    dx = args.grid_lim / args.n_grid
+    per_cell = args.per_cell or 2
+    spacing = dx / per_cell
+    t_wall = max(2.0 * dx, 0.004)
+    cx = cy = 0.5 * args.grid_lim
+
+    # the container and its pool (sampled flush with the walls; the lattice
+    # keeps half a spacing off every face)
+    hx = hy = 0.06
+    H, floor_z, depth = 0.12, 0.03, 0.045
+    rim = floor_z + H
+    pos_pool, vol_pool = lattice_cuboid(
+        (cx, cy, floor_z + 0.5 * depth), (hx, hy, 0.5 * depth),
+        args.n_grid, args.grid_lim, device, per_cell=per_cell, jitter=args.jitter, seed=args.seed)
+
+    # the test tube: its mouth (the pivot) and its tilt schedule
+    r, L, fill = 0.0125, 0.09, 0.06
+    R_o = r + t_wall                 # outer radius
+    body = L + r + t_wall            # mouth to the outer bottom
+    px, py = cx + 0.025, cy
+    reach = (hx + t_wall + R_o) - (px - cx)   # how far the body may swing in x before it clears the outer wall
+    t0, t1, tilt = 0.4, 2.0, np.radians(135.0)
+
+    def angle(t):
+        return tilt * smoothstep((t - t0) / (t1 - t0))
+
+    def mouth_z(theta, k=0.015):
+        # the body hangs body cos(theta) below the mouth, swung sin(theta)
+        # outward; the part of it still over the container (x within `reach`
+        # of the pivot) must clear the rim by the outer radius and a margin.
+        # The two rules meet at 31 degrees and the descent ends at 90; a hard
+        # min and max there would jump the mouth's speed (0.10 to 0.39 m/s at
+        # the first), and that kick sends a tongue of water up the tube and
+        # out of the mouth. Soft min and max (scale k) keep the path C1.
+        cot = np.cos(theta) / max(np.sin(theta), 1e-9)
+        drop = -k * np.logaddexp(-body * np.cos(theta) / k, -reach * cot / k)   # soft min
+        return rim + R_o + 0.03 + k * np.logaddexp(0.0, drop / k)              # soft max(0, drop)
+
+    def tube_pose(t):
+        # about -y: the body swings up toward +x, the mouth turns to face
+        # down and toward the container's centre
+        th = angle(t)
+        return np.array([px, py, mouth_z(th)]), rot_axis((0.0, -1.0, 0.0), th)
+
+    # the tube's water: a lattice over the column's box, kept where it lies
+    # inside the cavity by half a cell (the tube is upright at t = 0)
+    pivot0 = tube_pose(0.0)[0]
+    z_low = pivot0[2] - L - r
+    pos_tube, vol_tube = lattice_cuboid(
+        (px, py, z_low + 0.5 * fill), (r, r, 0.5 * fill),
+        args.n_grid, args.grid_lim, device, per_cell=per_cell, jitter=args.jitter, seed=args.seed + 1)
+    q = pos_tube.cpu().numpy().astype(np.float64) - pivot0
+    keep = torch.from_numpy(tube_cavity_sdf_np(q, r, L) < -0.5 * dx).to(pos_tube.device)
+    pos_tube, vol_tube = pos_tube[keep].contiguous(), vol_tube[keep].contiguous()
+
+    _load(solver, args, torch.cat([pos_pool, pos_tube]), torch.cat([vol_pool, vol_tube]), per_cell)
+    params = water_params(args)
+    solver.set_parameters_dict(params, device=device)
+    water_report("pour", solver, args, solver.n_particles)
+    # the pool settles from its lattice with APIC transfers (the settling
+    # transient would otherwise live on as swirl under FLIP); the scene's FLIP
+    # share takes over when the tube starts to move
+    flip_frame = int(round(t0 / (args.dt * args.substeps)))
+    solver.mpm_model.flip = 0.0
+    print(f"[pour] pool {len(pos_pool)} particles ({len(pos_pool) * spacing ** 3 * 1e6:.0f} cm3), "
+          f"tube {len(pos_tube)} ({len(pos_tube) * spacing ** 3 * 1e6:.0f} cm3); walls {t_wall * 1000:.1f} mm")
+
+    box = ShellCollider(solver, "box", (hx, hy, H), t_wall, pose=((cx, cy, floor_z), np.eye(3)),
+                        device=device)
+    tube = ShellCollider(solver, "tube", (r, L), t_wall, pose_fn=tube_pose, device=device)
+    table_z = floor_z - t_wall
+    install_friction_plane(solver, (0.0, 0.0, table_z), (0.0, 0.0, 1.0), friction=0.3)
+    solver.add_bounding_box()
+
+    # sweep the tube's outer surface along the schedule: it must clear the
+    # container's wall and the table at every moment
+    ang = np.linspace(0.0, 2.0 * np.pi, 24, endpoint=False)
+    ring = np.stack([np.cos(ang), np.sin(ang)], axis=1) * R_o
+    zs = np.arange(-L, 1e-9, 0.005)
+    cyl = np.concatenate([np.column_stack([ring, np.full(len(ring), z)]) for z in zs])
+    el = np.linspace(-np.pi / 2, 0.0, 6)
+    hemi = np.concatenate([np.column_stack([ring * np.cos(e), np.full(len(ring), -L + R_o * np.sin(e))])
+                           for e in el])
+    surf = np.concatenate([cyl, hemi])
+    t_end = args.frames * args.dt * args.substeps
+    clear_box, clear_table = np.inf, np.inf
+    for t in np.linspace(0.0, t_end, 361):
+        c, R = tube_pose(t)
+        w = surf @ R.T + c
+        clear_box = min(clear_box, float(box.solid_sdf(w).min()))
+        clear_table = min(clear_table, float(w[:, 2].min() - table_z))
+    print(f"[pour] tube clearance over the motion: container {1000 * clear_box:.1f} mm, "
+          f"table {1000 * clear_table:.1f} mm; mouth from {100 * pivot0[2]:.1f} cm down to "
+          f"{100 * mouth_z(np.pi / 2):.1f} cm (rim {100 * rim:.1f} cm)")
+    if clear_box <= 0.0 or clear_table <= 0.0:
+        raise RuntimeError("the tube's motion runs into the container or the table")
+
+    shells, poses = [box, tube], []
+    n_pool = len(pos_pool)
+
+    def on_save(frame, out_dir):
+        if frame == flip_frame and params["flip"] > 0.0:
+            solver.mpm_model.flip = params["flip"]
+            print(f"[pour] frame {frame} (t = {solver.time:.2f} s): transfers switch from APIC to FLIP {params['flip']:.2f}")
+        poses.append(np.array([np.concatenate([[solver.time], s.center, s.R.reshape(-1)])
+                               for s in shells]))
+        np.savez(os.path.join(out_dir, "shells.npz"),
+                 kinds=np.array([s.kind_name for s in shells]),
+                 dims=np.array([s.dims for s in shells]),
+                 thickness=np.array([s.thickness for s in shells]),
+                 poses=np.array(poses),          # (frames, shells, 1 + 3 + 9): t, center, R
+                 n_pool=n_pool, n_tube=len(pos_tube), spacing=spacing, dx=dx,
+                 pivot_xy=np.array([px, py]), schedule=np.array([t0, t1, tilt]))
+        if frame == args.frames:
+            x = solver.export_particle_x_to_torch().cpu().numpy().astype(np.float64)
+            cav, sol = box.cavity_sdf(x), box.solid_sdf(x)
+            outside = (cav > 0) & (sol > 0)
+            in_wall = (cav > 0) & (sol < 0)
+            v_out = outside.sum() * spacing ** 3 * 1e6
+            print(f"[pour] at the end: {outside.sum()} particles ({v_out:.2f} cm3) lie outside the container "
+                  f"({outside[n_pool:].sum()} of the tube's {len(pos_tube)}, {outside[:n_pool].sum()} of the pool's), "
+                  f"{in_wall.sum()} sit inside its wall (max {1000 * cav[in_wall].max() if in_wall.any() else 0:.1f} mm deep)")
+
+    return on_save
 
 
 @scene("bread", "Loaf of bread held at both ends and snapped in two")
@@ -548,12 +744,14 @@ def run(args):
     # n_particles is fixed up when the scene loads its particles.
     # Note: the scene must set 'density'; mass is derived as density * volume.
     solver = MPM_Simulator_WARP(10, device=args.device)
-    setup(solver, args)
+    hook = setup(solver, args)
 
     out_dir = args.output or os.path.join("outputs", args.scene)
-    save = lambda frame: save_data_at_frame(
-        solver, out_dir, frame, save_to_ply=not args.no_ply
-    )
+
+    def save(frame):
+        save_data_at_frame(solver, out_dir, frame, save_to_ply=not args.no_ply)
+        if callable(hook):
+            hook(frame, out_dir)
 
     save(0)
     for frame in range(1, args.frames + 1):
@@ -591,6 +789,12 @@ def parse_args(argv=None):
     sim.add_argument("--n-grid", type=int, default=100, help="grid resolution (100)")
     sim.add_argument("--grid-lim", type=float, default=1.0, help="domain extent (1.0)")
     sim.add_argument("--device", default="cuda:0", help="warp device (cuda:0)")
+    sim.add_argument("--flip", type=float, default=None,
+                     help="water scenes: FLIP share of the particle velocity update, 0 = APIC "
+                          "(default: the scene's, 0.8)")
+    sim.add_argument("--bulk-alpha", type=float, default=None,
+                     help="water scenes: artificial bulk viscosity coefficient alpha (zeta = alpha sqrt(K rho) dx; "
+                          "default: the scene's, 0)")
 
     particles = parser.add_argument_group("particles")
     particles.add_argument(
@@ -602,6 +806,11 @@ def parse_args(argv=None):
     )
     particles.add_argument(
         "--seed", type=int, default=0, help="seed for the particle jitter (0)"
+    )
+    particles.add_argument(
+        "--per-cell", type=int, default=None,
+        help="particles per grid cell along each axis for scenes that honour it (pour: "
+        "default 2, i.e. 8 per cell; 3 gives 27)",
     )
 
     output = parser.add_argument_group("output")
@@ -635,6 +844,9 @@ def parse_args(argv=None):
         help="check for CUDA errors after every kernel launch (slow)",
     )
 
+    pre, _ = parser.parse_known_args(argv)
+    if pre.scene in SCENES and SCENES[pre.scene].defaults:
+        parser.set_defaults(**SCENES[pre.scene].defaults)
     args = parser.parse_args(argv)
     if not args.list and args.scene is None:
         parser.error("a scene is required (use --list to see them)")
