@@ -6,156 +6,11 @@ Open [the interactive view](index.html) locally for all channel plots. JSON is t
 
 ## Candidate experience
 
-### Mechanism stroke and delivered fluid require separate checks
-
-`pipette_mechanical_fluid_response` · candidate experience
-
-Mechanical travel is not a delivered-volume certificate: the saved cycle has distinct cumulative aspiration and dispensation despite completing its plunger motions.
-
-**Use:** Check destination volume and residual/cumulative fluid accounting alongside stroke completion before declaring a transfer complete.
-
-**Limits:** Reduced lumen volumes are model states, not a calibrated liquid measurement; this is not an isolated causal comparison.
-
-**Observed scope:** Latest bomex250_guided_release_v6 continuation with spatial MPM source/beaker and reduced fine lumen/small destination, sampled at100Hz.
-
-Evidence:
-
-- support: The actual plunger and reduced-fluid channels record aspiration followed by dispensing; cumulative aspirated and dispensed volumes differ.
-  - [native__plunger_m](events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json): samples 2400–2400, first = 0.010509175995614618.
-  - [liquid__aspirated_m3](events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json): samples 2400–2400, first = 0.0.
-  - [liquid__aspirated_m3](events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json): samples 2000–3500, last = 1.0558847332943077e-06.
-  - [liquid__dispensed_m3](events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json): samples 2000–3500, last = 1.0321549308873573e-06.
-  - [liquid__tip_m3](events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json): samples 2000–3500, last = 0.0.
-
-### Eject motion and actual detachment are separate
-
-`pipette_ejection_response` · candidate experience
-
-Release actuation begins before the observed socket constraints disappear; actuator movement alone should not end the detachment check.
-
-**Use:** Observe the attachment/contact response through retraction and confirm the released tip pose, rather than treating command onset as detachment.
-
-**Limits:** Zero socket constraints in this simulation do not prove real hardware release reliability or absence of other contacts.
-
-**Observed scope:** One tip ejection window in latest bomex250_guided_release_v6; constraints include zero-normal constraints per native definition.
-
-Evidence:
-
-- support: Socket contacts persist after eject travel starts, then become zero and remain zero after retraction.
-  - [native__eject_m](events/event_6a036f31d983403a711e1e57321282d32ec3f020321276c90652bdaaca824281.json): samples 4100–4100, first = 0.002220520234195909.
-  - [native__socket_contacts](events/event_6a036f31d983403a711e1e57321282d32ec3f020321276c90652bdaaca824281.json): samples 4100–4100, first = 32.0.
-  - [native__eject_m](events/event_6a036f31d983403a711e1e57321282d32ec3f020321276c90652bdaaca824281.json): samples 4200–4200, first = 0.012465533057183757.
-  - [native__socket_contacts](events/event_6a036f31d983403a711e1e57321282d32ec3f020321276c90652bdaaca824281.json): samples 4200–4200, first = 0.0.
-  - [native__socket_contacts](events/event_6a036f31d983403a711e1e57321282d32ec3f020321276c90652bdaaca824281.json): samples 3850–4650, last = 0.0.
-
-### Executed tilt and receiver capture are separate
-
-`pipette_pour_capture_accounting` · candidate experience
-
-A held vessel reaching the pour orientation does not by itself establish complete receiver capture; this run places most, but not all, spatial reference volume inside the beaker region.
-
-**Use:** Check receiver capture and material outside the receiver after tilt and settling, alongside grasp and vessel-pose records.
-
-**Limits:** The geometric partition is a sparse reference-volume query, not measured fill volume or complete spill accounting; it does not establish a generally safe pour angle.
-
-**Observed scope:** Same latest bomex250_guided_release_v6 run, with two differently sampled observations; not independent repetitions.
-
-Evidence:
-
-- support: Actual tube tilt and retained pinch feedback are recorded during the commanded pour.
-  - [tilt_rad](events/event_6bfceb6ead26183cee129c422d860f09574498cbabfc9c575f69e7b2f0917fa2.json): samples 0–1880, max = 1.832812993923267.
-  - [pinch_thumb_N](events/event_6bfceb6ead26183cee129c422d860f09574498cbabfc9c575f69e7b2f0917fa2.json): samples 1280–1280, first = 2.5495782059003167.
-  - [pinch_index_N](events/event_6bfceb6ead26183cee129c422d860f09574498cbabfc9c575f69e7b2f0917fa2.json): samples 1280–1280, first = 2.6162044049542246.
-- support: Most spatial reference volume enters the receiver partition, while some remains outside.
-  - [receiver_reference_ml](events/event_e8b289fffa69707fe8c1cfd03b8503476f78e1b73ac3ca59d27ab1eb661fe05e.json): samples 0–10, first = 0.0.
-  - [receiver_reference_ml](events/event_e8b289fffa69707fe8c1cfd03b8503476f78e1b73ac3ca59d27ab1eb661fe05e.json): samples 0–10, last = 38.46262188744731.
-
-### Tool grip and tip seating require separate observations
-
-`pipette_mounting_and_tool_hold` · candidate experience
-
-During mounting, the removable tip moves substantially relative to a still-gripped tool; the hand-tool contact and tip-tool insertion therefore describe different interactions.
-
-**Use:** Check tip position relative to the nozzle through seating and withdrawal independently of the hand keeping its hold on the pipette body.
-
-**Limits:** These sparse mounting snapshots do not prove a sealed fit, pull-out strength or eventual liquid accuracy.
-
-**Observed scope:** Original supplied-scene v43 and impedance40 mounting diagnostics13–17.5s, before latest BOMEX model/trajectory.
-
-Evidence:
-
-- support: The tip-to-tool axial position changes through the mounting interval while middle-finger load remains present.
-  - [tip_in_tool_z_m](events/event_6499cafa08b9fd517d71b12e4816f25a5cd9cfc2ddea8eb76cbc566d847ce5c3.json): samples 0–7, first = -0.08300624192926354.
-  - [tip_in_tool_z_m](events/event_6499cafa08b9fd517d71b12e4816f25a5cd9cfc2ddea8eb76cbc566d847ce5c3.json): samples 0–7, last = -0.006504442037643898.
-  - [middle_normal_N](events/event_6499cafa08b9fd517d71b12e4816f25a5cd9cfc2ddea8eb76cbc566d847ce5c3.json): samples 0–7, min = 8.592575909313773.
-- boundary: The alternate drive trial also records tip-relative displacement; it is not an independent hardware repetition.
-  - [tip_in_tool_z_m](events/event_7f2e919569c69a875d7b98240b694a7bf64044faf81fc53ab15842811c1daa0b.json): samples 0–7, delta = 0.0739252297825103.
-
-### A held pipette need not give the thumb plunger access
-
-`pipette_thumb_access` · candidate experience
-
-These earlier press attempts keep non-thumb tool contact while the reported thumb contact stays zero and achieved plunger travel remains small.
-
-**Use:** When a press fails, inspect thumb-to-button contact and achieved plunger stroke before increasing the commanded press or inferring a fluid problem.
-
-**Limits:** Sparse zero thumb readback does not prove no contact anywhere between samples; these are geometric/controller branches with changed impedance, not an isolated material test.
-
-**Observed scope:** Original v46 and v46_imp20 sparse native press diagnostics; successful fluid response remains in the retained latest-version Events.
-
-Evidence:
-
-- support: The original press has zero reported thumb force at every supplied sample and limited stroke.
-  - [thumb_normal_N](events/event_98f9c107fcfba1e902b6b46846a13f5f2940bacfb54c1f53460b9475f5534090.json): samples 0–7, max = 0.0.
-  - [plunger_m](events/event_98f9c107fcfba1e902b6b46846a13f5f2940bacfb54c1f53460b9475f5534090.json): samples 0–7, max = 0.0005721932570350596.
-  - [middle_normal_N](events/event_98f9c107fcfba1e902b6b46846a13f5f2940bacfb54c1f53460b9475f5534090.json): samples 0–7, max = 2.1037785498888235.
-- counterexample: Changing drive impedance still leaves the reported thumb load zero and limited stroke.
-  - [thumb_normal_N](events/event_5308c886d1210da0d05d75a5188c0dbe8a69b577bbff11d4ca2b219be3d0d24a.json): samples 0–7, max = 0.0.
-  - [plunger_m](events/event_5308c886d1210da0d05d75a5188c0dbe8a69b577bbff11d4ca2b219be3d0d24a.json): samples 0–7, max = 0.0002933327396569002.
-
-### One loaded digit does not establish a large-tube grasp
-
-`pipette_large_tube_bilateral_grip` · candidate experience
-
-During the full saved source-tube acquisition, terminal thumb load remains positive while index load reaches zero and the tube barely rises.
-
-**Use:** Before tilting a large source tube, verify the intended opposing contacts and actual tube transport relative to the hand. Do not proceed based on one digit force alone.
-
-**Limits:** This coarse pregrasp branch is not the current spatial-fluid pour and does not isolate the cause of losing index contact.
-
-**Observed scope:** Full0–3.07s original source_grip_v2 controller trace; failed coarse loaded-tube preparation, not current final rollout.
-
-Evidence:
-
-- support: Terminal thumb load is nonzero, index load is zero and the recorded tube rises less than1mm.
-  - [thumb_normal_N](events/event_20358909e69c169c658906ad133270f10fa643fe130407cdd6b02991e119fcdc.json): samples 0–307, last = 2.5941882605481723.
-  - [index_normal_N](events/event_20358909e69c169c658906ad133270f10fa643fe130407cdd6b02991e119fcdc.json): samples 0–307, last = 0.0.
-  - [tube_origin_z](events/event_20358909e69c169c658906ad133270f10fa643fe130407cdd6b02991e119fcdc.json): samples 0–307, delta = 0.0006854565132591566.
-
-### Placement must remain stable through hand withdrawal
-
-`pipette_rack_return_and_withdrawal` · candidate experience
-
-The first return branch is marked unstable after release despite reaching a low rack-area pose; the revised branch continues through hand clearance and return to pregrasp.
-
-**Use:** Observe the pipette after release and clearance, rather than accepting arrival at the rack target. Compare the achieved tool trajectory and terminal stability diagnosis when revising the return.
-
-**Limits:** The revision changes timing/path and does not isolate a single repair. Position-only traces and stop labels do not establish contact retention or repeated robustness.
-
-**Observed scope:** Coarse original source_return_v1 and v2 full0–8.75s and0–12.89s controller histories, respectively. Their result metadata retain unstable versus sequence-complete stop reasons.
-
-Evidence:
-
-- support: The complete failed-return trace ends low while preserving its larger tracking deviation.
-  - [pipette_origin_z](events/event_eeec3053066b034ca1b514122d57aee23a4ecb67e19b9f55e9a8064f74e0ec97.json): samples 0–875, last = 0.013186044185067499.
-  - [tracking_error_m](events/event_eeec3053066b034ca1b514122d57aee23a4ecb67e19b9f55e9a8064f74e0ec97.json): samples 0–875, max = 0.007606685858043063.
-- boundary: The revised trace includes the longer withdrawal sequence and a different terminal tool position.
-  - [pipette_origin_z](events/event_747c9e24a067db719e0c33d03b5728fc1be52cd981ddea86124ba3f0e5262167.json): samples 0–1289, last = 0.01198269422008993.
-  - [tracking_error_m](events/event_747c9e24a067db719e0c33d03b5728fc1be52cd981ddea86124ba3f0e5262167.json): samples 0–1289, max = 0.005112646572271905.
-
 ### Volume bookkeeping does not establish numerical equivalence
 
 `pipette_dose_and_numerical_equivalence` · candidate experience
+
+[This Schema JSON](schemas/pipette_dose_and_numerical_equivalence.json)
 
 The recorded inlet refinement changes the delivered dose, while a separate recovered pour can have similar vessel inventories despite larger particle-state differences.
 
@@ -176,9 +31,148 @@ Evidence:
   - [fluid_particle_x](events/event_dc1bcb3b34d5f6ae610d0c708980643836b07da7205dd6dc523fbf30289ab687.json): samples 0–0, last = 0.001271069049835205.
   - [native_qpos](events/event_dc1bcb3b34d5f6ae610d0c708980643836b07da7205dd6dc523fbf30289ab687.json): samples 0–0, last = 2.7269491198383704e-08.
 
+### Eject motion and actual detachment are separate
+
+`pipette_ejection_response` · candidate experience
+
+[This Schema JSON](schemas/pipette_ejection_response.json)
+
+Release actuation begins before the observed socket constraints disappear; actuator movement alone should not end the detachment check.
+
+**Use:** Observe the attachment/contact response through retraction and confirm the released tip pose, rather than treating command onset as detachment.
+
+**Limits:** Zero socket constraints in this simulation do not prove real hardware release reliability or absence of other contacts.
+
+**Observed scope:** One tip ejection window in latest bomex250_guided_release_v6; constraints include zero-normal constraints per native definition.
+
+Evidence:
+
+- support: Socket contacts persist after eject travel starts, then become zero and remain zero after retraction.
+  - [native__eject_m](events/event_6a036f31d983403a711e1e57321282d32ec3f020321276c90652bdaaca824281.json): samples 4100–4100, first = 0.002220520234195909.
+  - [native__socket_contacts](events/event_6a036f31d983403a711e1e57321282d32ec3f020321276c90652bdaaca824281.json): samples 4100–4100, first = 32.0.
+  - [native__eject_m](events/event_6a036f31d983403a711e1e57321282d32ec3f020321276c90652bdaaca824281.json): samples 4200–4200, first = 0.012465533057183757.
+  - [native__socket_contacts](events/event_6a036f31d983403a711e1e57321282d32ec3f020321276c90652bdaaca824281.json): samples 4200–4200, first = 0.0.
+  - [native__socket_contacts](events/event_6a036f31d983403a711e1e57321282d32ec3f020321276c90652bdaaca824281.json): samples 3850–4650, last = 0.0.
+
+### One loaded digit does not establish a large-tube grasp
+
+`pipette_large_tube_bilateral_grip` · candidate experience
+
+[This Schema JSON](schemas/pipette_large_tube_bilateral_grip.json)
+
+During the full saved source-tube acquisition, terminal thumb load remains positive while index load reaches zero and the tube barely rises.
+
+**Use:** Before tilting a large source tube, verify the intended opposing contacts and actual tube transport relative to the hand. Do not proceed based on one digit force alone.
+
+**Limits:** This coarse pregrasp branch is not the current spatial-fluid pour and does not isolate the cause of losing index contact.
+
+**Observed scope:** Full0–3.07s original source_grip_v2 controller trace; failed coarse loaded-tube preparation, not current final rollout.
+
+Evidence:
+
+- support: Terminal thumb load is nonzero, index load is zero and the recorded tube rises less than1mm.
+  - [thumb_normal_N](events/event_20358909e69c169c658906ad133270f10fa643fe130407cdd6b02991e119fcdc.json): samples 0–307, last = 2.5941882605481723.
+  - [index_normal_N](events/event_20358909e69c169c658906ad133270f10fa643fe130407cdd6b02991e119fcdc.json): samples 0–307, last = 0.0.
+  - [tube_origin_z](events/event_20358909e69c169c658906ad133270f10fa643fe130407cdd6b02991e119fcdc.json): samples 0–307, delta = 0.0006854565132591566.
+
+### Mechanism stroke and delivered fluid require separate checks
+
+`pipette_mechanical_fluid_response` · candidate experience
+
+[This Schema JSON](schemas/pipette_mechanical_fluid_response.json)
+
+Mechanical travel is not a delivered-volume certificate: the saved cycle has distinct cumulative aspiration and dispensation despite completing its plunger motions.
+
+**Use:** Check destination volume and residual/cumulative fluid accounting alongside stroke completion before declaring a transfer complete.
+
+**Limits:** Reduced lumen volumes are model states, not a calibrated liquid measurement; this is not an isolated causal comparison.
+
+**Observed scope:** Latest bomex250_guided_release_v6 continuation with spatial MPM source/beaker and reduced fine lumen/small destination, sampled at100Hz.
+
+Evidence:
+
+- support: The actual plunger and reduced-fluid channels record aspiration followed by dispensing; cumulative aspirated and dispensed volumes differ.
+  - [native__plunger_m](events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json): samples 2400–2400, first = 0.010509175995614618.
+  - [liquid__aspirated_m3](events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json): samples 2400–2400, first = 0.0.
+  - [liquid__aspirated_m3](events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json): samples 2000–3500, last = 1.0558847332943077e-06.
+  - [liquid__dispensed_m3](events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json): samples 2000–3500, last = 1.0321549308873573e-06.
+  - [liquid__tip_m3](events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json): samples 2000–3500, last = 0.0.
+
+### Tool grip and tip seating require separate observations
+
+`pipette_mounting_and_tool_hold` · candidate experience
+
+[This Schema JSON](schemas/pipette_mounting_and_tool_hold.json)
+
+During mounting, the removable tip moves substantially relative to a still-gripped tool; the hand-tool contact and tip-tool insertion therefore describe different interactions.
+
+**Use:** Check tip position relative to the nozzle through seating and withdrawal independently of the hand keeping its hold on the pipette body.
+
+**Limits:** These sparse mounting snapshots do not prove a sealed fit, pull-out strength or eventual liquid accuracy.
+
+**Observed scope:** Original supplied-scene v43 and impedance40 mounting diagnostics13–17.5s, before latest BOMEX model/trajectory.
+
+Evidence:
+
+- support: The tip-to-tool axial position changes through the mounting interval while middle-finger load remains present.
+  - [tip_in_tool_z_m](events/event_6499cafa08b9fd517d71b12e4816f25a5cd9cfc2ddea8eb76cbc566d847ce5c3.json): samples 0–7, first = -0.08300624192926354.
+  - [tip_in_tool_z_m](events/event_6499cafa08b9fd517d71b12e4816f25a5cd9cfc2ddea8eb76cbc566d847ce5c3.json): samples 0–7, last = -0.006504442037643898.
+  - [middle_normal_N](events/event_6499cafa08b9fd517d71b12e4816f25a5cd9cfc2ddea8eb76cbc566d847ce5c3.json): samples 0–7, min = 8.592575909313773.
+- boundary: The alternate drive trial also records tip-relative displacement; it is not an independent hardware repetition.
+  - [tip_in_tool_z_m](events/event_7f2e919569c69a875d7b98240b694a7bf64044faf81fc53ab15842811c1daa0b.json): samples 0–7, delta = 0.0739252297825103.
+
+### Executed tilt and receiver capture are separate
+
+`pipette_pour_capture_accounting` · candidate experience
+
+[This Schema JSON](schemas/pipette_pour_capture_accounting.json)
+
+A held vessel reaching the pour orientation does not by itself establish complete receiver capture; this run places most, but not all, spatial reference volume inside the beaker region.
+
+**Use:** Check receiver capture and material outside the receiver after tilt and settling, alongside grasp and vessel-pose records.
+
+**Limits:** The geometric partition is a sparse reference-volume query, not measured fill volume or complete spill accounting; it does not establish a generally safe pour angle.
+
+**Observed scope:** Same latest bomex250_guided_release_v6 run, with two differently sampled observations; not independent repetitions.
+
+Evidence:
+
+- support: Actual tube tilt and retained pinch feedback are recorded during the commanded pour.
+  - [tilt_rad](events/event_6bfceb6ead26183cee129c422d860f09574498cbabfc9c575f69e7b2f0917fa2.json): samples 0–1880, max = 1.832812993923267.
+  - [pinch_thumb_N](events/event_6bfceb6ead26183cee129c422d860f09574498cbabfc9c575f69e7b2f0917fa2.json): samples 1280–1280, first = 2.5495782059003167.
+  - [pinch_index_N](events/event_6bfceb6ead26183cee129c422d860f09574498cbabfc9c575f69e7b2f0917fa2.json): samples 1280–1280, first = 2.6162044049542246.
+- support: Most spatial reference volume enters the receiver partition, while some remains outside.
+  - [receiver_reference_ml](events/event_e8b289fffa69707fe8c1cfd03b8503476f78e1b73ac3ca59d27ab1eb661fe05e.json): samples 0–10, first = 0.0.
+  - [receiver_reference_ml](events/event_e8b289fffa69707fe8c1cfd03b8503476f78e1b73ac3ca59d27ab1eb661fe05e.json): samples 0–10, last = 38.46262188744731.
+
+### Placement must remain stable through hand withdrawal
+
+`pipette_rack_return_and_withdrawal` · candidate experience
+
+[This Schema JSON](schemas/pipette_rack_return_and_withdrawal.json)
+
+The first return branch is marked unstable after release despite reaching a low rack-area pose; the revised branch continues through hand clearance and return to pregrasp.
+
+**Use:** Observe the pipette after release and clearance, rather than accepting arrival at the rack target. Compare the achieved tool trajectory and terminal stability diagnosis when revising the return.
+
+**Limits:** The revision changes timing/path and does not isolate a single repair. Position-only traces and stop labels do not establish contact retention or repeated robustness.
+
+**Observed scope:** Coarse original source_return_v1 and v2 full0–8.75s and0–12.89s controller histories, respectively. Their result metadata retain unstable versus sequence-complete stop reasons.
+
+Evidence:
+
+- support: The complete failed-return trace ends low while preserving its larger tracking deviation.
+  - [pipette_origin_z](events/event_eeec3053066b034ca1b514122d57aee23a4ecb67e19b9f55e9a8064f74e0ec97.json): samples 0–875, last = 0.013186044185067499.
+  - [tracking_error_m](events/event_eeec3053066b034ca1b514122d57aee23a4ecb67e19b9f55e9a8064f74e0ec97.json): samples 0–875, max = 0.007606685858043063.
+- boundary: The revised trace includes the longer withdrawal sequence and a different terminal tool position.
+  - [pipette_origin_z](events/event_747c9e24a067db719e0c33d03b5728fc1be52cd981ddea86124ba3f0e5262167.json): samples 0–1289, last = 0.01198269422008993.
+  - [tracking_error_m](events/event_747c9e24a067db719e0c33d03b5728fc1be52cd981ddea86124ba3f0e5262167.json): samples 0–1289, max = 0.005112646572271905.
+
 ### A short static-fluid check need not cover longer handling
 
 `pipette_static_test_horizon` · candidate experience
+
+[This Schema JSON](schemas/pipette_static_test_horizon.json)
 
 Both recorded grid variants pass the original short static check but develop larger COM errors at the longer observation horizon.
 
@@ -196,6 +190,30 @@ Evidence:
 - counterexample: The1mm variant also has greater long-horizon COM error; both original reports retain the failed long check.
   - [COM_error_m](events/event_df41e5b399051cf1cf7f1c289d437529f7e651189e748ef4fca6adabd9d608e8.json): samples 0–1, first = -0.0005788949938333732.
   - [COM_error_m](events/event_df41e5b399051cf1cf7f1c289d437529f7e651189e748ef4fca6adabd9d608e8.json): samples 0–1, last = -0.0014529483521610945.
+
+### A held pipette need not give the thumb plunger access
+
+`pipette_thumb_access` · candidate experience
+
+[This Schema JSON](schemas/pipette_thumb_access.json)
+
+These earlier press attempts keep non-thumb tool contact while the reported thumb contact stays zero and achieved plunger travel remains small.
+
+**Use:** When a press fails, inspect thumb-to-button contact and achieved plunger stroke before increasing the commanded press or inferring a fluid problem.
+
+**Limits:** Sparse zero thumb readback does not prove no contact anywhere between samples; these are geometric/controller branches with changed impedance, not an isolated material test.
+
+**Observed scope:** Original v46 and v46_imp20 sparse native press diagnostics; successful fluid response remains in the retained latest-version Events.
+
+Evidence:
+
+- support: The original press has zero reported thumb force at every supplied sample and limited stroke.
+  - [thumb_normal_N](events/event_98f9c107fcfba1e902b6b46846a13f5f2940bacfb54c1f53460b9475f5534090.json): samples 0–7, max = 0.0.
+  - [plunger_m](events/event_98f9c107fcfba1e902b6b46846a13f5f2940bacfb54c1f53460b9475f5534090.json): samples 0–7, max = 0.0005721932570350596.
+  - [middle_normal_N](events/event_98f9c107fcfba1e902b6b46846a13f5f2940bacfb54c1f53460b9475f5534090.json): samples 0–7, max = 2.1037785498888235.
+- counterexample: Changing drive impedance still leaves the reported thumb load zero and limited stroke.
+  - [thumb_normal_N](events/event_5308c886d1210da0d05d75a5188c0dbe8a69b577bbff11d4ca2b219be3d0d24a.json): samples 0–7, max = 0.0.
+  - [plunger_m](events/event_5308c886d1210da0d05d75a5188c0dbe8a69b577bbff11d4ca2b219be3d0d24a.json): samples 0–7, max = 0.0002933327396569002.
 
 ## Recorded Events
 
@@ -573,7 +591,3 @@ Primary-agent synthesis after full-history inventory and all saved result/diagno
 - event_964b16baa56cec7c4fb3c2736659feb5bb2e36cfe2f518993b3b2a3593823a3d: Retained for historical comparison or model/release boundary; not independent evidence for an additional distinct transferable lesson.
 - event_d5f594e912704111a1f824292481149460e909b4ecccd23f5ed58583023e7f1d: Retained for historical comparison or model/release boundary; not independent evidence for an additional distinct transferable lesson.
 - event_70d9247b3b8a897f1e485d287be8af0bcf6bb79b6212a349dcfa7b8e4054819b: Retained for historical comparison or model/release boundary; not independent evidence for an additional distinct transferable lesson.
-
-## Complete-history review coverage
-
-See [HISTORY.md](HISTORY.md) for stage coverage, failures, exclusions, source indices and limitations.

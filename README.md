@@ -7,7 +7,7 @@ This repository has four main folders:
 | [Cleave_Harness](Cleave_Harness/README.md) | Agent workflow, experiment runner, physical queries, Event/Schema generation and tests |
 | [Cleave_Solver](Cleave_Solver/README.md) | Full original `ExcitedButter/Cleave` solver source, with provenance checksums |
 | [Rendering](Rendering/README.md) | Lab/Pretty source snapshots and portable replay renderers |
-| [Objects](Objects/README.md) | Seven final objects, saved states, models/materials, Events and Schemas |
+| [Objects](Objects/README.md) | Seven final objects, saved states, models/materials, Events and one JSON file per Schema |
 
 ## Get the source
 

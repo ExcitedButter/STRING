@@ -219090,7 +219090,7 @@
   "limitations": [
     "MuJoCo preview shading differs from Cycles path tracing; original Blender material graphs are included separately."
   ],
-  "experience": "../experience/schemas.json",
+  "experience": "../experience/schemas",
   "event_index": "../experience/event-index.json",
   "native_source_files": [
     "native_sources/scene.npz",
@@ -219098,5 +219098,6 @@
   ],
   "experience_view": "../experience/index.html",
   "lab_rendering": "rendering",
-  "lab_shader_graphs": "original packed Blender shader graphs"
+  "lab_shader_graphs": "original packed Blender shader graphs",
+  "experience_notes": "../experience/schema-notes.json"
 }

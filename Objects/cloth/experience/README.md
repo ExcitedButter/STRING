@@ -10,6 +10,8 @@ Open [the interactive view](index.html) locally for all channel plots. JSON is t
 
 `cloth_demand_response_separation` · candidate experience
 
+[This Schema JSON](schemas/cloth_demand_response_separation.json)
+
 In these recorded acquisitions, an increased force target can coexist with little or no two-pad compression; bilateral readiness must be judged from the achieved response of each participating pad. Conversely, zero demand need not imply zero achieved contact loading during later handling.
 
 **Use:** Before transferring sheet support, compare each pad response with demand and verify the intended contacted material, rather than increasing demand or trusting one already-loaded hand.
@@ -37,9 +39,35 @@ Evidence:
   - [right_pad0_N](events/event_2d7da2d3aaef190bcbec49758bff5895ae1a01d649847e1c0f4bcf9b4a397135.json): samples 4878–4878, first = 4.056779332935547.
   - [right_pad1_N](events/event_2d7da2d3aaef190bcbec49758bff5895ae1a01d649847e1c0f4bcf9b4a397135.json): samples 4878–4878, first = 3.8593449973549108.
 
+### A finger collision stop is not material acquisition
+
+`cloth_empty_closure_and_acquisition` · candidate experience
+
+[This Schema JSON](schemas/cloth_empty_closure_and_acquisition.json)
+
+A closing hand can reach a collision guard with both main pads unloaded after the target material moves; another early lift ends with the cloth separated and no pad load.
+
+**Use:** Reobserve the actual cloth location and pad coverage when closure reaches a limit. Do not increase closure or certify acquisition from the finger-pair stop alone.
+
+**Limits:** The aggregate entry movement does not isolate which part of the hand displaced the cloth; numerical convergence is a separate question.
+
+**Observed scope:** Original bunched33 checkpoint diagnosis and bunched08 terminal failed-lift observation. Full interval reports retained; unavailable intermediate forces remain absent.
+
+Evidence:
+
+- support: The entry target moves about2cm while both right main pads read zero.
+  - [target_motion_m](events/event_c32ab865f6535f258fdda7ab28394ee2e07d46c7067b437c31ad0086d27d46b2.json): samples 0–0, last = 0.019968945648387533.
+  - [pad0_N](events/event_c32ab865f6535f258fdda7ab28394ee2e07d46c7067b437c31ad0086d27d46b2.json): samples 0–0, last = 0.0.
+  - [pad1_N](events/event_c32ab865f6535f258fdda7ab28394ee2e07d46c7067b437c31ad0086d27d46b2.json): samples 0–0, last = 0.0.
+- boundary: The early lift diagnosis records cloth far from the jaw with zero compression.
+  - [cloth_to_jaw_m](events/event_be74ed2b713385450d9663a03f3068e4f6888356914c11f01ce6a7e4e57d5b60.json): samples 0–0, last = 0.061132550657017476.
+  - [main_pad0_N](events/event_be74ed2b713385450d9663a03f3068e4f6888356914c11f01ce6a7e4e57d5b60.json): samples 0–0, last = 0.0.
+
 ### Material transport distinguishes a grasp from a closing hand
 
 `cloth_material_transport_test` · candidate experience
+
+[This Schema JSON](schemas/cloth_material_transport_test.json)
 
 The failed lift shows centimetres of pad-frame material drift with negligible cloth rise, while later recorded acquisitions transport the tracked cloth region with millimetre-scale drift.
 
@@ -68,31 +96,11 @@ Evidence:
   - [cuff_x_m](events/event_d37bacc3d3cef6af7f0d01c4a25c9e2a867a4384191401c14f8ee4051b253734.json): samples 0–0, last = -0.19314008951187134.
   - [root_x_m](events/event_d37bacc3d3cef6af7f0d01c4a25c9e2a867a4384191401c14f8ee4051b253734.json): samples 0–0, last = -0.13204210996627808.
 
-### A finger collision stop is not material acquisition
-
-`cloth_empty_closure_and_acquisition` · candidate experience
-
-A closing hand can reach a collision guard with both main pads unloaded after the target material moves; another early lift ends with the cloth separated and no pad load.
-
-**Use:** Reobserve the actual cloth location and pad coverage when closure reaches a limit. Do not increase closure or certify acquisition from the finger-pair stop alone.
-
-**Limits:** The aggregate entry movement does not isolate which part of the hand displaced the cloth; numerical convergence is a separate question.
-
-**Observed scope:** Original bunched33 checkpoint diagnosis and bunched08 terminal failed-lift observation. Full interval reports retained; unavailable intermediate forces remain absent.
-
-Evidence:
-
-- support: The entry target moves about2cm while both right main pads read zero.
-  - [target_motion_m](events/event_c32ab865f6535f258fdda7ab28394ee2e07d46c7067b437c31ad0086d27d46b2.json): samples 0–0, last = 0.019968945648387533.
-  - [pad0_N](events/event_c32ab865f6535f258fdda7ab28394ee2e07d46c7067b437c31ad0086d27d46b2.json): samples 0–0, last = 0.0.
-  - [pad1_N](events/event_c32ab865f6535f258fdda7ab28394ee2e07d46c7067b437c31ad0086d27d46b2.json): samples 0–0, last = 0.0.
-- boundary: The early lift diagnosis records cloth far from the jaw with zero compression.
-  - [cloth_to_jaw_m](events/event_be74ed2b713385450d9663a03f3068e4f6888356914c11f01ce6a7e4e57d5b60.json): samples 0–0, last = 0.061132550657017476.
-  - [main_pad0_N](events/event_be74ed2b713385450d9663a03f3068e4f6888356914c11f01ce6a7e4e57d5b60.json): samples 0–0, last = 0.0.
-
 ### Release requires unloading and subsequent material observation
 
 `cloth_release_and_material_settling` · candidate experience
+
+[This Schema JSON](schemas/cloth_release_and_material_settling.json)
 
 The final opening episode includes pad unloading while the full garment continues to move during the saved terminal interval.
 
@@ -368,7 +376,3 @@ Limitations:
 ## Unassigned evidence and method
 
 Primary-agent synthesis after full-history inventory and all saved result/diagnostic screening; selected physical episodes, failures and model boundaries reviewed, not a summary of the final video alone. Historical reports and full supplied sequences remain independently available. No new physics; rejected and unconverged steps are not observations of accepted states. These are candidate experiences, not automatically adopted scientific or hardware results. Empty physical_conditions does not imply universal validity.
-
-## Complete-history review coverage
-
-See [HISTORY.md](HISTORY.md) for stage coverage, failures, exclusions, source indices and limitations.

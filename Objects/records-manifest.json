@@ -1,18 +1,18 @@
 [
   {
     "path": "README.md",
-    "bytes": 1861,
-    "sha256": "d3bc63cd5dd679fa0aa0454bd01fee21d07a66f4110115660177f7a1472da84c"
+    "bytes": 3401,
+    "sha256": "32c0da4fa7172ef927833111e22a789a6c191ec3f6334e70430a364141314f24"
   },
   {
     "path": "box/asset.json",
-    "bytes": 884,
-    "sha256": "031b41818f27a77da3c987f745de46398d31a6d69be6af6cbbf14a6ac97fe4b1"
+    "bytes": 1021,
+    "sha256": "f8fb3bf3a7f40b8bd65561ff9aacd5f71bb771956b97f72a0f4d3d2cde285be9"
   },
   {
     "path": "box/experience/README.md",
-    "bytes": 57076,
-    "sha256": "510538ad3c1b0dcf9e715948032fedd8855729f5d2590cb2ad721cee75080d36"
+    "bytes": 57655,
+    "sha256": "977783e0b13bd0cb9dcc52adb196e652142b671a5e985b40d57d51e49c36928a"
   },
   {
     "path": "box/experience/event-index.json",
@@ -346,8 +346,8 @@
   },
   {
     "path": "box/experience/index.html",
-    "bytes": 2140388,
-    "sha256": "be64470c22f0143f7233abafcb3a9c74c698b21f3b7631f17723be951b989802"
+    "bytes": 2141174,
+    "sha256": "0d4a6d5ff688095706f310ed6f930e5f039d15eff40f3d4d6b9e6d57211e9387"
   },
   {
     "path": "box/experience/review-scope.json",
@@ -355,14 +355,59 @@
     "sha256": "4c4215fff330c533f4ec4a2f01986fbd0e7cf4d2550680534f3c5cf43027bc5b"
   },
   {
+    "path": "box/experience/schema-notes.json",
+    "bytes": 817,
+    "sha256": "6fbed6647af0fddd7686b646b415de8320573a85a24d97a93264bec9e08fe7b3"
+  },
+  {
     "path": "box/experience/schema-validation.json",
     "bytes": 13105,
     "sha256": "0bc02f5d25c968bd19231cdc232aaae0aa139ec54c772c6279e3ec80be6f99fc"
   },
   {
-    "path": "box/experience/schemas.json",
-    "bytes": 53253,
-    "sha256": "c73127ed219555443749f390606e4f66c5f67ce3231a19110f396294c572b2ee"
+    "path": "box/experience/schemas/box_body_motion_vs_crease_motion.json",
+    "bytes": 4105,
+    "sha256": "3351dc7246160b63a2131621b82c58569a71d6fc4446fdede27795d726da63aa"
+  },
+  {
+    "path": "box/experience/schemas/box_closed_shape_not_release_retention.json",
+    "bytes": 4937,
+    "sha256": "a808db39aa790e32b5995ea27e86413ccc17758c98ef5da8b68b143af38ac680"
+  },
+  {
+    "path": "box/experience/schemas/box_contact_approach_tracking.json",
+    "bytes": 5801,
+    "sha256": "658bde4e28eb8b2259d0111e5117d9edf4b9e9bd363f4fa795a7eaf10f650ffe"
+  },
+  {
+    "path": "box/experience/schemas/box_force_direction_separation.json",
+    "bytes": 4355,
+    "sha256": "3cf3dd52134c20395ad60ec5bf33bd86a2c6420b56029a455c80dbab825d3b09"
+  },
+  {
+    "path": "box/experience/schemas/box_grasp_fold_moment_competition.json",
+    "bytes": 7731,
+    "sha256": "1ff6d7bc3e790cba5c88371dd03fca9176edcae02912dabaa5ae965822deac28"
+  },
+  {
+    "path": "box/experience/schemas/box_loaded_contact_not_lock.json",
+    "bytes": 3320,
+    "sha256": "17d69e3cae4d2d16e13e9864f3d5fea555a4ebc3bec983fb1323082e5ae4934e"
+  },
+  {
+    "path": "box/experience/schemas/box_overlap_not_seating.json",
+    "bytes": 6219,
+    "sha256": "26bded023ef932cda70cf9456c9d80e43095565325b4f4813d02f0a5b9a800ca"
+  },
+  {
+    "path": "box/experience/schemas/box_setdown_unload_context.json",
+    "bytes": 6407,
+    "sha256": "331a7f0eb4905504b3d5345b053edf7485b2127d601ecea427a60530334064bf"
+  },
+  {
+    "path": "box/experience/schemas/box_support_panel_identity.json",
+    "bytes": 4305,
+    "sha256": "b0eefb94c1f7f5a90278625da023a856afac603b25faec950815bbc928146513"
   },
   {
     "path": "box/experience/source-evidence/adhesion_result25652--clearance_review25654.json",
@@ -466,8 +511,8 @@
   },
   {
     "path": "bread/asset.json",
-    "bytes": 888,
-    "sha256": "b7f603fa33ff6257fcef74f9d994749e49804024345404477bf7c526c7cdec2f"
+    "bytes": 1025,
+    "sha256": "9f72c394d5ab5c9f3e81aad2d0125f6ee92fced759b2e5a751aafb32d14d7b41"
   },
   {
     "path": "bread/experience/HISTORY.md",
@@ -476,8 +521,8 @@
   },
   {
     "path": "bread/experience/README.md",
-    "bytes": 25231,
-    "sha256": "0329d928cfd1e480f7dee12d917c8d8bb268dafe469b3dcb6c668d14fe474322"
+    "bytes": 25408,
+    "sha256": "9417d84c28b0ecc49e3c4f3e2152cef0f5fb414b673e7f9369249221e6fb8611"
   },
   {
     "path": "bread/experience/event-index.json",
@@ -671,8 +716,8 @@
   },
   {
     "path": "bread/experience/index.html",
-    "bytes": 308607,
-    "sha256": "841e42e861db1097e5e95f6e33243b4c2f85b30e83a6e9872162c882d078db99"
+    "bytes": 308984,
+    "sha256": "0120dfa5a6db86a13791f8534f0b46ba6c0b1aa1cf3fb7e11e20af3cb2a609c3"
   },
   {
     "path": "bread/experience/review-scope.json",
@@ -680,14 +725,39 @@
     "sha256": "96119c93c87057f5411e8d7ba9ece00e969d439f11186f40471176e80fb4ac09"
   },
   {
+    "path": "bread/experience/schema-notes.json",
+    "bytes": 840,
+    "sha256": "99cd2e75a48fad51b56dc5ec593318ec47291091353507f87a9fe77ec8f3fb09"
+  },
+  {
     "path": "bread/experience/schema-validation.json",
     "bytes": 7323,
     "sha256": "2e0f964e55dc72bef6f8dbd6adcdb5d98062c18f7982a880ba847291d8f32db0"
   },
   {
-    "path": "bread/experience/schemas.json",
-    "bytes": 30023,
-    "sha256": "4b0c3dd66f5d84d2cc21ffd8a83c59ae055977b62bd22eb34b04f08153c4feb6"
+    "path": "bread/experience/schemas/bread_cut_not_sustained_carry.json",
+    "bytes": 6563,
+    "sha256": "43a92a3fefe75db98e723933450ae65b2105ef83000a05948ed3841b585c860a"
+  },
+  {
+    "path": "bread/experience/schemas/bread_digit_load_distribution.json",
+    "bytes": 4151,
+    "sha256": "1cdd77972ef12b1eeaa318487e3ae3945818e45132ccba62940b3e654b1fd07b"
+  },
+  {
+    "path": "bread/experience/schemas/bread_force_source_separation.json",
+    "bytes": 4515,
+    "sha256": "f3bd56a89eed7b5f4ae1b206dd06c0670099bdf9d64be4488c2b643734c9135b"
+  },
+  {
+    "path": "bread/experience/schemas/bread_grip_damage_tradeoff.json",
+    "bytes": 6722,
+    "sha256": "38a92bca1ca8fb5cd24deece455c04471b3493a14b8ba09f379a418034dbc9be"
+  },
+  {
+    "path": "bread/experience/schemas/bread_serving_release_boundary.json",
+    "bytes": 4208,
+    "sha256": "4a9d38d3b76fba32d16ed21a3624e0d22b3b02acc477dfb569b80ead555e9c17"
   },
   {
     "path": "bread/experience/source-evidence/216f2c00b1411540-01518-final_food_gate.json",
@@ -746,8 +816,8 @@
   },
   {
     "path": "cloth/asset.json",
-    "bytes": 888,
-    "sha256": "7db045c15e23f0d926095ca7884460f57d08c33f3841f6089c45d9f3ecc005f9"
+    "bytes": 1025,
+    "sha256": "5942aeb1f6fa167da58505115efcce3fa32d2b62cab8131fbce4d9a93c968460"
   },
   {
     "path": "cloth/experience/HISTORY.md",
@@ -756,8 +826,8 @@
   },
   {
     "path": "cloth/experience/README.md",
-    "bytes": 26366,
-    "sha256": "5b0db0ad23803f52462affd679980a1ea864e485072252809485d3cf89a8c604"
+    "bytes": 26496,
+    "sha256": "52933f83d71156e07f453bee71c4f7bc84950bbfc95aea3ec9e5d55edebe4dd3"
   },
   {
     "path": "cloth/experience/event-index.json",
@@ -1011,8 +1081,8 @@
   },
   {
     "path": "cloth/experience/index.html",
-    "bytes": 818938,
-    "sha256": "4186a604b821fdb65169f53d744250e5fb370129f21b84a80b27bb532a7adef7"
+    "bytes": 819252,
+    "sha256": "d1a92ec23c91a0029f724f75ee2a83b4b6b2878ac2755e779c5b8da51c701aa9"
   },
   {
     "path": "cloth/experience/review-scope.json",
@@ -1020,14 +1090,34 @@
     "sha256": "86222e099726323c775ff6be20bbf216b77584d328bddc8e9eaedfdc7cd34e29"
   },
   {
+    "path": "cloth/experience/schema-notes.json",
+    "bytes": 879,
+    "sha256": "0d2c491a93eef0b774afea2bc013352d9db3c2ac92fffd8c6eb0fed241d3c20d"
+  },
+  {
     "path": "cloth/experience/schema-validation.json",
     "bytes": 6796,
     "sha256": "7339d572d4a85919bddd5d55a3de93f972b76da1308aeee8a63857729a760519"
   },
   {
-    "path": "cloth/experience/schemas.json",
-    "bytes": 26857,
-    "sha256": "b65e8a86d13a420c7e4bdd57d1e8d2751ddab2312a7844251cdf6c03ec9404b6"
+    "path": "cloth/experience/schemas/cloth_demand_response_separation.json",
+    "bytes": 8053,
+    "sha256": "de29bc57690a31e95b4caf38dea53add6d78f5e10ed8c45ae9d2fa984df89fe1"
+  },
+  {
+    "path": "cloth/experience/schemas/cloth_empty_closure_and_acquisition.json",
+    "bytes": 3941,
+    "sha256": "c19ab2abcca1ae7de2109a14715af864a53d695a6e5f05858e3f08bf47f082d3"
+  },
+  {
+    "path": "cloth/experience/schemas/cloth_material_transport_test.json",
+    "bytes": 7359,
+    "sha256": "41da33e82c15b265b28c108939d859feccc0eeea893d28226bb5f1a475d2e505"
+  },
+  {
+    "path": "cloth/experience/schemas/cloth_release_and_material_settling.json",
+    "bytes": 3946,
+    "sha256": "0cc51215b538c63f75d4e577533475fa23d32f4d657d9c03ef717d7d356a309c"
   },
   {
     "path": "cloth/experience/source-evidence/1f30cf8c18afe195-6d999dd7ad141411_transport35_38p5.json",
@@ -1110,19 +1200,9 @@
     "sha256": "b448026d2982b1db38dc0d7a31148e9af2d89a0777c63b30696301f48e27c71a"
   },
   {
-    "path": "experience-catalog.json",
-    "bytes": 2446,
-    "sha256": "b86c7842895fcf5c2332d1854f5524157c45ba9b9af0bb131be79bbe80134433"
-  },
-  {
-    "path": "index.html",
-    "bytes": 1981,
-    "sha256": "ad3b55c35808eda55059bb013d7e4e9dc4a44f2f119a2423d106a91059328924"
-  },
-  {
     "path": "pipette/asset.json",
-    "bytes": 892,
-    "sha256": "4675daf9b17a000af7e68df66e8d95e40dd6975fe3d95d65c65f9f8577fc2d75"
+    "bytes": 1029,
+    "sha256": "b0ba3892d07bc64c590072fd0232c9b71bf3de4e0f6ba6f6011c8fdc924d5b6a"
   },
   {
     "path": "pipette/experience/HISTORY.md",
@@ -1131,8 +1211,8 @@
   },
   {
     "path": "pipette/experience/README.md",
-    "bytes": 39848,
-    "sha256": "bfd5c210ef79660bfd7d161644a2f2b6d0b928aa7e9abac66d923e1b55c6bfb4"
+    "bytes": 40293,
+    "sha256": "1339c474cc408d924faee7a19fbce0b00696080a37951ad9273ccdebe373d21e"
   },
   {
     "path": "pipette/experience/event-index.json",
@@ -1476,8 +1556,8 @@
   },
   {
     "path": "pipette/experience/index.html",
-    "bytes": 2303568,
-    "sha256": "a12b67840874e0ac688613181de0a332489f16dc99d4226d4cd8be8b77d081dc"
+    "bytes": 2304277,
+    "sha256": "54ba9ce14d7ba57dd550fe1c573b91354361a24ca224918c02509dc837b60071"
   },
   {
     "path": "pipette/experience/review-scope.json",
@@ -1485,14 +1565,59 @@
     "sha256": "2df11e9e665f0a29dd200caa5338a16d81b05b2711ab43190117649f5e9023b0"
   },
   {
+    "path": "pipette/experience/schema-notes.json",
+    "bytes": 1366,
+    "sha256": "1a2b4a3e5b6572acf2925f9ac1b710b42e80ee2530eea94998bb10dcaee0a9f0"
+  },
+  {
     "path": "pipette/experience/schema-validation.json",
     "bytes": 8147,
     "sha256": "345b7a48099e540c0d0add4146ea2b5bdc25c2f80975f811ff86c2a8305bc2b2"
   },
   {
-    "path": "pipette/experience/schemas.json",
-    "bytes": 41147,
-    "sha256": "7a82f23fdb3bfe012a812830207d2c4db58d74daaf15cbcf44f0f7731e0b504e"
+    "path": "pipette/experience/schemas/pipette_dose_and_numerical_equivalence.json",
+    "bytes": 4589,
+    "sha256": "7f8fa148163d0faf34aa5688a4ea5f43f333a0f3726c919d37ac2da6fcaffa91"
+  },
+  {
+    "path": "pipette/experience/schemas/pipette_ejection_response.json",
+    "bytes": 3881,
+    "sha256": "5d2521d091e41a768e7491e1f5ae712e2561992dc2ef49866f8b6077af2a7fa1"
+  },
+  {
+    "path": "pipette/experience/schemas/pipette_large_tube_bilateral_grip.json",
+    "bytes": 3025,
+    "sha256": "a62de47f0c454a8dd9d95a219e53836d488800be6e8ae290cab7ca8d4312339e"
+  },
+  {
+    "path": "pipette/experience/schemas/pipette_mechanical_fluid_response.json",
+    "bytes": 4122,
+    "sha256": "280ee8034be2d2248a5b76c3f167f31f7e792f77b70b7e26b7e737f9ea205f9b"
+  },
+  {
+    "path": "pipette/experience/schemas/pipette_mounting_and_tool_hold.json",
+    "bytes": 3737,
+    "sha256": "5bd8346ed5956d54eb36f6d652db8baecaa4e63564fd16b24bb0e966d1010a2b"
+  },
+  {
+    "path": "pipette/experience/schemas/pipette_pour_capture_accounting.json",
+    "bytes": 4570,
+    "sha256": "1786106c822e69960fdc03d56f6b763ee628d23c897d09533ce8739ee55b57fc"
+  },
+  {
+    "path": "pipette/experience/schemas/pipette_rack_return_and_withdrawal.json",
+    "bytes": 3974,
+    "sha256": "c8fe32d30c291fcf4b823920e4a7c01d65abdc4c64fecb05b0424c4c981afcbb"
+  },
+  {
+    "path": "pipette/experience/schemas/pipette_static_test_horizon.json",
+    "bytes": 3732,
+    "sha256": "52d5e9b3931f2daaf25a255e07e5be3bc01f27ccdaf3c0cd25e819d47f1d1956"
+  },
+  {
+    "path": "pipette/experience/schemas/pipette_thumb_access.json",
+    "bytes": 4039,
+    "sha256": "7daafa702301b3e57d374d6fd17e42a10d7c8aa84f980ba024cc664bfb4b380a"
   },
   {
     "path": "pipette/experience/source-evidence/02eba42e46fa76df-00533-result.json",
@@ -1626,8 +1751,8 @@
   },
   {
     "path": "rope/asset.json",
-    "bytes": 886,
-    "sha256": "4c820810649aa687af80c3450bd5b339e5c7758df21ce33738f866911589103b"
+    "bytes": 1023,
+    "sha256": "2045a4ba90aa6d9dd6c26810802a62e0d588494df9b91ebb3887cf6193ecd4f9"
   },
   {
     "path": "rope/experience/HISTORY.md",
@@ -1636,8 +1761,8 @@
   },
   {
     "path": "rope/experience/README.md",
-    "bytes": 124458,
-    "sha256": "bd07ed972cc2b45ac3d79e194ef2e7bc9108495b3a86558b2f2cdd01ed2b12d6"
+    "bytes": 124698,
+    "sha256": "d0d798fe9c972378c292d9357a08d13d47e941aceafe4a67b37394186977b43e"
   },
   {
     "path": "rope/experience/event-index.json",
@@ -2066,8 +2191,8 @@
   },
   {
     "path": "rope/experience/index.html",
-    "bytes": 4113236,
-    "sha256": "076bd14a3417dd650c3cf72f897facfeee4459c28d609a765c1e38dd4db859fa"
+    "bytes": 4113692,
+    "sha256": "f41c6ed82b56707b280570e0ec2129850ee60f40037dd895dbb943277da94bf8"
   },
   {
     "path": "rope/experience/provenance/audit.json",
@@ -2105,14 +2230,44 @@
     "sha256": "4de007625b4d4941b1ad9d39ac4ca1400b6b958c5858edc8c195f34389e2e617"
   },
   {
+    "path": "rope/experience/schema-notes.json",
+    "bytes": 1672,
+    "sha256": "b03452a28dcc73294c7e21bb2406820a0bedd28f7d9781b64830b76869f4b255"
+  },
+  {
     "path": "rope/experience/schema-validation.json",
     "bytes": 13478,
     "sha256": "22cd7890a40924f2d02a062b4b996970ff0581586d4828fa7aee322d85f5dbd3"
   },
   {
-    "path": "rope/experience/schemas.json",
-    "bytes": 65028,
-    "sha256": "86f6e2bf4618d5f2e06926557ddc72aa883717377acd766010e4b56c764bbbfe"
+    "path": "rope/experience/schemas/rope_servo_gain_retention.json",
+    "bytes": 4173,
+    "sha256": "5a87c57b4d85a4fcccfbef7fbf4b2486253642eac4dfbd7bc5c038e8322bbf80"
+  },
+  {
+    "path": "rope/experience/schemas/schema_contact_identity.json",
+    "bytes": 6657,
+    "sha256": "79c2840411456cb366ded91d4177c54d23a6fa01b6df8ca235422737e0771044"
+  },
+  {
+    "path": "rope/experience/schemas/schema_environment_support_handoff.json",
+    "bytes": 13297,
+    "sha256": "497fa83ae62782eb9985270dd1ede455ee354f9c760bd7352dfce6d324edf618"
+  },
+  {
+    "path": "rope/experience/schemas/schema_feed_strategy_boundary.json",
+    "bytes": 14005,
+    "sha256": "c5a1b22d570e0981d139052ec99fb212b1fadaaeb72977416e8d7ed79be1e9a2"
+  },
+  {
+    "path": "rope/experience/schemas/schema_hold_requires_state_validation.json",
+    "bytes": 8895,
+    "sha256": "936af8c3c500b01b05821fa87419a200ad3e26a1f35b9c6c52e33704c91ed236"
+  },
+  {
+    "path": "rope/experience/schemas/schema_vertical_support.json",
+    "bytes": 10140,
+    "sha256": "0bbce1bb033707d9ddc7709c8f5b40750527cc2ed026165e4364031265e90c98"
   },
   {
     "path": "rope/experience/source-evidence/a44caa3bd5562629-derived_source.json",
@@ -2146,8 +2301,8 @@
   },
   {
     "path": "shoelace/asset.json",
-    "bytes": 894,
-    "sha256": "b615b51bd95aebe62880a9528a01466dfd06d974f158f8ef77f46a9b66aad2fe"
+    "bytes": 1031,
+    "sha256": "01b5591502aa1a4992b92481291dcfcb084140a719ad3396b33f7e61a5b70787"
   },
   {
     "path": "shoelace/experience/HISTORY.md",
@@ -2156,8 +2311,8 @@
   },
   {
     "path": "shoelace/experience/README.md",
-    "bytes": 33406,
-    "sha256": "22915e3885155cd156e2babd26a58abd0721861d1eee27663786eae6ba8cd3ef"
+    "bytes": 33619,
+    "sha256": "d95074df2e6af31a2771d87782194e8e446769700f83d2962cffba95ccecf6f5"
   },
   {
     "path": "shoelace/experience/event-index.json",
@@ -2521,8 +2676,8 @@
   },
   {
     "path": "shoelace/experience/index.html",
-    "bytes": 412568,
-    "sha256": "584240b98fdfd69643f764b55ebf71bc753f775c687eec87d8ca71fd4f0f994e"
+    "bytes": 412981,
+    "sha256": "e188234a7e6af2d555d3cd19b268085bee9b8941401a4f3afeb44a2f47b506e2"
   },
   {
     "path": "shoelace/experience/review-scope.json",
@@ -2530,14 +2685,39 @@
     "sha256": "adc2ce92f67a538b642f5889c3276d49c7fa52fc618bdd97fd42a9f2cc29eb4d"
   },
   {
+    "path": "shoelace/experience/schema-notes.json",
+    "bytes": 2140,
+    "sha256": "2221d8e0dc264b0765f360b0d9836f82cb393f0f1b2bf73f505c502c713cce5b"
+  },
+  {
     "path": "shoelace/experience/schema-validation.json",
     "bytes": 5553,
     "sha256": "e1d5504475655d56be42d910325004b0e17c169a45917e5fb4793d2a7073a7c2"
   },
   {
-    "path": "shoelace/experience/schemas.json",
-    "bytes": 26348,
-    "sha256": "baca90847de1cd07ab40e414c09af339145d718221af50c9d1c0e5b5f31d13ce"
+    "path": "shoelace/experience/schemas/shoelace_actual_material_transport.json",
+    "bytes": 3915,
+    "sha256": "00d5787af2f16f26a9a785ca38c4221de0672bac3f9f9c608159e8f7f79e661c"
+  },
+  {
+    "path": "shoelace/experience/schemas/shoelace_anchor_free_strand_separation.json",
+    "bytes": 3966,
+    "sha256": "03e62aaea254dca499f3884f195693d57d73db3564381ebeec7d9c51ad3206c8"
+  },
+  {
+    "path": "shoelace/experience/schemas/shoelace_bilateral_patch_tracking.json",
+    "bytes": 5151,
+    "sha256": "8b695a836973b697d5ed616e955248ed281045ff6eca0fc9fb12ba1729ca9d8e"
+  },
+  {
+    "path": "shoelace/experience/schemas/shoelace_contact_force_with_sliding.json",
+    "bytes": 4173,
+    "sha256": "1f8d614dcd85a8b51218686a06844366334d7097c49a8dd79c7cd0609502b67d"
+  },
+  {
+    "path": "shoelace/experience/schemas/shoelace_release_clearance_and_settling.json",
+    "bytes": 4535,
+    "sha256": "316e16a48cef469e96acadf974645cd7a9b76c112f0db403c2920f11aff4f959"
   },
   {
     "path": "shoelace/experience/source-evidence/15bd609271f6eea0-2759-pad_transport.json",
@@ -2626,8 +2806,8 @@
   },
   {
     "path": "shuffle/asset.json",
-    "bytes": 892,
-    "sha256": "433d58f705740574a573c122acd5abe8ba6b81c5c195198d8a99e4163b805549"
+    "bytes": 1029,
+    "sha256": "871a0a601df2cb84e56d3e8ee450a4e5b1db4189f3f66233a2836be028c43281"
   },
   {
     "path": "shuffle/experience/HISTORY.md",
@@ -2636,8 +2816,8 @@
   },
   {
     "path": "shuffle/experience/README.md",
-    "bytes": 31048,
-    "sha256": "b6b7233e282f93a7194052dcb7e4d0da079b8507e78a2648862e14190c68fba5"
+    "bytes": 31099,
+    "sha256": "f2a8bab8e10471cb3f35a327b704472f301d19384d2f792153fb29e96b0f12a6"
   },
   {
     "path": "shuffle/experience/demo_events/event_01_bending_relaxes.json",
@@ -2786,8 +2966,8 @@
   },
   {
     "path": "shuffle/experience/index.html",
-    "bytes": 637506,
-    "sha256": "47b1f3e70193b91fe224c35ee0288c08a6127bf648ce4a5d99644191fa31fca6"
+    "bytes": 637725,
+    "sha256": "4ab77cc57f7bfe1a6601d46a6e3624831ffcc45752d263d2c12c45c2bfb6b7c8"
   },
   {
     "path": "shuffle/experience/review-scope.json",
@@ -2795,14 +2975,29 @@
     "sha256": "900f765a150ab90af1fcee74df5015e2d818824dfcab94588780ea97980c991b"
   },
   {
+    "path": "shuffle/experience/schema-notes.json",
+    "bytes": 590,
+    "sha256": "337bc026fd3642dec63ebae6d2d4a740d5f055c2d33a7a02161a7c3bf582bec6"
+  },
+  {
     "path": "shuffle/experience/schema-validation.json",
     "bytes": 4089,
     "sha256": "3d163409f1c1a2dfb869001f37ac4a889ad4e4e403467447ecb6f1cc81163e74"
   },
   {
-    "path": "shuffle/experience/schemas.json",
-    "bytes": 16505,
-    "sha256": "f92f33e2b004035132ef6f1aff7b55f292bf3f15c89295f689531446f8e68ff0"
+    "path": "shuffle/experience/schemas/shuffle_layerwise_support.json",
+    "bytes": 5630,
+    "sha256": "78704cc0c9d24c53ee29aff9bcd30903f3bca40a7cbb6776c18612caf9e0850f"
+  },
+  {
+    "path": "shuffle/experience/schemas/shuffle_opposing_surface_coverage.json",
+    "bytes": 4473,
+    "sha256": "bee5aa59f6994f7489389432a13e828c53670355237ec52aca389e555221d890"
+  },
+  {
+    "path": "shuffle/experience/schemas/shuffle_shape_pose_separation.json",
+    "bytes": 4194,
+    "sha256": "4c5dea4a269f2d8a912338b6828aba0c7509e9ce49e1e79b0dbfeafc1432d5ca"
   },
   {
     "path": "shuffle/experience/source-evidence/40261cea67aa5cc7-7-audit_a2.json",

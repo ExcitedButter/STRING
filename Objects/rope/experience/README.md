@@ -6,40 +6,34 @@ Open [the interactive view](index.html) locally for all channel plots. JSON is t
 
 ## Candidate experience
 
-### 保持指令不能替代承托稳定性验证
+### Servo damping changes require a loaded retention test
 
-`schema_hold_requires_state_validation` · candidate experience
+`rope_servo_gain_retention` · candidate experience
 
-保持控制目标期间，已有承托接触仍可能衰减或消失，并伴随绳体明显运动；另一些初始接触状态在保持窗口内维持接触且运动较小。因此，保持指令本身不能作为承托稳定的判据。
+[This Schema JSON](schemas/rope_servo_gain_retention.json)
 
-**Use:** 在开始交接或继续送绳前，增加保持观察段，以材料区域接触是否持续及绳体运动是否收敛决定是否继续，而不是仅检查控制目标保持不变。
+The same-checkpoint fixed-target hold loses recorded right support at the higher damping setting, while the lower-damping comparison retains upward support and much smaller material speed.
 
-**Limits:** 短窗口只能排查已出现的失稳；不能证明长期稳定，也不能由这些分支差异确定某个手指调整的独立效果。
+**Use:** Treat a servo-gain change as a new loaded interaction test. Compare actual rope motion and signed support before continuing a manipulation; a larger damping number alone is not evidence of a steadier grasp.
 
-**Observed scope:** 同一Rope的四个保持分支，分别覆盖各Event的完整所给窗口；初始状态和接触布局不同，控制器也并非全部相同，没有独立物体重复。
+**Limits:** This single pair does not identify an optimal damping value or show that increasing damping generally destabilizes real hardware.
+
+**Observed scope:** Two original finite-drive0.5s holds,23.4–23.9s, kp800 and hand gain4, declared same source checkpoint/model; kd25 versus8. No repeated trials or hardware study.
 
 Evidence:
 
-- support: 参考抬升后的保持分支中，左手对材料区域051的接触在样本74归零，窗口末左手仍有其他接触；绳体有限差分速度出现较大峰值。
-  - [left_robot__on__rope_geom_051__count](events/event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9.json): samples 74–74, first = 0.
-  - [left_robot__count](events/event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9.json): samples 0–91, last = 5.
-  - [max_centerline_speed_m_s](events/event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9.json): samples 81–81, first = 1.9934667891562856.
-- boundary: 重新居中并抬升后的保持分支，左手接触数全窗至少10，垂直力首末差较小，绳体速度峰值较低；此分支与失稳分支的起始检查点不同，不能隔离重新居中的效果。
-  - [left_robot__count](events/event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853.json): samples 0–91, min = 10.
-  - [left_robot__force_z_N](events/event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853.json): samples 0–91, delta = -0.03712102325576083.
-  - [max_centerline_speed_m_s](events/event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853.json): samples 1–1, first = 0.02694956577774793.
-- support: 另一个保持分支中，右手初始法向载荷较大，但样本10接触归零，随后存在短暂再接触，窗口末再次为零。
-  - [right_robot__normal_N](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 0–67, first = 15.46592790470558.
-  - [right_robot__count](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 10–10, first = 0.
-  - [right_robot__count](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 36–36, first = 2.
-  - [right_robot__count](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 0–67, last = 0.
-- boundary: 斜向状态的保持分支中，右手接触数全窗保持2，说明保持期间失去接触并非所有已观察状态的必然结果。
-  - [right_robot__count](events/event_6f249f3bac702b79ea47e14a3d3471b20ef6fd506902ce3764cba7e9de080d9a.json): samples 0–55, min = 2.
-  - [right_robot__count](events/event_6f249f3bac702b79ea47e14a3d3471b20ef6fd506902ce3764cba7e9de080d9a.json): samples 0–55, max = 2.
+- support: The kd25 branch ends with zero right vertical support and a larger peak centerline finite-difference speed; the first undefined finite-difference sample is excluded explicitly.
+  - [right_robot__force_z_N](events/event_76afd02048bcb741f020bfe8e2cdce970098cd3043c8bd7972d134fcdda050b3.json): samples 0–19, last = 0.
+  - [max_centerline_speed_m_s](events/event_76afd02048bcb741f020bfe8e2cdce970098cd3043c8bd7972d134fcdda050b3.json): samples 1–19, max = 1.3172706133827816.
+- counterexample: The kd8 branch retains upward right support across the same half-second from the declared same checkpoint; speed citations begin at the first defined interval.
+  - [right_robot__force_z_N](events/event_31afb33aeb57318b1e12d3a205612c568a3733f16cd1070861b001a4c25fef16.json): samples 0–19, last = 1.5155382867380807.
+  - [max_centerline_speed_m_s](events/event_31afb33aeb57318b1e12d3a205612c568a3733f16cd1070861b001a4c25fef16.json): samples 1–19, max = 0.06918757354435526.
 
 ### 总接触恢复不等于原材料区域恢复夹持
 
 `schema_contact_identity` · candidate experience
+
+[This Schema JSON](schemas/schema_contact_identity.json)
 
 手的总接触数或总载荷持续存在、甚至在中断后恢复时，原先接触的材料区域仍可能已经失去接触；恢复的是其他绳段接触，不能据此宣告原抓持恢复。
 
@@ -63,46 +57,51 @@ Evidence:
   - [left_robot__on__rope_geom_012__count](events/event_c02824277e946b0d4f9e04f46c3cadf48b9bd91c536e7894974855fb05dc15d7.json): samples 0–127, last = 0.
   - [left_robot__on__rope_geom_011__count](events/event_c02824277e946b0d4f9e04f46c3cadf48b9bd91c536e7894974855fb05dc15d7.json): samples 0–127, last = 2.
 
-### 承托要看方向与接触布局，不只看挤压力
+### 先完成支撑转移，再撤去操作手
 
-`schema_vertical_support` · candidate experience
+`schema_environment_support_handoff` · candidate experience
 
-挤压力大不等于有效向上承托；在已有承托随运动丢失的一个对照中，先调整下方接触布局的组合方案保留了原运动中的目标绳段接触。布局、载荷与准备时间的贡献尚未分离。
+[This Schema JSON](schemas/schema_environment_support_handoff.json)
 
-**Use:** 需要判断某只手能否承担垂直支撑时，使用施加在绳体上的有符号垂直力，并结合其他手、桌面及绳体运动，避免因挤压载荷较大而提前撤去其他支撑。
+桌面已有接触仍可能在配合下降中丢失手部抓持；本例改用更充分的放置并消除非抓握手指干涉，随后实现逐步撤手、最终双手零接触的支撑交接。证据支持这个可行组合过程，不隔离下降距离的单独效果，也不证明该顺序是必要条件。
 
-**Limits:** 单个垂直分量不足以判断完整力平衡、防滑能力或可承受的后续扰动。
+**Use:** 放置/释放受阻时，先考虑调整物体落到支撑面的方式，核对载荷确实转移及空闲手指有退出空间，再分步释放并检查释放后的状态。
 
-**Use:** 若目标材料区域在小幅搬运中失持，可考虑先重布置承托接触再重复原运动，同时检查各区域的有符号支撑分力与接触持续性。
+**Limits:** 桌面接触数、某一帧的向上力或手部失触都不足以证明任务完成；仍需核对形状、位置及释放后的持续性。
 
-**Limits:** 不能只凭“更朝上”选姿态；本例同时改变预紧与准备时长，未确定通用接触角或力阈值。
-
-**Observed scope:** 同一Rope的预加载下降及最终左手释放窗口；两者接触布局和初始状态不同，不用于比较释放动作的独立效果。 新增同一检查点的原平移1.8s与重布置后平移/保持4.4s对照；控制器身份相同，均无记录的禁止碰撞或关节超限。
+**Observed scope:** 同一Rope、同一起点的三种3s下降方案，及碰撞修正支之后的已保存解钩、右手退出、左手释放和最终退出链。没有把失败分支末态接到成功分支。
 
 Evidence:
 
-- support: 下降分支末样本，左手仍有8个接触及20.291094058575567 N法向载荷，但向上垂直力仅0.06853836445942951 N；全窗垂直力最小值为负。
-  - [left_robot__count](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, last = 8.
-  - [left_robot__normal_N](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, last = 20.291094058575567.
-  - [left_robot__force_z_N](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, last = 0.06853836445942951.
-  - [left_robot__force_z_N](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, min = -0.2840382254872271.
-- support: 最终左手释放窗口开始时，左手法向载荷为正，却对绳体施加向下垂直力，桌面施加向上垂直力。
-  - [left_robot__normal_N](events/event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898.json): samples 0–55, first = 8.241411233504873.
-  - [left_robot__force_z_N](events/event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898.json): samples 0–55, first = -2.3910789707840348.
-  - [table__force_z_N](events/event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898.json): samples 0–55, first = 12.788952268946492.
-- support: 同起点原4cm平移中，材料51/52在样本29同时失触，左手整体仍有接触。
-  - [left_robot__on__rope_geom_051__count](events/event_987c8ea1face74c47bad84c2e206d8ea9ab39dacef202bcb19a0bdc91d0080a0.json): samples 29–29, first = 0.
-  - [left_robot__on__rope_geom_052__count](events/event_987c8ea1face74c47bad84c2e206d8ea9ab39dacef202bcb19a0bdc91d0080a0.json): samples 29–29, first = 0.
-  - [left_robot__count](events/event_987c8ea1face74c47bad84c2e206d8ea9ab39dacef202bcb19a0bdc91d0080a0.json): samples 0–71, min = 2.
-- support: 先重布置下方手指，再执行原平移并保持；材料51/52全窗接触持续，52所受垂直分力全窗向上。准备时间及法向载荷也改变，不能隔离方向的单独作用。
-  - [left_robot__on__rope_geom_051__count](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, min = 4.
-  - [left_robot__on__rope_geom_052__count](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, min = 3.
-  - [left_robot__on__rope_geom_052__force_z_N](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, min = 0.12504094223152817.
-  - [left_robot__on__rope_geom_052__normal_N](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, last = 6.187115570132002.
+- support: 较浅左手下降/跟随俯仰方案在样本81左手失触；此时并非完全没有桌面接触。
+  - [left_robot__count](events/event_a16bd5f2691a946612b5cc81eb86aa461864a665f4b9b80f23a0f376f99d08e5.json): samples 81–81, first = 0.
+  - [table__count](events/event_a16bd5f2691a946612b5cc81eb86aa461864a665f4b9b80f23a0f376f99d08e5.json): samples 0–119, min = 3.
+- boundary: 更深的配合下降保持双手接触、桌面末值向上力约10.85N，但小指擦桌73个积分步，不能称全约束成功。
+  - [left_robot__count](events/event_d589ce939e062bcf52ea19156cb05a0f7a1e70b7c148322fa9c90765cc0467ca.json): samples 0–119, min = 2.
+  - [table__force_z_N](events/event_d589ce939e062bcf52ea19156cb05a0f7a1e70b7c148322fa9c90765cc0467ca.json): samples 0–119, last = 10.853637449821978.
+- support: 仅针对非抓握小指作控制修正后，双手接触持续且禁止碰撞计数为0；桌面向上力增大、右手垂直承托减小。
+  - [left_robot__count](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, min = 2.
+  - [table__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, first = 5.296810991372054.
+  - [table__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, last = 10.851496679527813.
+  - [right_robot__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, first = 4.234146940283234.
+  - [right_robot__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, last = 1.1313938984071616.
+- support: 经后续解钩段再退出，右手在样本40首次零接触，之后于样本56–57及65短暂重接触；样本66–105均为零接触。左手仍接触但垂直作用向下，桌面向上力持续。
+  - [right_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 40–40, first = 0.
+  - [right_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 40–105, max = 2.
+  - [right_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 66–105, max = 0.
+  - [left_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 0–105, min = 2.
+  - [left_robot__force_z_N](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 0–105, max = -1.58210838937705.
+  - [table__force_z_N](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 0–105, min = 9.07782016297287.
+- boundary: 后续左手释放之后，4.7s退出窗的全部保存点中双手都无接触，桌面仍有向上力；不证明拉紧绳结的承载能力。
+  - [left_robot__count](events/event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b.json): samples 0–187, max = 0.
+  - [right_robot__count](events/event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b.json): samples 0–187, max = 0.
+  - [table__force_z_N](events/event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b.json): samples 0–187, min = 10.353091299387055.
 
 ### 搬运方向和行程须在当前接触状态下验证
 
 `schema_feed_strategy_boundary` · candidate experience
+
+[This Schema JSON](schemas/schema_feed_strategy_boundary.json)
 
 同一初态的不同搬运或送绳方案可得到接触中断与保持两种结果；小幅方案保留接触，也不能推出沿同方向走得更远仍会保留。应比较完整动作方案，不把一次通过的方向、角度或行程当成通用处方。
 
@@ -139,64 +138,77 @@ Evidence:
 - boundary: 名义15cm轴向目标在样本116失去左手接触；比小幅方案更长，时序和右手限位控制也不同，不能据此拟合安全距离。
   - [left_robot__count](events/event_40312027b2e27acd096f229262c805320fac3acd94d994f3476406768ae41c56.json): samples 116–116, first = 0.
 
-### 先完成支撑转移，再撤去操作手
+### 保持指令不能替代承托稳定性验证
 
-`schema_environment_support_handoff` · candidate experience
+`schema_hold_requires_state_validation` · candidate experience
 
-桌面已有接触仍可能在配合下降中丢失手部抓持；本例改用更充分的放置并消除非抓握手指干涉，随后实现逐步撤手、最终双手零接触的支撑交接。证据支持这个可行组合过程，不隔离下降距离的单独效果，也不证明该顺序是必要条件。
+[This Schema JSON](schemas/schema_hold_requires_state_validation.json)
 
-**Use:** 放置/释放受阻时，先考虑调整物体落到支撑面的方式，核对载荷确实转移及空闲手指有退出空间，再分步释放并检查释放后的状态。
+保持控制目标期间，已有承托接触仍可能衰减或消失，并伴随绳体明显运动；另一些初始接触状态在保持窗口内维持接触且运动较小。因此，保持指令本身不能作为承托稳定的判据。
 
-**Limits:** 桌面接触数、某一帧的向上力或手部失触都不足以证明任务完成；仍需核对形状、位置及释放后的持续性。
+**Use:** 在开始交接或继续送绳前，增加保持观察段，以材料区域接触是否持续及绳体运动是否收敛决定是否继续，而不是仅检查控制目标保持不变。
 
-**Observed scope:** 同一Rope、同一起点的三种3s下降方案，及碰撞修正支之后的已保存解钩、右手退出、左手释放和最终退出链。没有把失败分支末态接到成功分支。
+**Limits:** 短窗口只能排查已出现的失稳；不能证明长期稳定，也不能由这些分支差异确定某个手指调整的独立效果。
 
-Evidence:
-
-- support: 较浅左手下降/跟随俯仰方案在样本81左手失触；此时并非完全没有桌面接触。
-  - [left_robot__count](events/event_a16bd5f2691a946612b5cc81eb86aa461864a665f4b9b80f23a0f376f99d08e5.json): samples 81–81, first = 0.
-  - [table__count](events/event_a16bd5f2691a946612b5cc81eb86aa461864a665f4b9b80f23a0f376f99d08e5.json): samples 0–119, min = 3.
-- boundary: 更深的配合下降保持双手接触、桌面末值向上力约10.85N，但小指擦桌73个积分步，不能称全约束成功。
-  - [left_robot__count](events/event_d589ce939e062bcf52ea19156cb05a0f7a1e70b7c148322fa9c90765cc0467ca.json): samples 0–119, min = 2.
-  - [table__force_z_N](events/event_d589ce939e062bcf52ea19156cb05a0f7a1e70b7c148322fa9c90765cc0467ca.json): samples 0–119, last = 10.853637449821978.
-- support: 仅针对非抓握小指作控制修正后，双手接触持续且禁止碰撞计数为0；桌面向上力增大、右手垂直承托减小。
-  - [left_robot__count](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, min = 2.
-  - [table__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, first = 5.296810991372054.
-  - [table__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, last = 10.851496679527813.
-  - [right_robot__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, first = 4.234146940283234.
-  - [right_robot__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, last = 1.1313938984071616.
-- support: 经后续解钩段再退出，右手在样本40首次零接触，之后于样本56–57及65短暂重接触；样本66–105均为零接触。左手仍接触但垂直作用向下，桌面向上力持续。
-  - [right_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 40–40, first = 0.
-  - [right_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 40–105, max = 2.
-  - [right_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 66–105, max = 0.
-  - [left_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 0–105, min = 2.
-  - [left_robot__force_z_N](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 0–105, max = -1.58210838937705.
-  - [table__force_z_N](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 0–105, min = 9.07782016297287.
-- boundary: 后续左手释放之后，4.7s退出窗的全部保存点中双手都无接触，桌面仍有向上力；不证明拉紧绳结的承载能力。
-  - [left_robot__count](events/event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b.json): samples 0–187, max = 0.
-  - [right_robot__count](events/event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b.json): samples 0–187, max = 0.
-  - [table__force_z_N](events/event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b.json): samples 0–187, min = 10.353091299387055.
-
-### Servo damping changes require a loaded retention test
-
-`rope_servo_gain_retention` · candidate experience
-
-The same-checkpoint fixed-target hold loses recorded right support at the higher damping setting, while the lower-damping comparison retains upward support and much smaller material speed.
-
-**Use:** Treat a servo-gain change as a new loaded interaction test. Compare actual rope motion and signed support before continuing a manipulation; a larger damping number alone is not evidence of a steadier grasp.
-
-**Limits:** This single pair does not identify an optimal damping value or show that increasing damping generally destabilizes real hardware.
-
-**Observed scope:** Two original finite-drive0.5s holds,23.4–23.9s, kp800 and hand gain4, declared same source checkpoint/model; kd25 versus8. No repeated trials or hardware study.
+**Observed scope:** 同一Rope的四个保持分支，分别覆盖各Event的完整所给窗口；初始状态和接触布局不同，控制器也并非全部相同，没有独立物体重复。
 
 Evidence:
 
-- support: The kd25 branch ends with zero right vertical support and a larger peak centerline finite-difference speed; the first undefined finite-difference sample is excluded explicitly.
-  - [right_robot__force_z_N](events/event_76afd02048bcb741f020bfe8e2cdce970098cd3043c8bd7972d134fcdda050b3.json): samples 0–19, last = 0.
-  - [max_centerline_speed_m_s](events/event_76afd02048bcb741f020bfe8e2cdce970098cd3043c8bd7972d134fcdda050b3.json): samples 1–19, max = 1.3172706133827816.
-- counterexample: The kd8 branch retains upward right support across the same half-second from the declared same checkpoint; speed citations begin at the first defined interval.
-  - [right_robot__force_z_N](events/event_31afb33aeb57318b1e12d3a205612c568a3733f16cd1070861b001a4c25fef16.json): samples 0–19, last = 1.5155382867380807.
-  - [max_centerline_speed_m_s](events/event_31afb33aeb57318b1e12d3a205612c568a3733f16cd1070861b001a4c25fef16.json): samples 1–19, max = 0.06918757354435526.
+- support: 参考抬升后的保持分支中，左手对材料区域051的接触在样本74归零，窗口末左手仍有其他接触；绳体有限差分速度出现较大峰值。
+  - [left_robot__on__rope_geom_051__count](events/event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9.json): samples 74–74, first = 0.
+  - [left_robot__count](events/event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9.json): samples 0–91, last = 5.
+  - [max_centerline_speed_m_s](events/event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9.json): samples 81–81, first = 1.9934667891562856.
+- boundary: 重新居中并抬升后的保持分支，左手接触数全窗至少10，垂直力首末差较小，绳体速度峰值较低；此分支与失稳分支的起始检查点不同，不能隔离重新居中的效果。
+  - [left_robot__count](events/event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853.json): samples 0–91, min = 10.
+  - [left_robot__force_z_N](events/event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853.json): samples 0–91, delta = -0.03712102325576083.
+  - [max_centerline_speed_m_s](events/event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853.json): samples 1–1, first = 0.02694956577774793.
+- support: 另一个保持分支中，右手初始法向载荷较大，但样本10接触归零，随后存在短暂再接触，窗口末再次为零。
+  - [right_robot__normal_N](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 0–67, first = 15.46592790470558.
+  - [right_robot__count](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 10–10, first = 0.
+  - [right_robot__count](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 36–36, first = 2.
+  - [right_robot__count](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 0–67, last = 0.
+- boundary: 斜向状态的保持分支中，右手接触数全窗保持2，说明保持期间失去接触并非所有已观察状态的必然结果。
+  - [right_robot__count](events/event_6f249f3bac702b79ea47e14a3d3471b20ef6fd506902ce3764cba7e9de080d9a.json): samples 0–55, min = 2.
+  - [right_robot__count](events/event_6f249f3bac702b79ea47e14a3d3471b20ef6fd506902ce3764cba7e9de080d9a.json): samples 0–55, max = 2.
+
+### 承托要看方向与接触布局，不只看挤压力
+
+`schema_vertical_support` · candidate experience
+
+[This Schema JSON](schemas/schema_vertical_support.json)
+
+挤压力大不等于有效向上承托；在已有承托随运动丢失的一个对照中，先调整下方接触布局的组合方案保留了原运动中的目标绳段接触。布局、载荷与准备时间的贡献尚未分离。
+
+**Use:** 需要判断某只手能否承担垂直支撑时，使用施加在绳体上的有符号垂直力，并结合其他手、桌面及绳体运动，避免因挤压载荷较大而提前撤去其他支撑。
+
+**Limits:** 单个垂直分量不足以判断完整力平衡、防滑能力或可承受的后续扰动。
+
+**Use:** 若目标材料区域在小幅搬运中失持，可考虑先重布置承托接触再重复原运动，同时检查各区域的有符号支撑分力与接触持续性。
+
+**Limits:** 不能只凭“更朝上”选姿态；本例同时改变预紧与准备时长，未确定通用接触角或力阈值。
+
+**Observed scope:** 同一Rope的预加载下降及最终左手释放窗口；两者接触布局和初始状态不同，不用于比较释放动作的独立效果。 新增同一检查点的原平移1.8s与重布置后平移/保持4.4s对照；控制器身份相同，均无记录的禁止碰撞或关节超限。
+
+Evidence:
+
+- support: 下降分支末样本，左手仍有8个接触及20.291094058575567 N法向载荷，但向上垂直力仅0.06853836445942951 N；全窗垂直力最小值为负。
+  - [left_robot__count](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, last = 8.
+  - [left_robot__normal_N](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, last = 20.291094058575567.
+  - [left_robot__force_z_N](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, last = 0.06853836445942951.
+  - [left_robot__force_z_N](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, min = -0.2840382254872271.
+- support: 最终左手释放窗口开始时，左手法向载荷为正，却对绳体施加向下垂直力，桌面施加向上垂直力。
+  - [left_robot__normal_N](events/event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898.json): samples 0–55, first = 8.241411233504873.
+  - [left_robot__force_z_N](events/event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898.json): samples 0–55, first = -2.3910789707840348.
+  - [table__force_z_N](events/event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898.json): samples 0–55, first = 12.788952268946492.
+- support: 同起点原4cm平移中，材料51/52在样本29同时失触，左手整体仍有接触。
+  - [left_robot__on__rope_geom_051__count](events/event_987c8ea1face74c47bad84c2e206d8ea9ab39dacef202bcb19a0bdc91d0080a0.json): samples 29–29, first = 0.
+  - [left_robot__on__rope_geom_052__count](events/event_987c8ea1face74c47bad84c2e206d8ea9ab39dacef202bcb19a0bdc91d0080a0.json): samples 29–29, first = 0.
+  - [left_robot__count](events/event_987c8ea1face74c47bad84c2e206d8ea9ab39dacef202bcb19a0bdc91d0080a0.json): samples 0–71, min = 2.
+- support: 先重布置下方手指，再执行原平移并保持；材料51/52全窗接触持续，52所受垂直分力全窗向上。准备时间及法向载荷也改变，不能隔离方向的单独作用。
+  - [left_robot__on__rope_geom_051__count](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, min = 4.
+  - [left_robot__on__rope_geom_052__count](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, min = 3.
+  - [left_robot__on__rope_geom_052__force_z_N](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, min = 0.12504094223152817.
+  - [left_robot__on__rope_geom_052__normal_N](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, last = 6.187115570132002.
 
 ## Recorded Events
 
@@ -936,7 +948,3 @@ Primary-agent synthesis after full-history inventory and all saved result/diagno
 
 - event_b2f9d48719f1965e97204eaf157acb716eda3e4bc5fb368cbb0e6196ff275ad0: Retained for historical comparison or model/release boundary; not independent evidence for an additional distinct transferable lesson.
 - event_f5c4b8cf17e7e680ce06934f67af6c5b66bf3f0a8a7f0a2f9ef7734ba66c570a: Retained for historical comparison or model/release boundary; not independent evidence for an additional distinct transferable lesson.
-
-## Complete-history review coverage
-
-See [HISTORY.md](HISTORY.md) for stage coverage, failures, exclusions, source indices and limitations.

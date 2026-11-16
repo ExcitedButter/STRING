@@ -16,10 +16,18 @@
 
 ## 从 Event 归纳到物体资产
 
-物体探索结束后，主 Agent 运行 `schema-input analysis_dir event1.json event2.json --facts facts.json` 冻结已有 Event 和实验事实；可用 `--prior` 提供本物体已有经验。读取冻结输入并按 `induce-physical-schema` 生成候选 `response.json`，再运行 `schema-save analysis_dir response.json asset_directory`。结果写入该物体的 `experience/`，包括 `events/`、`event-index.json`、`schemas.json`、`facts.json` 和引用校验回执。没有模型密钥、隐藏模型调用或自动物理重算。
+物体探索结束后，主 Agent 运行 `schema-input analysis_dir event1.json event2.json --facts facts.json` 冻结已有 Event 和实验事实；可用 `--prior` 提供本物体已有经验。读取冻结输入并按 `induce-physical-schema` 生成候选 `response.json`，再运行 `schema-save analysis_dir response.json asset_directory`。结果写入该物体的 `experience/`，包括 `events/`、`event-index.json`、`schemas/<schema_id>.json`、`schema-notes.json` 说明、`facts.json` 和引用校验回执。没有模型密钥、隐藏模型调用或自动物理重算。
 
 `schema-save` 检查结构、冻结输入、Event 身份、样本范围、空值、数值统计和实验事实引用。结构或引用错误拒绝写入；重复保存相同内容允许，覆盖不同经验必须新建资产版本。主 Agent 仍需审查含义、因果强度、独立性和适用边界。只有候选经验落盘，不自动采用为真实世界结论。
 
 `event-log` 和 `schema-save` 同时生成自包含的 `index.html`：可直接查看 Event 的观测窗口、完整通道曲线、选择理由、候选 Schema 及其证据链接。JSON 仍是不可变的数据记录；可读页面是从记录生成的展示，不把解释写回物理日志。已有目录可运行 `experience-report path/to/experience` 重建页面。曲线为显示使用保留极值的分箱，源 JSON 不降采样；缺失值和单位保留。Schema 数量由独立的、有证据支持的用途决定，没有一物一条或固定数量要求。
 
 仓库中的七套物体目录为 `../../Objects/<case>/`，各自的 `asset.json` 描述最终重放资产及当前验证状态，`experience/` 与模型/轨迹属于同一物体身份。大体积轨迹在独立重放包中按同一目录合并；仓库中的路径描述不是“已验证可以重放”的证明。使用 `use-physical-schema` 按当前任务检查适用性，不从名称或展示标签推断已验证迁移。
+
+
+每条 Schema 单独保存在 `experience/schemas/<id>.json`，不生成总的
+`schemas.json`。集合层面的 method note、updates、unassigned_events 保留在
+`experience/schema-notes.json`，里面没有 Schema 正文或索引。网页中每条 Schema
+都链接到自己的 JSON。`schema-input --prior` 接受 `schemas/` 目录、单条 Schema
+文件或历史批次输入；目录内所有文件及共享说明都会被冻结和校验。模型的
+`response.json` 仍可作为批次输入，`schema-save` 自动拆分为单独文件。

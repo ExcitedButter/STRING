@@ -12,3 +12,11 @@ Use the accompanying [JSON Schema](output.schema.json) for a new standalone reco
 - `boundaries.unknowns`: schema-specific unresolved mechanisms, confounds and limits. Preserve existing unknowns; keep diagnostic input requirements in their own field and shared caveats in root metadata.
 
 `updates` identifies a supplied prior Schema and the reason for revision; leave it empty for a fresh induction. `unassigned_events` provides short, evidence-specific reasons for material not used, without treating absence of a causal explanation as absence of diagnostic value. Do not force every event into a schema. Empty schemas are valid when no candidate has both sufficient support and a concrete later use. Real or potentially useful observations may remain unselected; omission does not assert they are false or information-free. Event transitions and numerical action predictions are deliberately not required.
+
+
+Harness asset persistence: `schema-save` stores one candidate per
+`experience/schemas/<id>.json`. It does not write an aggregate or index
+`schemas.json`. Shared `method_note`, `updates` and `unassigned_events` live in
+`experience/schema-notes.json`. A batch model response is an input, not the
+persisted asset format. `schema-input --prior` accepts the Schema directory or
+one Schema JSON, as well as historical batch responses.

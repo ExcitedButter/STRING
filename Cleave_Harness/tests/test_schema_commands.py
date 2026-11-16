@@ -2,6 +2,7 @@ import copy,json,tempfile,unittest
 from pathlib import Path
 from h4d.io import atomic_json
 from h4d.schema_commands import prepare_schema_input,save_schema_response
+from h4d.schema_store import load_schema_collection
 
 class SchemaCommandsTests(unittest.TestCase):
  def setUp(self):
@@ -15,6 +16,10 @@ class SchemaCommandsTests(unittest.TestCase):
   for _ in range(2):
    r=save_schema_response(self.analysis,self.rp,self.root/'asset');self.assertEqual(r['status'],'saved_candidate_experience');self.assertFalse(r['semantic_adoption'])
   self.assertEqual(json.loads((self.root/'asset/experience/events/e1.json').read_text()),self.event)
+  output=self.root/'asset/experience'
+  self.assertFalse((output/'schemas.json').exists())
+  self.assertEqual(json.loads((output/'schemas/s1.json').read_text()),self.response['schemas'][0])
+  self.assertEqual(load_schema_collection(output/'schemas'),self.response)
  def test_tampered_source_is_rejected(self):
   self.ep.write_text('{}')
   with self.assertRaises(ValueError):save_schema_response(self.analysis,self.rp,self.root/'asset')
@@ -37,3 +42,16 @@ class SchemaCommandsTests(unittest.TestCase):
   d=copy.deepcopy(self.response);d['schemas'][0]['physical_context']['roles']=[{'role':'gripper','meaning':'synthetic','bindings':[{'run_id':'another','participant':'unknown'}]}];atomic_json(self.rp,d)
   with self.assertRaises(ValueError):save_schema_response(self.analysis,self.rp,self.root/'asset')
   self.assertFalse((self.root/'asset').exists())
+
+ def test_directory_prior_freezes_every_schema(self):
+  save_schema_response(self.analysis,self.rp,self.root/'asset')
+  prior=self.root/'asset/experience/schemas';other=self.root/'second'
+  prepare_schema_input([self.ep],other,prior_path=prior)
+  self.assertEqual(json.loads((other/'input.json').read_text())['prior_schemas'],self.response['schemas'])
+  schema=prior/'s1.json';schema.write_text('{}')
+  with self.assertRaises(ValueError):save_schema_response(other,self.rp,self.root/'next-asset')
+
+ def test_one_schema_file_can_be_prior_input(self):
+  save_schema_response(self.analysis,self.rp,self.root/'asset')
+  other=self.root/'second';prepare_schema_input([self.ep],other,prior_path=self.root/'asset/experience/schemas/s1.json')
+  self.assertEqual(json.loads((other/'input.json').read_text())['prior_schemas'],self.response['schemas'])

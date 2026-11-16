@@ -2,7 +2,7 @@
   "id": "rope",
   "format_version": 1,
   "replay": "replay/manifest.json",
-  "experience": "experience/schemas.json",
+  "experience": "experience/schemas",
   "event_index": "experience/event-index.json",
   "replay_status": "full_original_and_custom_camera_validated",
   "source": "Accepted final Lab version20261115",
@@ -21,5 +21,6 @@
   },
   "asset_payloads": "../payloads.json",
   "renderer": "../../Rendering/replay",
-  "solver": "../../Cleave_Solver"
+  "solver": "../../Cleave_Solver",
+  "experience_notes": "experience/schema-notes.json"
 }

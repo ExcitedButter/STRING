@@ -41,3 +41,12 @@ The manifest JSONs are the small index, not a substitute for downloading the
 meshes, textures and trajectory arrays. After installation, each object contains
 its complete replay payload next to its Events and Schemas. See
 [validation/](validation/) for checks and their limits.
+
+
+## Individual Schema files
+
+Each candidate is stored in `Objects/<case>/experience/schemas/<schema_id>.json`.
+There is no aggregate `schemas.json` or Schema index file. Shared method notes,
+update records and unassigned Events live in `experience/schema-notes.json`,
+without Schema bodies. The readable report links each candidate to its own file.
+Schema values, evidence references and Event logs are unchanged by the split.

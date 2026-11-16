@@ -6,9 +6,34 @@ Open [the interactive view](index.html) locally for all channel plots. JSON is t
 
 ## Candidate experience
 
+### A moving wrist must be compared with fixed lace material
+
+`shoelace_actual_material_transport` · candidate experience
+
+[This Schema JSON](schemas/shoelace_actual_material_transport.json)
+
+Tracked lace sections move far relative to their wrists in one adjustment, while another held adjustment has much smaller relative material displacement.
+
+**Use:** Validate a held draw using fixed material sections in the moving-hand frame. Separate desired wrist motion from actual lace transport before attributing knot progress to the hands.
+
+**Limits:** Endpoint aggregates can hide transient loss and recapture; branch controls/material differ and the tracked section does not represent every part of the lace.
+
+**Observed scope:** Whole-interval tracked-section displacement reports for two original adjustments; summary observations are not synthetic time series.
+
+Evidence:
+
+- support: The refresh branch accumulates centimetre-scale material-to-wrist displacement.
+  - [0_point_relative_wrist_change_mm_z](events/event_d8007def46ed76449689173da17f7d8cac195d04b8968e2008e9e9dafca760f7.json): samples 0–0, last = -25.89913852154821.
+  - [1_point_relative_wrist_change_mm_z](events/event_d8007def46ed76449689173da17f7d8cac195d04b8968e2008e9e9dafca760f7.json): samples 0–0, last = -45.08590107153715.
+- counterexample: The other original held-adjustment branch has millimetre-scale relative displacement.
+  - [0_point_relative_wrist_change_mm_z](events/event_e42a0a007d6cc9b11a4c99e6fe5c0d79927547fef761bd24997b91bf994fb4e5.json): samples 0–0, last = 0.37989328515865284.
+  - [1_point_relative_wrist_change_mm_z](events/event_e42a0a007d6cc9b11a4c99e6fe5c0d79927547fef761bd24997b91bf994fb4e5.json): samples 0–0, last = -1.2967830452206703.
+
 ### A stationary material point does not establish whole-strand stability
 
 `shoelace_anchor_free_strand_separation` · candidate experience
+
+[This Schema JSON](schemas/shoelace_anchor_free_strand_separation.json)
 
 A recorded material point can remain stationary while the free strand continues falling and settling; that local stability cannot certify stability of the entire tied configuration.
 
@@ -31,6 +56,8 @@ Evidence:
 
 `shoelace_bilateral_patch_tracking` · candidate experience
 
+[This Schema JSON](schemas/shoelace_bilateral_patch_tracking.json)
+
 The balanced-refresh branch begins with opposed contact on one hand but no opposed index contact on the other and later loses both; another branch retains bilateral opposed patches through its saved adjustment.
 
 **Use:** Before a two-hand draw, check each hand and the material intervals shared by opposing patches. Recheck through motion; a deeper individual pad margin is not enough.
@@ -52,30 +79,11 @@ Evidence:
   - [0_thumb_patch_count](events/event_b63edf5db204e1c13ec719e60c087cc2c422fa60eff679252f6c90e9f3a2035e.json): samples 0–394, last = 0.0.
   - [1_thumb_patch_count](events/event_b63edf5db204e1c13ec719e60c087cc2c422fa60eff679252f6c90e9f3a2035e.json): samples 0–394, last = 0.0.
 
-### A moving wrist must be compared with fixed lace material
-
-`shoelace_actual_material_transport` · candidate experience
-
-Tracked lace sections move far relative to their wrists in one adjustment, while another held adjustment has much smaller relative material displacement.
-
-**Use:** Validate a held draw using fixed material sections in the moving-hand frame. Separate desired wrist motion from actual lace transport before attributing knot progress to the hands.
-
-**Limits:** Endpoint aggregates can hide transient loss and recapture; branch controls/material differ and the tracked section does not represent every part of the lace.
-
-**Observed scope:** Whole-interval tracked-section displacement reports for two original adjustments; summary observations are not synthetic time series.
-
-Evidence:
-
-- support: The refresh branch accumulates centimetre-scale material-to-wrist displacement.
-  - [0_point_relative_wrist_change_mm_z](events/event_d8007def46ed76449689173da17f7d8cac195d04b8968e2008e9e9dafca760f7.json): samples 0–0, last = -25.89913852154821.
-  - [1_point_relative_wrist_change_mm_z](events/event_d8007def46ed76449689173da17f7d8cac195d04b8968e2008e9e9dafca760f7.json): samples 0–0, last = -45.08590107153715.
-- counterexample: The other original held-adjustment branch has millimetre-scale relative displacement.
-  - [0_point_relative_wrist_change_mm_z](events/event_e42a0a007d6cc9b11a4c99e6fe5c0d79927547fef761bd24997b91bf994fb4e5.json): samples 0–0, last = 0.37989328515865284.
-  - [1_point_relative_wrist_change_mm_z](events/event_e42a0a007d6cc9b11a4c99e6fe5c0d79927547fef761bd24997b91bf994fb4e5.json): samples 0–0, last = -1.2967830452206703.
-
 ### Friction force can coexist with tangential material motion
 
 `shoelace_contact_force_with_sliding` · candidate experience
+
+[This Schema JSON](schemas/shoelace_contact_force_with_sliding.json)
 
 The archived patches have nonzero normal and friction-force aggregates together with nonzero relative tangential speed.
 
@@ -98,6 +106,8 @@ Evidence:
 ### Hands-off clearance and strand settling answer different questions
 
 `shoelace_release_clearance_and_settling` · candidate experience
+
+[This Schema JSON](schemas/shoelace_release_clearance_and_settling.json)
 
 A release interval has positive saved-frame hand separation while the two strands retain different motion levels and elastic-energy responses.
 
@@ -457,7 +467,3 @@ Primary-agent synthesis after full-history inventory and all saved result/diagno
 - event_5edc29cf1200bb97b9e84591a52536dfec544b04db4e54eea05d01fd5f4fb465: Retained for historical comparison or model/release boundary; not independent evidence for an additional distinct transferable lesson.
 - event_3ef1286ddae27ffa9e5c9aecfc92dc535b71d16ce7cdf2af31a831920399f83e: Retained for historical comparison or model/release boundary; not independent evidence for an additional distinct transferable lesson.
 - event_9e76f8fb4511513f8ebe314f82e3029073bd3f12fd559461b8aa127c693ba658: Retained for historical comparison or model/release boundary; not independent evidence for an additional distinct transferable lesson.
-
-## Complete-history review coverage
-
-See [HISTORY.md](HISTORY.md) for stage coverage, failures, exclusions, source indices and limitations.

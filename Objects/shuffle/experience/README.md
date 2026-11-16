@@ -6,32 +6,11 @@ Open [the interactive view](index.html) locally for all channel plots. JSON is t
 
 ## Candidate experience
 
-### Flatness and placement stability are separate
-
-`shuffle_shape_pose_separation` · candidate experience
-
-Return toward flat card shapes does not imply that the packet has stopped changing position; shape and placement should be checked separately.
-
-**Use:** Use shape deviation to identify relaxation, then examine centroid/pose history before ending placement observation.
-
-**Limits:** Plane deviation is not strain, force or energy; centroid stability alone cannot certify no card ejection or correct interleaving.
-
-**Observed scope:** One prescribed-IK FEM shuffle with initialized grasp constraints; two event windows share a boundary and are not independent trials.
-
-Evidence:
-
-- support: Median best-fit-plane deviation increases during manipulation then decreases.
-  - [median_card_plane_rms_m](events/event_3e72447be9ec24622433a5285ef42c62e4d20af4cb8f7877eefcd4f3c21cdf34.json): samples 0–230, first = 7.426513626285214e-09.
-  - [median_card_plane_rms_m](events/event_3e72447be9ec24622433a5285ef42c62e4d20af4cb8f7877eefcd4f3c21cdf34.json): samples 0–230, max = 0.003063569776713848.
-  - [median_card_plane_rms_m](events/event_3e72447be9ec24622433a5285ef42c62e4d20af4cb8f7877eefcd4f3c21cdf34.json): samples 0–230, last = 0.0001096696505555883.
-- support: Later packet motion continues even when plane deviation is small.
-  - [median_card_plane_rms_m](events/event_87f4f896967b9f4c03a9ff76751dd2708d5ab36a0c34c591090ce9e3130defbc.json): samples 230–363, last = 3.073777406825684e-05.
-  - [packet_centroid_x_m](events/event_87f4f896967b9f4c03a9ff76751dd2708d5ab36a0c34c591090ce9e3130defbc.json): samples 230–363, delta = 0.00701819674577564.
-  - [packet_centroid_y_m](events/event_87f4f896967b9f4c03a9ff76751dd2708d5ab36a0c34c591090ce9e3130defbc.json): samples 230–363, delta = -0.001368194818496704.
-
 ### Packet-wide proximity and load can hide departing layers
 
 `shuffle_layerwise_support` · candidate experience
+
+[This Schema JSON](schemas/shuffle_layerwise_support.json)
 
 Different layers separate by different amounts under the same prescribed hand movement, and inter-card forces alter how hand support reaches the outer-card subset.
 
@@ -59,6 +38,8 @@ Evidence:
 
 `shuffle_opposing_surface_coverage` · candidate experience
 
+[This Schema JSON](schemas/shuffle_opposing_surface_coverage.json)
+
 The same card can be close to some hand surface yet substantially farther from the subset of surfaces oriented to oppose it. A later gap-reducing static adjustment is still geometrically inadmissible.
 
 **Use:** When planning a packet pinch, check actual opposing surface coverage across the layers before using a small nearest-surface distance as readiness evidence. Retain full clearance and orientation checks after any gap-reducing pose adjustment.
@@ -77,6 +58,31 @@ Evidence:
   - [gap_objective_after](events/event_64b4fa52ba91ae1a60cc4b8aca9563dea654c837a08d9d4c9d220ce502aafa83.json): samples 0–0, last = 0.8311042379808153.
   - [violating_features](events/event_64b4fa52ba91ae1a60cc4b8aca9563dea654c837a08d9d4c9d220ce502aafa83.json): samples 0–0, last = 13.0.
   - [orientation_margin](events/event_64b4fa52ba91ae1a60cc4b8aca9563dea654c837a08d9d4c9d220ce502aafa83.json): samples 0–0, last = -0.0034511212570659255.
+
+### Flatness and placement stability are separate
+
+`shuffle_shape_pose_separation` · candidate experience
+
+[This Schema JSON](schemas/shuffle_shape_pose_separation.json)
+
+Return toward flat card shapes does not imply that the packet has stopped changing position; shape and placement should be checked separately.
+
+**Use:** Use shape deviation to identify relaxation, then examine centroid/pose history before ending placement observation.
+
+**Limits:** Plane deviation is not strain, force or energy; centroid stability alone cannot certify no card ejection or correct interleaving.
+
+**Observed scope:** One prescribed-IK FEM shuffle with initialized grasp constraints; two event windows share a boundary and are not independent trials.
+
+Evidence:
+
+- support: Median best-fit-plane deviation increases during manipulation then decreases.
+  - [median_card_plane_rms_m](events/event_3e72447be9ec24622433a5285ef42c62e4d20af4cb8f7877eefcd4f3c21cdf34.json): samples 0–230, first = 7.426513626285214e-09.
+  - [median_card_plane_rms_m](events/event_3e72447be9ec24622433a5285ef42c62e4d20af4cb8f7877eefcd4f3c21cdf34.json): samples 0–230, max = 0.003063569776713848.
+  - [median_card_plane_rms_m](events/event_3e72447be9ec24622433a5285ef42c62e4d20af4cb8f7877eefcd4f3c21cdf34.json): samples 0–230, last = 0.0001096696505555883.
+- support: Later packet motion continues even when plane deviation is small.
+  - [median_card_plane_rms_m](events/event_87f4f896967b9f4c03a9ff76751dd2708d5ab36a0c34c591090ce9e3130defbc.json): samples 230–363, last = 3.073777406825684e-05.
+  - [packet_centroid_x_m](events/event_87f4f896967b9f4c03a9ff76751dd2708d5ab36a0c34c591090ce9e3130defbc.json): samples 230–363, delta = 0.00701819674577564.
+  - [packet_centroid_y_m](events/event_87f4f896967b9f4c03a9ff76751dd2708d5ab36a0c34c591090ce9e3130defbc.json): samples 230–363, delta = -0.001368194818496704.
 
 ## Recorded Events
 
@@ -226,7 +232,3 @@ Limitations:
 ## Unassigned evidence and method
 
 Primary-agent synthesis after full-history inventory and all saved result/diagnostic screening; selected physical episodes, failures and model boundaries reviewed, not a summary of the final video alone. Historical reports and full supplied sequences remain independently available. No new physics; rejected and unconverged steps are not observations of accepted states. These are candidate experiences, not automatically adopted scientific or hardware results. Empty physical_conditions does not imply universal validity.
-
-## Complete-history review coverage
-
-See [HISTORY.md](HISTORY.md) for stage coverage, failures, exclusions, source indices and limitations.

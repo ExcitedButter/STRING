@@ -2,6 +2,8 @@
 from pathlib import Path
 import hashlib,json,re,subprocess,sys
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'Cleave_Harness'))
+from h4d.schema_store import load_schema_collection
 PIN='7dd1aac672ec81b0f0a1e8e5fcbd46b194bf9827'
 def main():
  actual={p.name for p in ROOT.iterdir()if p.is_dir()and not p.name.startswith('.')}
@@ -23,7 +25,9 @@ def main():
   digest,name=line.split('  ',1);assert hashlib.sha256((ROOT/'Rendering'/name).read_bytes()).hexdigest()==digest,name;checks+=1
  counts={};events=schemas=0
  for case in ['box','bread','cloth','pipette','rope','shoelace','shuffle']:
-  p=ROOT/'Objects'/case;es=json.loads((p/'experience/event-index.json').read_text());ss=json.loads((p/'experience/schemas.json').read_text())['schemas']
+  p=ROOT/'Objects'/case;es=json.loads((p/'experience/event-index.json').read_text());ss=load_schema_collection(p/'experience/schemas')['schemas']
+  assert not (p/'experience/schemas.json').exists()
+  assert len(list((p/'experience/schemas').glob('*.json')))==len(ss)
   frames=json.loads((p/'replay/frames.json').read_text());manifest=json.loads((p/'replay/manifest.json').read_text())
   assert len(frames)==900 and manifest['frames']==900 and manifest['fps']==30 and not manifest['dynamics_enabled']
   counts[case]={'events':len(es),'schemas':len(ss),'display_frames':900};events+=len(es);schemas+=len(ss)

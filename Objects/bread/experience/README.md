@@ -6,59 +6,11 @@ Open [the interactive view](index.html) locally for all channel plots. JSON is t
 
 ## Candidate experience
 
-### Load and lift do not certify intact food handling
-
-`bread_grip_damage_tradeoff` · candidate experience
-
-Passing a grip-load check and lifting the bulk can still violate material-preservation criteria; transport acceptance must consider damage as well as support.
-
-**Use:** After establishing support, check material damage together with piece retention before accepting transport or increasing grasp load.
-
-**Limits:** The observations do not isolate grasp force as the cause of damage and do not define a generally safe force.
-
-**Observed scope:** Sparse readbacks from the original v2167 bread run, including failed continuation at204.5s; historical evidence, not an assertion about the newer repaired final video.
-
-Evidence:
-
-- support: Sparse original cut queries show separated bulk components.
-  - [bulk_gap_m](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 1–1, first = 0.007927255665280183.
-  - [largest_component_fraction](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 1–1, first = 0.5540012343143739.
-  - [second_component_fraction](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 1–1, first = 0.44595762188876625.
-- counterexample: Loaded force gates and positive core rise coexist with a damage-fraction criterion violation at the retained failed continuation.
-  - [left_thumb_N](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 4–4, first = 1.4731652036329075.
-  - [right_thumb_N](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 4–4, first = 2.0266013652495616.
-  - [left_core_rise_m](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 5–5, first = 0.08158663660287857.
-  - [right_core_rise_m](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 5–5, first = 0.07866514474153519.
-  - [held_damage_gt01_fraction](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 5–5, first = 0.013234588219159295.
-- boundary: An earlier partial lift exceeds the original damaged-mass criterion while core rise is still small.
-  - [left_fixed_core_rise_m](events/event_7b8ec2b6dab4d0a465b45bfec59c9ee3768af4c2e298265fc5c0af5d28e9734a.json): samples 0–0, last = 0.01011897623538971.
-  - [fraction_damage_increase_gt01](events/event_7b8ec2b6dab4d0a465b45bfec59c9ee3768af4c2e298265fc5c0af5d28e9734a.json): samples 0–0, last = 0.0066652952067475825.
-  - [threshold_unchanged](events/event_7b8ec2b6dab4d0a465b45bfec59c9ee3768af4c2e298265fc5c0af5d28e9734a.json): samples 0–0, last = 0.005.
-
-### Total tool loading does not isolate cutting resistance
-
-`bread_force_source_separation` · candidate experience
-
-A knife can sustain substantial rigid-contact load while its material-contact resultant is zero; tool loading must be separated by contact source before interpreting cutting resistance.
-
-**Use:** Separate blade–material reaction from tool–robot and tool–table reactions when diagnosing whether cutting contact has begun or selecting a force limit.
-
-**Limits:** Resultant cancellation, contact aggregation and different sample clocks prevent treating a total normal sum as blade resistance; no optimal cutting threshold is established.
-
-**Observed scope:** Historical v2167 single-run knife preparation and cutting,95–176s; 100Hz exact subset with native1ms contact aggregation. Not a measurement of later repaired footage.
-
-Evidence:
-
-- support: During the saved preparation interval, rigid normal load is present and the sampled material resultant is zero.
-  - [rigid_knife_sum_normal_N](events/event_55a7df155520711c33ebc52385797400ec34920750e24acf506f400ee1b3ea5f.json): samples 1300–6790, max = 68.16159733268414.
-  - [material_knife_force_norm_N](events/event_55a7df155520711c33ebc52385797400ec34920750e24acf506f400ee1b3ea5f.json): samples 1300–6790, max = 0.0.
-- support: Material reaction becomes nonzero in the later cutting interval while rigid contact remains loaded.
-  - [material_knife_force_norm_N](events/event_55a7df155520711c33ebc52385797400ec34920750e24acf506f400ee1b3ea5f.json): samples 6800–9400, max = 4.4622931480407715.
-  - [rigid_knife_sum_normal_N](events/event_55a7df155520711c33ebc52385797400ec34920750e24acf506f400ee1b3ea5f.json): samples 6800–9400, max = 48.11889621644099.
-
 ### A severed pair still needs sustained bilateral retention
 
 `bread_cut_not_sustained_carry` · candidate experience
+
+[This Schema JSON](schemas/bread_cut_not_sustained_carry.json)
 
 The source with two dominant cut components later loses right-hand contact and right-half height during carrying, while the left half remains raised.
 
@@ -90,6 +42,8 @@ Evidence:
 
 `bread_digit_load_distribution` · candidate experience
 
+[This Schema JSON](schemas/bread_digit_load_distribution.json)
+
 The declared pinch and four-digit cut branches distribute contact loads differently, and a declared four-digit configuration does not load every finger continuously.
 
 **Use:** Evaluate the achieved digit-wise forces and moments through cutting before accepting a nominal multi-finger grasp or adjusting a particular finger.
@@ -108,9 +62,65 @@ Evidence:
   - [middle_mean_contact_normal_sum_N](events/event_5f9334b0c57c96e17c43c36a68fe646e3195ab3958e9349239ca0b2059b7343f.json): samples 0–0, last = 5.208207516978707.
   - [ring_active_fraction_above_original10mN](events/event_5f9334b0c57c96e17c43c36a68fe646e3195ab3958e9349239ca0b2059b7343f.json): samples 0–0, last = 0.97625.
 
+### Total tool loading does not isolate cutting resistance
+
+`bread_force_source_separation` · candidate experience
+
+[This Schema JSON](schemas/bread_force_source_separation.json)
+
+A knife can sustain substantial rigid-contact load while its material-contact resultant is zero; tool loading must be separated by contact source before interpreting cutting resistance.
+
+**Use:** Separate blade–material reaction from tool–robot and tool–table reactions when diagnosing whether cutting contact has begun or selecting a force limit.
+
+**Limits:** Resultant cancellation, contact aggregation and different sample clocks prevent treating a total normal sum as blade resistance; no optimal cutting threshold is established.
+
+**Observed scope:** Historical v2167 single-run knife preparation and cutting,95–176s; 100Hz exact subset with native1ms contact aggregation. Not a measurement of later repaired footage.
+
+Evidence:
+
+- support: During the saved preparation interval, rigid normal load is present and the sampled material resultant is zero.
+  - [rigid_knife_sum_normal_N](events/event_55a7df155520711c33ebc52385797400ec34920750e24acf506f400ee1b3ea5f.json): samples 1300–6790, max = 68.16159733268414.
+  - [material_knife_force_norm_N](events/event_55a7df155520711c33ebc52385797400ec34920750e24acf506f400ee1b3ea5f.json): samples 1300–6790, max = 0.0.
+- support: Material reaction becomes nonzero in the later cutting interval while rigid contact remains loaded.
+  - [material_knife_force_norm_N](events/event_55a7df155520711c33ebc52385797400ec34920750e24acf506f400ee1b3ea5f.json): samples 6800–9400, max = 4.4622931480407715.
+  - [rigid_knife_sum_normal_N](events/event_55a7df155520711c33ebc52385797400ec34920750e24acf506f400ee1b3ea5f.json): samples 6800–9400, max = 48.11889621644099.
+
+### Load and lift do not certify intact food handling
+
+`bread_grip_damage_tradeoff` · candidate experience
+
+[This Schema JSON](schemas/bread_grip_damage_tradeoff.json)
+
+Passing a grip-load check and lifting the bulk can still violate material-preservation criteria; transport acceptance must consider damage as well as support.
+
+**Use:** After establishing support, check material damage together with piece retention before accepting transport or increasing grasp load.
+
+**Limits:** The observations do not isolate grasp force as the cause of damage and do not define a generally safe force.
+
+**Observed scope:** Sparse readbacks from the original v2167 bread run, including failed continuation at204.5s; historical evidence, not an assertion about the newer repaired final video.
+
+Evidence:
+
+- support: Sparse original cut queries show separated bulk components.
+  - [bulk_gap_m](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 1–1, first = 0.007927255665280183.
+  - [largest_component_fraction](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 1–1, first = 0.5540012343143739.
+  - [second_component_fraction](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 1–1, first = 0.44595762188876625.
+- counterexample: Loaded force gates and positive core rise coexist with a damage-fraction criterion violation at the retained failed continuation.
+  - [left_thumb_N](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 4–4, first = 1.4731652036329075.
+  - [right_thumb_N](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 4–4, first = 2.0266013652495616.
+  - [left_core_rise_m](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 5–5, first = 0.08158663660287857.
+  - [right_core_rise_m](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 5–5, first = 0.07866514474153519.
+  - [held_damage_gt01_fraction](events/event_03494600b0efdd6ff042b4f139bdf5606cf353d650a0ddfbdd82b8c6d6f290eb.json): samples 5–5, first = 0.013234588219159295.
+- boundary: An earlier partial lift exceeds the original damaged-mass criterion while core rise is still small.
+  - [left_fixed_core_rise_m](events/event_7b8ec2b6dab4d0a465b45bfec59c9ee3768af4c2e298265fc5c0af5d28e9734a.json): samples 0–0, last = 0.01011897623538971.
+  - [fraction_damage_increase_gt01](events/event_7b8ec2b6dab4d0a465b45bfec59c9ee3768af4c2e298265fc5c0af5d28e9734a.json): samples 0–0, last = 0.0066652952067475825.
+  - [threshold_unchanged](events/event_7b8ec2b6dab4d0a465b45bfec59c9ee3768af4c2e298265fc5c0af5d28e9734a.json): samples 0–0, last = 0.005.
+
 ### Serving needs deposition and unloading beyond a held pose
 
 `bread_serving_release_boundary` · candidate experience
+
+[This Schema JSON](schemas/bread_serving_release_boundary.json)
 
 The latest local serving endpoint combines plate mass deposition with zero robot-bread reaction and a slowly moving table-supported knife.
 
@@ -322,7 +332,3 @@ Limitations:
 ## Unassigned evidence and method
 
 Primary-agent synthesis after full-history inventory and all saved result/diagnostic screening; selected physical episodes, failures and model boundaries reviewed, not a summary of the final video alone. Historical reports and full supplied sequences remain independently available. No new physics; rejected and unconverged steps are not observations of accepted states. These are candidate experiences, not automatically adopted scientific or hardware results. Empty physical_conditions does not imply universal validity.
-
-## Complete-history review coverage
-
-See [HISTORY.md](HISTORY.md) for stage coverage, failures, exclusions, source indices and limitations.

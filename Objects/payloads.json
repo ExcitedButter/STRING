@@ -17,7 +17,13 @@
       "bytes": 57857529,
       "install_path": "box/replay",
       "display_frames": 900,
-      "fps": 30
+      "fps": 30,
+      "repository_overrides": {
+        "manifest.json": {
+          "bytes": 2055567,
+          "sha256": "0b68fc0dbffdc7a2de6bbd7aa09f05dae8a63997a369f23f48d60c0cf893a0fa"
+        }
+      }
     },
     "rope": {
       "parts": [
@@ -33,7 +39,13 @@
       "bytes": 118097623,
       "install_path": "rope/replay",
       "display_frames": 900,
-      "fps": 30
+      "fps": 30,
+      "repository_overrides": {
+        "manifest.json": {
+          "bytes": 1728167,
+          "sha256": "7683797a188380ea671555e8471d422dc428c932cf6b5a21c25205b8418e20c4"
+        }
+      }
     },
     "cloth": {
       "parts": [
@@ -54,7 +66,13 @@
       "bytes": 1139450861,
       "install_path": "cloth/replay",
       "display_frames": 900,
-      "fps": 30
+      "fps": 30,
+      "repository_overrides": {
+        "manifest.json": {
+          "bytes": 955348,
+          "sha256": "5a1eafedf4137c28c00017664b3484e8bb4cab023eb2ca877261f59bc4172d9b"
+        }
+      }
     },
     "shuffle": {
       "parts": [
@@ -70,7 +88,13 @@
       "bytes": 629431414,
       "install_path": "shuffle/replay",
       "display_frames": 900,
-      "fps": 30
+      "fps": 30,
+      "repository_overrides": {
+        "manifest.json": {
+          "bytes": 2868160,
+          "sha256": "bd13ade1a5e2e423ddc936d609db6a4990081c4cd1ff49def3a6e30954def0cb"
+        }
+      }
     },
     "pipette": {
       "parts": [
@@ -86,7 +110,13 @@
       "bytes": 325053056,
       "install_path": "pipette/replay",
       "display_frames": 900,
-      "fps": 30
+      "fps": 30,
+      "repository_overrides": {
+        "manifest.json": {
+          "bytes": 1484418,
+          "sha256": "b783941db1f63c90dcd243479625fb329a8caf5a9b3f7e194f850aab673cdf60"
+        }
+      }
     },
     "shoelace": {
       "parts": [
@@ -102,7 +132,13 @@
       "bytes": 514959455,
       "install_path": "shoelace/replay",
       "display_frames": 900,
-      "fps": 30
+      "fps": 30,
+      "repository_overrides": {
+        "manifest.json": {
+          "bytes": 1863921,
+          "sha256": "fa2e5d3bf69c963cddb19e4601ed02c66f6ace21a8f44cf1bb06c7951fcfdc10"
+        }
+      }
     },
     "bread": {
       "parts": [
@@ -168,7 +204,13 @@
       "bytes": 7059281031,
       "install_path": "bread/replay",
       "display_frames": 900,
-      "fps": 30
+      "fps": 30,
+      "repository_overrides": {
+        "manifest.json": {
+          "bytes": 2540269,
+          "sha256": "282b023ff5453dbaadafbb43c2788fc9abbc8cc3f8157665801f962259d316c4"
+        }
+      }
     }
   }
 }

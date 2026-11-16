@@ -85,10 +85,16 @@ def install(case,row,args,assets,token):
  manifest=ROOT/'payload_manifests'/row['files_manifest']
  if sha(manifest)!=row['files_manifest_sha256']:raise ValueError('File manifest changed: '+case)
  files=json.loads(manifest.read_text())['files'];dest=ROOT/case/'replay'
+ overrides=row.get('repository_overrides',{})
+ installed=[{**r,**overrides.get(r['path'],{})}for r in files]
  expected={relative_path(r['path'])for r in files}
  if len(expected)!=len(files):raise ValueError('Duplicate file in manifest: '+case)
  for r in files:no_symlink_parents(dest/r['path'],ROOT)
- if valid(dest,files):print(case+': already verified');return
+ if set(overrides)-expected:raise ValueError('Override not present in payload')
+ for name,override in overrides.items():
+  source=dest/relative_path(name)
+  if not valid(dest,[{'path':name,**override}]):raise ValueError('Committed metadata override missing or changed: '+str(source))
+ if valid(dest,installed):print(case+': already verified');return
  if args.verify:raise ValueError(case+': payload missing or changed; run fetch_assets.py first')
  cache=ROOT/'.downloads';cache.mkdir(exist_ok=True)
  parts=[get_part(p,cache,args.from_dir,assets,token)for p in row['parts']]
@@ -104,16 +110,19 @@ def install(case,row,args,assets,token):
      with archive.extractfile(member)as source,target.open('wb')as out:shutil.copyfileobj(source,out,8*1024*1024)
   finally:reader.close()
   if seen!=expected or not valid(stage,files):raise ValueError('Unpacked files failed SHA: '+case)
+  # Tiny committed metadata corrections override historical payload copies;
+  # geometry/state bytes remain governed by the original archive manifest.
+  for name in overrides:shutil.copy2(dest/name,stage/name)
   dest.mkdir(exist_ok=True)
   # Existing files must be exact parts of the versioned payload; don't silently
   # replace a user's customized model or state.
-  for r in files:
+  for r in installed:
    target=dest/r['path']
    if target.exists()and (not target.is_file()or target.is_symlink()or sha(target)!=r['sha256']):raise ValueError('Existing customized file conflicts: '+str(target))
-  for r in files:
+  for r in installed:
    target=dest/r['path'];target.parent.mkdir(parents=True,exist_ok=True)
    if not target.exists():shutil.move(stage/r['path'],target)
- if not valid(dest,files):raise ValueError('Installed files failed verification: '+case)
+ if not valid(dest,installed):raise ValueError('Installed files failed verification: '+case)
  if not args.keep_downloads and not args.from_dir:
   for p in parts:p.unlink()
  print(case+': installed and verified '+str(len(files))+' files')

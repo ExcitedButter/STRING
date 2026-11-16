@@ -4,6 +4,7 @@ from html import escape
 import hashlib
 import json
 import math
+from .schema_store import load_schema_collection
 
 def _text(value):
     return escape(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False))
@@ -38,15 +39,18 @@ def write_experience_report(directory):
     root=Path(directory).resolve();index_path=root/'event-index.json'
     if index_path.exists():index=json.loads(index_path.read_text())
     else:index={p.stem:{'path':str(p.relative_to(root))} for p in sorted((root/'events').glob('*.json'))}
-    schemas=json.loads((root/'schemas.json').read_text()) if (root/'schemas.json').exists() else {'schemas':[]}
+    source=root/'schemas' if (root/'schemas').is_dir() else root/'schemas.json'
+    schemas=load_schema_collection(source) if source.exists() else {'schemas':[]}
+    schema_paths={s['id']:'schemas/'+s['id']+'.json' for s in schemas['schemas']} if source.is_dir() else {}
     labels=_selection_labels(root);parts=[];event_count=0
     title=root.parent.name if root.name=='experience' else root.name
     parts.append(f'<h1>{_text(title)} — Events &amp; physical experience</h1><p>Source observations and candidate interpretations are shown separately. These records do not certify task success or a causal law.</p>')
     parts.append(f'<p><b>{len(index)} Events · {len(schemas.get("schemas",[]))} candidate Schemas</b></p>')
-    parts.append('<p>'+' · '.join(f'<a href="{name}">{label}</a>' for name,label in [('schemas.json','Schema JSON'),('event-index.json','Event index'),('facts.json','Setup facts')] if (root/name).exists())+'</p>')
+    parts.append('<p>'+' · '.join(f'<a href="{name}">{label}</a>' for name,label in [('schemas/','Individual Schema files'),('schema-notes.json','Shared method notes'),('event-index.json','Event index'),('facts.json','Setup facts')] if (root/name).exists())+'</p>')
     parts.append('<nav><a href="#schemas">Schemas</a> · <a href="#events">Events and channel plots</a> · <a href="#limits">Unassigned evidence / limits</a></nav><h2 id="schemas">Reusable candidate experience</h2>')
     for s in schemas.get('schemas',[]):
         parts.append(f'<article><h3>{_text(s["name"])}</h3><code>{_text(s["id"])}</code> <span class="badge">{_text(s.get("status","candidate"))}</span>')
+        if s['id'] in schema_paths:parts.append(f'<p><a href="{_text(schema_paths[s["id"]])}">This Schema JSON</a></p>')
         for item in s.get('experience',[]):parts.append('<p>'+_text(item['statement'])+'</p>')
         for item in s.get('use_guidance',[]):parts.append('<p><b>Use:</b> '+_text(item['guidance'])+'</p><p><b>Insufficient when:</b> '+_text(item['when_insufficient'])+'</p>')
         parts.append('<details><summary>Physical roles, conditions and diagnostic requirements</summary><pre>'+_text({'physical_context':s.get('physical_context'), 'diagnostic_requirements':s.get('diagnostic_requirements')})+'</pre></details>')
@@ -79,6 +83,7 @@ def write_experience_report(directory):
         'Open [the interactive view](index.html) locally for all channel plots. JSON is the unchanged machine-readable record. Historical observations and unverified transfer limits remain explicit.','','## Candidate experience','']
     for s in schemas.get('schemas',[]):
         md += ['### '+s['name'],'',f'`{s["id"]}` · candidate experience','']
+        if s['id'] in schema_paths:md += ['[This Schema JSON]('+schema_paths[s['id']]+')','']
         md += [x['statement']+'\n' for x in s.get('experience',[])]
         md += ['**Use:** '+x['guidance']+'\n\n**Limits:** '+x['when_insufficient']+'\n' for x in s.get('use_guidance',[])]
         md += ['**Observed scope:** '+s.get('boundaries',{}).get('observed_scope',''),'','Evidence:','']

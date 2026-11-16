@@ -40,4 +40,14 @@ class PayloadInstallTests(unittest.TestCase):
   row,_=self.fixture();outside=self.root/'elsewhere';outside.mkdir();(self.root/'box/replay').symlink_to(outside,target_is_directory=True)
   with self.assertRaisesRegex(ValueError,'Symlink'):m.install('box',row,self.args,None,None)
   self.assertEqual(list(outside.iterdir()),[])
+ def test_committed_metadata_override_survives_install(self):
+  row,_=self.fixture();p=self.root/'box/replay/manifest.json';p.parent.mkdir();b=b'{"experience":"../experience/schemas"}';p.write_bytes(b)
+  row['repository_overrides']={'manifest.json':{'bytes':len(b),'sha256':h(b)}}
+  m.install('box',row,self.args,None,None)
+  self.assertEqual(p.read_bytes(),b);self.assertTrue((p.parent/'geometry/a.bin').exists())
+  self.args.verify=True;m.install('box',row,self.args,None,None)
+ def test_changed_committed_override_is_rejected(self):
+  row,_=self.fixture();p=self.root/'box/replay/manifest.json';p.parent.mkdir();p.write_bytes(b'edit')
+  row['repository_overrides']={'manifest.json':{'bytes':1,'sha256':h(b'x')}}
+  with self.assertRaisesRegex(ValueError,'override missing or changed'):m.install('box',row,self.args,None,None)
 if __name__=='__main__':unittest.main()

@@ -6,49 +6,60 @@ Open [the interactive view](index.html) locally for all channel plots. JSON is t
 
 ## Candidate experience
 
-### Loaded contact is not a kinematic lock
+### Whole-box motion and folding progress are different
 
-`box_loaded_contact_not_lock` · candidate experience
+`box_body_motion_vs_crease_motion` · candidate experience
 
-Positive normal load can coexist with relative tangential movement; aggregate force alone does not establish a stationary grasp or locked tab.
+[This Schema JSON](schemas/box_body_motion_vs_crease_motion.json)
 
-**Use:** Pair load readback with relative motion and insertion geometry before labeling contact a retained lock.
+Carton rotation can dominate visible motion without appreciable lid rotation; a later supported configuration exhibits the converse, with substantial lid rotation and little base tilt.
 
-**Limits:** Tangential movement may be intentional sliding; this window cannot establish unintended slip or distinguish contact mechanisms.
+**Use:** Measure the target crease angle relative to its parent panel before crediting folding progress. Track base pose separately so rigid-body reorientation does not satisfy the fold criterion.
 
-**Observed scope:** Only the historical terminal1s observation from an incomplete carton run; does not describe current final152s renderer as failed or successful.
+**Limits:** A changing lid angle does not by itself prove seating, tab insertion or closure retention.
 
-Evidence:
-
-- support: A sample with maximum tangential speed retains positive recorded normal load and contact rows.
-  - [hand0_max_tangent_speed_m_s](events/event_f1696c3b690ced6c89472c46c899a9359e8d12c5eaf46118df7552c905a4f655.json): samples 124–124, first = 0.0617984730387215.
-  - [hand0_normal_N](events/event_f1696c3b690ced6c89472c46c899a9359e8d12c5eaf46118df7552c905a4f655.json): samples 124–124, first = 0.5677133877496281.
-  - [hand0_count](events/event_f1696c3b690ced6c89472c46c899a9359e8d12c5eaf46118df7552c905a4f655.json): samples 124–124, first = 2.0.
-
-### Contact magnitude does not identify vertical support
-
-`box_force_direction_separation` · candidate experience
-
-Positive contact-normal magnitudes do not identify the direction of the net force: the saved signed vertical components differ from the scalar normal sums in both selected configurations.
-
-**Use:** Resolve contact force vectors in a documented frame and sign convention before using a force readback to judge upward support or load transfer.
-
-**Limits:** These saved vector signs have not been reinterpreted as force-on-carton versus force-on-hand; no claim of upward/downward support, grasp success or friction margin follows from this record.
-
-**Observed scope:** Two sparse historical branch segments; not independent replications or a continuous rollout. Branch state and assistance differ.
+**Observed scope:** Two distinct original Harness ancestry segments,30.39–32.785s and85.22–87.47s. They differ in control and configuration and are not a controlled test of table support.
 
 Evidence:
 
-- support: At the selected receiving-contact sample the scalar normal sum and signed vertical component differ.
-  - [hand0_normal_sum_N](events/event_8a2df4b21c57239d382ccb4f1916cfbe884c9a256385504686e50d17f774c440.json): samples 20–20, first = 0.6516670044004225.
-  - [hand0_world_Fz_N](events/event_8a2df4b21c57239d382ccb4f1916cfbe884c9a256385504686e50d17f774c440.json): samples 20–20, first = -0.5467799895115418.
-- support: The same distinction is observed in a separate table-return branch.
-  - [hand0_normal_sum_N](events/event_c7656be0a5290a235d269c97a01a88d29555a1b4e70f1e73c4bf3e8edf30a485.json): samples 23–23, first = 0.42508815151732715.
-  - [hand0_world_Fz_N](events/event_c7656be0a5290a235d269c97a01a88d29555a1b4e70f1e73c4bf3e8edf30a485.json): samples 23–23, first = -0.12022566301491669.
+- support: During the first segment, free-base tilt changes while the lid joint coordinate changes very little.
+  - [base_tilt_deg](events/event_6f9b682ba8d2c8b38f576ddd5c688ccb715e4a376eec5d62e755ecfcbace9d98.json): samples 0–479, delta = 7.474767139993105.
+  - [hinge_lid_rad](events/event_6f9b682ba8d2c8b38f576ddd5c688ccb715e4a376eec5d62e755ecfcbace9d98.json): samples 0–479, delta = 0.0008856280510430303.
+- support: In the later branch, the lid coordinate changes substantially while base tilt stays close to level.
+  - [hinge_lid_rad](events/event_3dfd26a0c864daa0b8cf5b4171212c9ab86fd1e23098e93251819d02219e18ae.json): samples 0–450, delta = 0.7763679733519069.
+  - [base_tilt_deg](events/event_3dfd26a0c864daa0b8cf5b4171212c9ab86fd1e23098e93251819d02219e18ae.json): samples 0–450, max = 0.3610743593487052.
+  - [base_tilt_deg](events/event_3dfd26a0c864daa0b8cf5b4171212c9ab86fd1e23098e93251819d02219e18ae.json): samples 0–450, min = 0.0032471280264936473.
+
+### Closed geometry must survive an actual release test
+
+`box_closed_shape_not_release_retention` · candidate experience
+
+[This Schema JSON](schemas/box_closed_shape_not_release_retention.json)
+
+The saved release alternative reopens after hand unloading despite starting in a near-closed shape. The small-gap delivered suffix uses declared internal adhesion and therefore does not establish friction-only locking.
+
+**Use:** Require a specified hands-off observation interval and retained crease/ear geometry before accepting a self-retaining closure; keep glue-assisted and unassisted outcomes under separate model conditions.
+
+**Limits:** These are different branches and controls, not a matched experiment measuring the causal effect of glue. Earlier ideal side locks and opening revisions also limit autonomy claims.
+
+**Observed scope:** Unassisted-release alternative146.17–151.17s and delivered adhesive suffix149.17–153.67s, both original Harness. The unassisted alternative is not inserted into the delivered video.
+
+Evidence:
+
+- support: The alternate release starts near86degrees and the tuck reopens to about64degrees.
+  - [tuck_deg](events/event_d99d6cde589058853b9e7a3751a15163b27667077e38b278f03e07b0c0f33846.json): samples 0–1000, first = 85.86882885462303.
+  - [tuck_deg](events/event_d99d6cde589058853b9e7a3751a15163b27667077e38b278f03e07b0c0f33846.json): samples 0–1000, last = 63.88850037068656.
+- support: All saved broad hand-contact rows are zero over the final4.855s of the branch, while the tuck continues to reopen.
+  - [logged_hand_contacts](events/event_d99d6cde589058853b9e7a3751a15163b27667077e38b278f03e07b0c0f33846.json): samples 30–1000, max = 0.0.
+  - [tuck_deg](events/event_d99d6cde589058853b9e7a3751a15163b27667077e38b278f03e07b0c0f33846.json): samples 30–1000, delta = -5.7242545157676545.
+- boundary: The delivered internal-glue branch maintains a small maximum lid gap; its review explicitly excludes friction-only success.
+  - [maximum_lid_gap_mm](events/event_26de640a44c778a921be9907c6be4c054d6d7a90fd1a0e19dbb6da02b257a309.json): samples 0–900, max = 0.10339333137604542.
 
 ### Closing commands need achieved relative approach
 
 `box_contact_approach_tracking` · candidate experience
+
+[This Schema JSON](schemas/box_contact_approach_tracking.json)
 
 During this failed continuation, commanded closing can coexist with achieved separation; improving the thumb orientation also fails to preserve its load.
 
@@ -72,83 +83,34 @@ Evidence:
   - [left_thumb_normal_N](events/event_3f9b2a1040868b9af519ebe09dd59268578f13179fb53a0b5151ad5a51976d22.json): samples 0–30, last = 0.18164522487621917.
   - [left_thumb_force_correction_mm_s](events/event_3f9b2a1040868b9af519ebe09dd59268578f13179fb53a0b5151ad5a51976d22.json): samples 0–30, last = 15.0.
 
-### Hand load must be bound to the supporting panel
+### Contact magnitude does not identify vertical support
 
-`box_support_panel_identity` · candidate experience
+`box_force_direction_separation` · candidate experience
 
-A positive total hand load does not identify base support: the same hand loads a wall at one boundary and the base later in this segment.
+[This Schema JSON](schemas/box_force_direction_separation.json)
 
-**Use:** Before a support handoff, check the contacted panel and contact location, rather than using total thumb/hand pressure as proof that the underside is supported.
+Positive contact-normal magnitudes do not identify the direction of the net force: the saved signed vertical components differ from the scalar normal sums in both selected configurations.
 
-**Limits:** Base contact alone is still insufficient for bearing capacity: its direction, location, opposing contacts and subsequent object motion also matter.
+**Use:** Resolve contact force vectors in a documented frame and sign convention before using a force readback to judge upward support or load transfer.
 
-**Observed scope:** The18.29–19.585s accepted ancestry segment from native_loaded_U_execution13631_run; sparse delayed contact memory is matched only to its explicit force clock.
+**Limits:** These saved vector signs have not been reinterpreted as force-on-carton versus force-on-hand; no claim of upward/downward support, grasp success or friction margin follows from this record.
 
-Evidence:
-
-- support: The first logged left-hand load is entirely on the left wall, with zero saved base load.
-  - [hand0_normal_sum_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 0–0, first = 0.19648962990711255.
-  - [hand0_left_wall_normal_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 0–0, first = 0.19648962990711255.
-  - [hand0_base_normal_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 0–0, first = 0.0.
-- support: At the last saved contact boundary the left hand instead loads the base and has zero left-wall load.
-  - [hand0_normal_sum_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 259–259, first = 0.21213735925966817.
-  - [hand0_base_normal_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 259–259, first = 0.21213735925966817.
-  - [hand0_left_wall_normal_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 259–259, first = 0.0.
-
-### Whole-box motion and folding progress are different
-
-`box_body_motion_vs_crease_motion` · candidate experience
-
-Carton rotation can dominate visible motion without appreciable lid rotation; a later supported configuration exhibits the converse, with substantial lid rotation and little base tilt.
-
-**Use:** Measure the target crease angle relative to its parent panel before crediting folding progress. Track base pose separately so rigid-body reorientation does not satisfy the fold criterion.
-
-**Limits:** A changing lid angle does not by itself prove seating, tab insertion or closure retention.
-
-**Observed scope:** Two distinct original Harness ancestry segments,30.39–32.785s and85.22–87.47s. They differ in control and configuration and are not a controlled test of table support.
+**Observed scope:** Two sparse historical branch segments; not independent replications or a continuous rollout. Branch state and assistance differ.
 
 Evidence:
 
-- support: During the first segment, free-base tilt changes while the lid joint coordinate changes very little.
-  - [base_tilt_deg](events/event_6f9b682ba8d2c8b38f576ddd5c688ccb715e4a376eec5d62e755ecfcbace9d98.json): samples 0–479, delta = 7.474767139993105.
-  - [hinge_lid_rad](events/event_6f9b682ba8d2c8b38f576ddd5c688ccb715e4a376eec5d62e755ecfcbace9d98.json): samples 0–479, delta = 0.0008856280510430303.
-- support: In the later branch, the lid coordinate changes substantially while base tilt stays close to level.
-  - [hinge_lid_rad](events/event_3dfd26a0c864daa0b8cf5b4171212c9ab86fd1e23098e93251819d02219e18ae.json): samples 0–450, delta = 0.7763679733519069.
-  - [base_tilt_deg](events/event_3dfd26a0c864daa0b8cf5b4171212c9ab86fd1e23098e93251819d02219e18ae.json): samples 0–450, max = 0.3610743593487052.
-  - [base_tilt_deg](events/event_3dfd26a0c864daa0b8cf5b4171212c9ab86fd1e23098e93251819d02219e18ae.json): samples 0–450, min = 0.0032471280264936473.
-
-### Hand unloading after setdown is not necessarily dropping
-
-`box_setdown_unload_context` · candidate experience
-
-After descending into a low, near-level setdown pose, this carton remains near that pose during left-hand unloading; a zero hand-load snapshot need not mean the object was dropped.
-
-**Use:** Judge release using the object trajectory and receiving-support context. Distinguish an intentional setdown from unsupported fall before treating pad-force loss as task failure.
-
-**Limits:** The archive omits a complete external-support wrench and includes earlier ideal side latches; this is not proof of friction-only closure or arbitrary unsupported release.
-
-**Observed scope:** Consecutive selected ancestry segments72.2–77.2s and77.205–79.205s. Each remains a separate Event; no artificial interpolation or uninterrupted contact trace is claimed.
-
-Evidence:
-
-- support: The saved setdown segment descends and levels the carton base.
-  - [base_z_m](events/event_0442c0296c5539e1146b93720b0f10818ec43fd97fe2dd6e14a49a1f7ad14cda.json): samples 0–1000, first = 0.03764117208535499.
-  - [base_z_m](events/event_0442c0296c5539e1146b93720b0f10818ec43fd97fe2dd6e14a49a1f7ad14cda.json): samples 0–1000, last = 0.0006115192555926182.
-  - [base_tilt_deg](events/event_0442c0296c5539e1146b93720b0f10818ec43fd97fe2dd6e14a49a1f7ad14cda.json): samples 0–1000, first = 28.045994788038012.
-  - [base_tilt_deg](events/event_0442c0296c5539e1146b93720b0f10818ec43fd97fe2dd6e14a49a1f7ad14cda.json): samples 0–1000, last = 0.19172476485452172.
-- support: During the subsequent unloading segment the native base-height range is small and the lid coordinate is nearly unchanged.
-  - [base_z_m](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 0–400, max = 0.0006232476224778442.
-  - [base_z_m](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 0–400, min = 0.0005636127512979741.
-  - [base_tilt_deg](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 0–400, max = 0.2043758259627949.
-  - [hinge_lid_rad](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 0–400, delta = -2.6082508569919005e-05.
-- support: A saved boundary has zero logged load for the left hand while the low, near-level base pose remains.
-  - [hand0_normal_sum_N](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 7–7, first = 0.0.
-  - [base_z_m](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 7–7, first = 0.0006198648867697809.
-  - [base_tilt_deg](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 7–7, first = 0.20243293201008017.
+- support: At the selected receiving-contact sample the scalar normal sum and signed vertical component differ.
+  - [hand0_normal_sum_N](events/event_8a2df4b21c57239d382ccb4f1916cfbe884c9a256385504686e50d17f774c440.json): samples 20–20, first = 0.6516670044004225.
+  - [hand0_world_Fz_N](events/event_8a2df4b21c57239d382ccb4f1916cfbe884c9a256385504686e50d17f774c440.json): samples 20–20, first = -0.5467799895115418.
+- support: The same distinction is observed in a separate table-return branch.
+  - [hand0_normal_sum_N](events/event_c7656be0a5290a235d269c97a01a88d29555a1b4e70f1e73c4bf3e8edf30a485.json): samples 23–23, first = 0.42508815151732715.
+  - [hand0_world_Fz_N](events/event_c7656be0a5290a235d269c97a01a88d29555a1b4e70f1e73c4bf3e8edf30a485.json): samples 23–23, first = -0.12022566301491669.
 
 ### Grasp contact moments can compete with folding
 
 `box_grasp_fold_moment_competition` · candidate experience
+
+[This Schema JSON](schemas/box_grasp_fold_moment_competition.json)
 
 The recorded grasp contacts contribute opposing moments about a sidewall hinge, and a rollover contact can have opposing normal and tangential moment components; loading a grasp is not equivalent to producing the intended fold moment.
 
@@ -178,9 +140,32 @@ Evidence:
   - [left_index_left_rollover_normal_moment_Nmm](events/event_a73739c88825095f1db3fbffa68477286440c77b8aa07294b26200e265239b84.json): samples 0–0, last = 2.244578281547139.
   - [left_index_left_rollover_tangent_moment_Nmm](events/event_a73739c88825095f1db3fbffa68477286440c77b8aa07294b26200e265239b84.json): samples 0–0, last = -2.5257257136288214.
 
+### Loaded contact is not a kinematic lock
+
+`box_loaded_contact_not_lock` · candidate experience
+
+[This Schema JSON](schemas/box_loaded_contact_not_lock.json)
+
+Positive normal load can coexist with relative tangential movement; aggregate force alone does not establish a stationary grasp or locked tab.
+
+**Use:** Pair load readback with relative motion and insertion geometry before labeling contact a retained lock.
+
+**Limits:** Tangential movement may be intentional sliding; this window cannot establish unintended slip or distinguish contact mechanisms.
+
+**Observed scope:** Only the historical terminal1s observation from an incomplete carton run; does not describe current final152s renderer as failed or successful.
+
+Evidence:
+
+- support: A sample with maximum tangential speed retains positive recorded normal load and contact rows.
+  - [hand0_max_tangent_speed_m_s](events/event_f1696c3b690ced6c89472c46c899a9359e8d12c5eaf46118df7552c905a4f655.json): samples 124–124, first = 0.0617984730387215.
+  - [hand0_normal_N](events/event_f1696c3b690ced6c89472c46c899a9359e8d12c5eaf46118df7552c905a4f655.json): samples 124–124, first = 0.5677133877496281.
+  - [hand0_count](events/event_f1696c3b690ced6c89472c46c899a9359e8d12c5eaf46118df7552c905a4f655.json): samples 124–124, first = 2.0.
+
 ### Projected overlap and closed lid do not establish tab seating
 
 `box_overlap_not_seating` · candidate experience
+
+[This Schema JSON](schemas/box_overlap_not_seating.json)
 
 A closed-looking lid and positive longitudinal overlap can coexist with tuck material outside the receiving region; clearance and containment distinguish these states.
 
@@ -206,28 +191,61 @@ Evidence:
   - [left_free_strip_inside](events/event_62fd7a75e702e221b72d77ad55ced114e1c003b3108d0a70e74807dc6d900910.json): samples 0–21, min = 1.0.
   - [right_free_strip_inside](events/event_62fd7a75e702e221b72d77ad55ced114e1c003b3108d0a70e74807dc6d900910.json): samples 0–21, min = 1.0.
 
-### Closed geometry must survive an actual release test
+### Hand unloading after setdown is not necessarily dropping
 
-`box_closed_shape_not_release_retention` · candidate experience
+`box_setdown_unload_context` · candidate experience
 
-The saved release alternative reopens after hand unloading despite starting in a near-closed shape. The small-gap delivered suffix uses declared internal adhesion and therefore does not establish friction-only locking.
+[This Schema JSON](schemas/box_setdown_unload_context.json)
 
-**Use:** Require a specified hands-off observation interval and retained crease/ear geometry before accepting a self-retaining closure; keep glue-assisted and unassisted outcomes under separate model conditions.
+After descending into a low, near-level setdown pose, this carton remains near that pose during left-hand unloading; a zero hand-load snapshot need not mean the object was dropped.
 
-**Limits:** These are different branches and controls, not a matched experiment measuring the causal effect of glue. Earlier ideal side locks and opening revisions also limit autonomy claims.
+**Use:** Judge release using the object trajectory and receiving-support context. Distinguish an intentional setdown from unsupported fall before treating pad-force loss as task failure.
 
-**Observed scope:** Unassisted-release alternative146.17–151.17s and delivered adhesive suffix149.17–153.67s, both original Harness. The unassisted alternative is not inserted into the delivered video.
+**Limits:** The archive omits a complete external-support wrench and includes earlier ideal side latches; this is not proof of friction-only closure or arbitrary unsupported release.
+
+**Observed scope:** Consecutive selected ancestry segments72.2–77.2s and77.205–79.205s. Each remains a separate Event; no artificial interpolation or uninterrupted contact trace is claimed.
 
 Evidence:
 
-- support: The alternate release starts near86degrees and the tuck reopens to about64degrees.
-  - [tuck_deg](events/event_d99d6cde589058853b9e7a3751a15163b27667077e38b278f03e07b0c0f33846.json): samples 0–1000, first = 85.86882885462303.
-  - [tuck_deg](events/event_d99d6cde589058853b9e7a3751a15163b27667077e38b278f03e07b0c0f33846.json): samples 0–1000, last = 63.88850037068656.
-- support: All saved broad hand-contact rows are zero over the final4.855s of the branch, while the tuck continues to reopen.
-  - [logged_hand_contacts](events/event_d99d6cde589058853b9e7a3751a15163b27667077e38b278f03e07b0c0f33846.json): samples 30–1000, max = 0.0.
-  - [tuck_deg](events/event_d99d6cde589058853b9e7a3751a15163b27667077e38b278f03e07b0c0f33846.json): samples 30–1000, delta = -5.7242545157676545.
-- boundary: The delivered internal-glue branch maintains a small maximum lid gap; its review explicitly excludes friction-only success.
-  - [maximum_lid_gap_mm](events/event_26de640a44c778a921be9907c6be4c054d6d7a90fd1a0e19dbb6da02b257a309.json): samples 0–900, max = 0.10339333137604542.
+- support: The saved setdown segment descends and levels the carton base.
+  - [base_z_m](events/event_0442c0296c5539e1146b93720b0f10818ec43fd97fe2dd6e14a49a1f7ad14cda.json): samples 0–1000, first = 0.03764117208535499.
+  - [base_z_m](events/event_0442c0296c5539e1146b93720b0f10818ec43fd97fe2dd6e14a49a1f7ad14cda.json): samples 0–1000, last = 0.0006115192555926182.
+  - [base_tilt_deg](events/event_0442c0296c5539e1146b93720b0f10818ec43fd97fe2dd6e14a49a1f7ad14cda.json): samples 0–1000, first = 28.045994788038012.
+  - [base_tilt_deg](events/event_0442c0296c5539e1146b93720b0f10818ec43fd97fe2dd6e14a49a1f7ad14cda.json): samples 0–1000, last = 0.19172476485452172.
+- support: During the subsequent unloading segment the native base-height range is small and the lid coordinate is nearly unchanged.
+  - [base_z_m](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 0–400, max = 0.0006232476224778442.
+  - [base_z_m](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 0–400, min = 0.0005636127512979741.
+  - [base_tilt_deg](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 0–400, max = 0.2043758259627949.
+  - [hinge_lid_rad](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 0–400, delta = -2.6082508569919005e-05.
+- support: A saved boundary has zero logged load for the left hand while the low, near-level base pose remains.
+  - [hand0_normal_sum_N](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 7–7, first = 0.0.
+  - [base_z_m](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 7–7, first = 0.0006198648867697809.
+  - [base_tilt_deg](events/event_ae002afb02a0aa45cd32f0ca6dff5ab2ebd7caa4082a68e2f390dbb7998fb41a.json): samples 7–7, first = 0.20243293201008017.
+
+### Hand load must be bound to the supporting panel
+
+`box_support_panel_identity` · candidate experience
+
+[This Schema JSON](schemas/box_support_panel_identity.json)
+
+A positive total hand load does not identify base support: the same hand loads a wall at one boundary and the base later in this segment.
+
+**Use:** Before a support handoff, check the contacted panel and contact location, rather than using total thumb/hand pressure as proof that the underside is supported.
+
+**Limits:** Base contact alone is still insufficient for bearing capacity: its direction, location, opposing contacts and subsequent object motion also matter.
+
+**Observed scope:** The18.29–19.585s accepted ancestry segment from native_loaded_U_execution13631_run; sparse delayed contact memory is matched only to its explicit force clock.
+
+Evidence:
+
+- support: The first logged left-hand load is entirely on the left wall, with zero saved base load.
+  - [hand0_normal_sum_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 0–0, first = 0.19648962990711255.
+  - [hand0_left_wall_normal_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 0–0, first = 0.19648962990711255.
+  - [hand0_base_normal_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 0–0, first = 0.0.
+- support: At the last saved contact boundary the left hand instead loads the base and has zero left-wall load.
+  - [hand0_normal_sum_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 259–259, first = 0.21213735925966817.
+  - [hand0_base_normal_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 259–259, first = 0.21213735925966817.
+  - [hand0_left_wall_normal_N](events/event_52ad458f8913b51b136c6889c4b1c636be02b13a4984131bfd6c560bc4649c26.json): samples 259–259, first = 0.0.
 
 ## Recorded Events
 
