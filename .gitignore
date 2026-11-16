@@ -1,4 +1,14 @@
-# the shared environment is rebuilt from README.md, not stored
-env/
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+.DS_Store
+/Rendering/outputs/
+/Rendering/frames/
+/Objects/.downloads/
+/Objects/*/.replay-install-*/
+/Objects/*/replay/animation/
+/Objects/*/replay/geometry/
+/Objects/*/replay/materials/
+/Objects/*/replay/mujoco/
+/Objects/*/replay/native_sources/
+/Objects/*/replay/rendering/
