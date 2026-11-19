@@ -20,7 +20,7 @@ cd /path/outside/harness/my_object_task
 
 启动后按 [PIPELINE](docs/PIPELINE.md) 确定当前阶段并按需读取；它集中列出阶段依赖、方法与验收文档，不必一次加载所有 skills。
 
-Headless Codex 可用 `bash /path/to/Cleave_Harness/scripts/start_codex.sh "$PWD" --prompt '当前目标' -- --skip-git-repo-check --json --ephemeral` 启动单一主线程：直接传递用户目标和 CLI 参数，不读取或注入历史 State、摘要与计划。Main 自主安排研究、实验和恢复；`context`、Cases 与历史报告保留为 [可选查询](docs/STATE_CONTRACT.md#按需证据)。科学验收、模型冻结和正式采用仍使用原接口；日常研究不要求逐条登记管理账本。已有任务的自定义 watcher/恢复脚本需单独迁移，本入口不接管它们。
+Headless Codex 可用 `bash /path/to/String_World_Harness/scripts/start_codex.sh "$PWD" --prompt '当前目标' -- --skip-git-repo-check --json --ephemeral` 启动单一主线程：直接传递用户目标和 CLI 参数，不读取或注入历史 State、摘要与计划。Main 自主安排研究、实验和恢复；`context`、Cases 与历史报告保留为 [可选查询](docs/STATE_CONTRACT.md#按需证据)。科学验收、模型冻结和正式采用仍使用原接口；日常研究不要求逐条登记管理账本。已有任务的自定义 watcher/恢复脚本需单独迁移，本入口不接管它们。
 
 填写 task.json 的目标、数据集与时间窗，inputs.json 的允许输入，runtime.json 的环境/资产记录。准备好后 `bash harness.sh init research task.json`。缺信息的模板不会伪装成已开始或已验收。runtime.json 不自动安装包、挂载资产或申请 GPU；新任务目录仍需实际资源和数据。
 

@@ -3,7 +3,7 @@ import json,sys,numpy as np
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 from scipy.spatial import ConvexHull,cKDTree
-W=Path(__file__).resolve().parents[2];O=W/'outputs/air_neutral_hold_20261115';A=W/'work/air_preview_20261108/Cleave/AERO';sys.path.insert(0,str(W/'work/snowball_render_20261021'));import inspect_fk as fk;fk.BASE=A/'asset/aero/robot'
+W=Path(__file__).resolve().parents[2];O=W/'outputs/air_neutral_hold_20261115';A=W/'work/air_preview_20261108/String_World/AERO';sys.path.insert(0,str(W/'work/snowball_render_20261021'));import inspect_fk as fk;fk.BASE=A/'asset/aero/robot'
 old=dict(np.load(W/'outputs/air_resting_arms_20261109/original-robot-highres.npz'));parts=json.loads((W/'outputs/air_release_forward_20261109/source/robot-highres.json').read_text())['parts'];refs=json.loads((W/'outputs/air_natural_hold_20261110/hold-candidates.json').read_text());sc=dict(np.load(W/'outputs/air_release_forward_20261109/source/task-scene.npz'));top=float(sc['table'][:,2].max());eq=ConvexHull(sc['table'][:,:2]).equations;rng=np.random.default_rng(1115)
 rigs={s:fk.Rig(s)for s in ['left','right']}; roots={s:np.array(refs[s]['root'])for s in rigs}
 def fit(side,M):

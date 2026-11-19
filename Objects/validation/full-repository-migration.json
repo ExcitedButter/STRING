@@ -1,12 +1,12 @@
 {
   "passed": true,
   "date": "2026-11-16T10:53:18.252718+00:00",
-  "target_repository": "https://github.com/ExcitedButter/Cleave",
+  "target_repository": "https://github.com/ExcitedButter/String_World",
   "solver_source_parent": "7dd1aac672ec81b0f0a1e8e5fcbd46b194bf9827",
   "source_history_preserved": true,
   "layout": [
-    "Cleave_Harness",
-    "Cleave_Solver",
+    "String_World_Harness",
+    "String_World_Solver",
     "Rendering",
     "Objects"
   ],
@@ -22,7 +22,7 @@
   "installer_unit_tests": 5,
   "payload_files_verified": 40076,
   "payload_parts_expected": 18,
-  "payload_repository": "ExcitedButter/Cleave",
+  "payload_repository": "ExcitedButter/String_World",
   "payload_release_tag": "objects-20261116",
   "payload_content_unchanged": true,
   "isolated_cpu_render_probes": [
@@ -381,7 +381,7 @@
   "scope": "Source relocation and same-repository payload migration. Verified full seven-object file hashes and 14 original/custom CPU Cycles first-frame probes with original source directories hidden. Complete saved-state scans and prior full MuJoCo playback receipts are preserved separately; no new physical simulation or full beauty-video rerender.",
   "target_release_download_test": {
     "passed": true,
-    "source_repository": "ExcitedButter/Cleave",
+    "source_repository": "ExcitedButter/String_World",
     "release_id": 446911742,
     "case": "box",
     "file_count": 630,

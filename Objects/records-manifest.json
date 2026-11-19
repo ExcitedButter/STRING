@@ -1,13 +1,13 @@
 [
   {
     "path": "README.md",
-    "bytes": 3401,
-    "sha256": "32c0da4fa7172ef927833111e22a789a6c191ec3f6334e70430a364141314f24"
+    "bytes": 3413,
+    "sha256": "5078e9aead2d524527559c34278401d5b9dd5266800c60586f38b83adb7416e0"
   },
   {
     "path": "box/asset.json",
-    "bytes": 1021,
-    "sha256": "f8fb3bf3a7f40b8bd65561ff9aacd5f71bb771956b97f72a0f4d3d2cde285be9"
+    "bytes": 1027,
+    "sha256": "4862bf6b8b7429eebac0c6a0944ee3fd5b9d07be65fc59f9d6faeb77910fda4f"
   },
   {
     "path": "box/experience/README.md",
@@ -511,8 +511,8 @@
   },
   {
     "path": "bread/asset.json",
-    "bytes": 1025,
-    "sha256": "9f72c394d5ab5c9f3e81aad2d0125f6ee92fced759b2e5a751aafb32d14d7b41"
+    "bytes": 1031,
+    "sha256": "1c7e4e74600d787d9abfa60cb72b09428f92bfb3abf7da9bc8e4e2fc96dd2eb6"
   },
   {
     "path": "bread/experience/HISTORY.md",
@@ -816,8 +816,8 @@
   },
   {
     "path": "cloth/asset.json",
-    "bytes": 1025,
-    "sha256": "5942aeb1f6fa167da58505115efcce3fa32d2b62cab8131fbce4d9a93c968460"
+    "bytes": 1031,
+    "sha256": "f7ed0f1b318391d690ddd4b965875d58020b316910f6e21d37d8b7615679421f"
   },
   {
     "path": "cloth/experience/HISTORY.md",
@@ -1191,8 +1191,8 @@
   },
   {
     "path": "cloth/experience/source-evidence/original-file-index.json",
-    "bytes": 11149733,
-    "sha256": "babfb028ba02507d371c0b8f9dbbc874ab674ddbb23ecbb15c3270832e63592e"
+    "bytes": 11149769,
+    "sha256": "e398e334eb0b3bcc8bd57dcd7c950270c429960b5e672bf681ac60d51f0584cc"
   },
   {
     "path": "cloth/experience/source-evidence/selected-source-manifest.json",
@@ -1201,8 +1201,8 @@
   },
   {
     "path": "pipette/asset.json",
-    "bytes": 1029,
-    "sha256": "b0ba3892d07bc64c590072fd0232c9b71bf3de4e0f6ba6f6011c8fdc924d5b6a"
+    "bytes": 1035,
+    "sha256": "93a325ed3e12c076e9428ae1075dbdb71cd951923374fc0c88cb0a0f5912199d"
   },
   {
     "path": "pipette/experience/HISTORY.md",
@@ -1741,8 +1741,8 @@
   },
   {
     "path": "pipette/experience/source-evidence/original-file-index.json",
-    "bytes": 3004717,
-    "sha256": "98d6a7932c0c2dd35e132ade038b7996d304dc1ae89f1c322d3cb6af5f5779c0"
+    "bytes": 3004819,
+    "sha256": "90305567f4b232536f9898aecc73dd1794ce8ab1c7bf1d63a1abb8226fcc97ad"
   },
   {
     "path": "pipette/experience/source-evidence/selected-source-manifest.json",
@@ -1751,8 +1751,8 @@
   },
   {
     "path": "rope/asset.json",
-    "bytes": 1023,
-    "sha256": "2045a4ba90aa6d9dd6c26810802a62e0d588494df9b91ebb3887cf6193ecd4f9"
+    "bytes": 1029,
+    "sha256": "0c3e5cadc911635a5bc26ef0d268f96d6eda18631d775f250de4e62de6727cc2"
   },
   {
     "path": "rope/experience/HISTORY.md",
@@ -2301,8 +2301,8 @@
   },
   {
     "path": "shoelace/asset.json",
-    "bytes": 1031,
-    "sha256": "01b5591502aa1a4992b92481291dcfcb084140a719ad3396b33f7e61a5b70787"
+    "bytes": 1037,
+    "sha256": "e799663ebc99b5a9dbfc8457c4f17c2919bda4e3d439b1af4755cdca6c7b78d0"
   },
   {
     "path": "shoelace/experience/HISTORY.md",
@@ -2311,13 +2311,13 @@
   },
   {
     "path": "shoelace/experience/README.md",
-    "bytes": 33619,
-    "sha256": "d95074df2e6af31a2771d87782194e8e446769700f83d2962cffba95ccecf6f5"
+    "bytes": 33625,
+    "sha256": "b116712e0e4f93e3cf0bb5510cf1f20927e6cbbe4bf10a41ff8b64d11f3c03b0"
   },
   {
     "path": "shoelace/experience/event-index.json",
     "bytes": 4195,
-    "sha256": "d098c1e37ea33df98f51cbb0ed17e6f714c6f1b8c86299b03bf77737b8ae73f7"
+    "sha256": "361b79fa0c15a9bcc07ce75d582cdb9eedf35fb5653b47e185f26d9ea9a33f75"
   },
   {
     "path": "shoelace/experience/events/event_010c24fd11af04e364f13c50dbeebf361a000ead2c0afa4ef02ed1e4ea288ff6.json",
@@ -2366,8 +2366,8 @@
   },
   {
     "path": "shoelace/experience/events/event_79dec5338095b93c34eed31cc67872361443a6be06c5bd410320904f3c8f5c9e.json",
-    "bytes": 219197,
-    "sha256": "322470c9151bcafc6e88992bf3eede519560bb9885047e27a87621e4bb4d84d6"
+    "bytes": 219209,
+    "sha256": "0bb28ae38eb30a403f4765c2dd9ace3b19f35577a0bb88eeff6f1b76a03d86d2"
   },
   {
     "path": "shoelace/experience/events/event_9e76f8fb4511513f8ebe314f82e3029073bd3f12fd559461b8aa127c693ba658.json",
@@ -2400,32 +2400,32 @@
     "sha256": "9c6a42b230b550007b22052da173967cc5bea84e2178b3f5ebd81da52d18f158"
   },
   {
-    "path": "shoelace/experience/extraction/cleave_E10/input_manifest.json",
-    "bytes": 1096,
-    "sha256": "fb87e6d7725000ca8c90d176a89d44379a5037155dbf49232f2b84ad03572b50"
+    "path": "shoelace/experience/extraction/String_World_E10/input_manifest.json",
+    "bytes": 1114,
+    "sha256": "391a4de832cafd247e8f919164446863b31224edb15c1879f69a484873751168"
   },
   {
-    "path": "shoelace/experience/extraction/cleave_E10/receipt.json",
-    "bytes": 1706,
-    "sha256": "af5292bec3c8658218f2d463fc1669a9c0ccac28cddcd6f7bd433f1c72361daa"
+    "path": "shoelace/experience/extraction/String_World_E10/receipt.json",
+    "bytes": 1724,
+    "sha256": "19f656dcc646c0abe8318e8476509f3b78cfeedda046e2cf9f6d721c410d9127"
   },
   {
-    "path": "shoelace/experience/extraction/cleave_E10/selection.json",
+    "path": "shoelace/experience/extraction/String_World_E10/selection.json",
     "bytes": 1657,
     "sha256": "4869cecf9df1d9edd1fde196bc050ed97d73667f1b8fd5618ab62265dda64117"
   },
   {
-    "path": "shoelace/experience/extraction/cleave_E50/input_manifest.json",
-    "bytes": 1096,
-    "sha256": "1c0b3bd6c5680c24439edf6f15260ab18814c4a7d11a32f3841f23fe1c0e998c"
+    "path": "shoelace/experience/extraction/String_World_E50/input_manifest.json",
+    "bytes": 1114,
+    "sha256": "8aa8a983e074787c18a3a2dbbf3014ec19ec0a55c2a1051669bb7f8c5dfd88eb"
   },
   {
-    "path": "shoelace/experience/extraction/cleave_E50/receipt.json",
-    "bytes": 1060,
-    "sha256": "3df19ec9f6885f5f6264916d259d7f43ea91478783b5e99a125a260b0c1a24a5"
+    "path": "shoelace/experience/extraction/String_World_E50/receipt.json",
+    "bytes": 1072,
+    "sha256": "009aa7bd515edd0f5978e523e6d40d1e8aef6f553f7a93cc6037c45f7d582ece"
   },
   {
-    "path": "shoelace/experience/extraction/cleave_E50/selection.json",
+    "path": "shoelace/experience/extraction/String_World_E50/selection.json",
     "bytes": 495,
     "sha256": "12b27d4e461d7cef0ca0912333718d0839db8b6136344a92175940be908abada"
   },
@@ -2676,8 +2676,8 @@
   },
   {
     "path": "shoelace/experience/index.html",
-    "bytes": 412981,
-    "sha256": "e188234a7e6af2d555d3cd19b268085bee9b8941401a4f3afeb44a2f47b506e2"
+    "bytes": 413005,
+    "sha256": "9afe7bc63ee1950cb126db9794f239ceadf3264337580c6a82e9b75a9be6670c"
   },
   {
     "path": "shoelace/experience/review-scope.json",
@@ -2701,8 +2701,8 @@
   },
   {
     "path": "shoelace/experience/schemas/shoelace_anchor_free_strand_separation.json",
-    "bytes": 3966,
-    "sha256": "03e62aaea254dca499f3884f195693d57d73db3564381ebeec7d9c51ad3206c8"
+    "bytes": 3978,
+    "sha256": "3b7754e09593fd7629a99e981bbd2711970626e9145bb757fbef9c6d34f3829a"
   },
   {
     "path": "shoelace/experience/schemas/shoelace_bilateral_patch_tracking.json",
@@ -2781,33 +2781,33 @@
   },
   {
     "path": "shoelace/experience/source-evidence/decision-report-index.json",
-    "bytes": 25576,
-    "sha256": "8d80dc1cf2dabdf6ec27f7ff22d9df805319434dbaff7e527f72ab8e0e7e46ce"
+    "bytes": 25588,
+    "sha256": "8aa401a085b5e6ed89ea8e62d9bfab241ac2fcd9e999bfa91554515d3d8fcbc3"
   },
   {
     "path": "shoelace/experience/source-evidence/diagnostic-source-index.json",
-    "bytes": 2314339,
-    "sha256": "26caa92d4adab29f90374841410e87077f0a44a57d75f52598bb7d4bfd7a8fdf"
+    "bytes": 2331013,
+    "sha256": "e47bc560d6e608f1337d4f88fdd9c7a77e8641c238f417f57ed16030e35fa937"
   },
   {
     "path": "shoelace/experience/source-evidence/history-result-index.json",
-    "bytes": 561953,
-    "sha256": "39b494221b306201969880ab3446a6e97d0933035db4552cb8fb6cc97a890db4"
+    "bytes": 571709,
+    "sha256": "272b5b1ee7991a6eca5cb4048b9f7a7ab79508f920d5a874f7e86185d59ca93d"
   },
   {
     "path": "shoelace/experience/source-evidence/original-file-index.json",
-    "bytes": 38763917,
-    "sha256": "ccd31c64d653fd9d32c3c1edc6706bed4e037c8c47d1ddf7388115ee955880d6"
+    "bytes": 39225611,
+    "sha256": "cbe56f36b7dcc4375c00b90480fbefdb9a57f5d598eb67dffe98bd4e4b40c780"
   },
   {
     "path": "shoelace/experience/source-evidence/selected-source-manifest.json",
-    "bytes": 4860,
-    "sha256": "342959877d6148157b0fe5bf6de97c3b52b68bb6355df16661a54bf33f46e17a"
+    "bytes": 4926,
+    "sha256": "1ad937a775f91096637c69b0f473a38b977a9994e170397d6d7625f21f44a5b5"
   },
   {
     "path": "shuffle/asset.json",
-    "bytes": 1029,
-    "sha256": "871a0a601df2cb84e56d3e8ee450a4e5b1db4189f3f66233a2836be028c43281"
+    "bytes": 1035,
+    "sha256": "03badcc47bc4cb3ee5dd758af88b703ccc5e70367232fd847e017adbcf8d7a52"
   },
   {
     "path": "shuffle/experience/HISTORY.md",

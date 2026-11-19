@@ -1,4 +1,4 @@
-# cleave
+# String_World
 
 Simulation demos of the dual YAM arm + Sharpa hand rig, sharing one environment.
 
@@ -26,7 +26,7 @@ uv pip install --python env/bin/python -r requirements.txt --torch-backend cu130
 ```
 
 Needs an NVIDIA driver that supports CUDA 13.0, CMake >= 3.24 and gcc 12 or 13 on the system.
-`env.sh` activates it; edit the two absolute paths at its top if the checkout is not at `~/cleave`.
+`env.sh` activates it; edit the two absolute paths at its top if the checkout is not at `~/String_World`.
 
 ```bash
 source env.sh

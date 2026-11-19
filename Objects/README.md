@@ -16,7 +16,7 @@ The20261116six-object revision reviewed original Harness histories and retained 
 
 Pipette keeps the latest `bomex250_guided_release_v6` asset with pouring and return; historical90.539s results remain historical. Bread uses knife cutting. Shoelace material transitions and cloth60.6sreference reset remain explicit. Bare Agent data were not substituted.
 
-Open each `experience/index.html` locally for Event explanations, scalar plots and linked numeric evidence. [Workflow](../Cleave_Harness/docs/EVENTS.md).
+Open each `experience/index.html` locally for Event explanations, scalar plots and linked numeric evidence. [Workflow](../String_World_Harness/docs/EVENTS.md).
 
 
 ## Install and use
@@ -35,7 +35,7 @@ payload is distributed from this repository’s Release outside Git history and 
 File hashes, source boundaries and the900-frame sequence mapping are committed
 in each object folder and [payloads.json](payloads.json). Rendering code is in
 [../Rendering/replay/](../Rendering/replay/README.md); the complete solver source
-is in `../Cleave_Solver/`. The latest pipette includes pouring and return.
+is in `../String_World_Solver/`. The latest pipette includes pouring and return.
 
 The manifest JSONs are the small index, not a substitute for downloading the
 meshes, textures and trajectory arrays. After installation, each object contains

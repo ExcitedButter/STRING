@@ -1,6 +1,6 @@
 from pathlib import Path
 import numpy as np,json,sys,hashlib
-W=Path(__file__).resolve().parents[2];A=W/'work/air_preview_20261108/Cleave/AERO';O=W/'outputs/air_neutral_hold_20261115'
+W=Path(__file__).resolve().parents[2];A=W/'work/air_preview_20261108/String_World/AERO';O=W/'outputs/air_neutral_hold_20261115'
 sys.path.insert(0,str(W/'work/snowball_render_20261021'));import inspect_fk as fk;fk.BASE=A/'asset/aero/robot'
 old=np.load(W/'outputs/air_resting_arms_20261109/original-robot-highres.npz');parts=json.loads((W/'outputs/air_release_forward_20261109/source/robot-highres.json').read_text())['parts'];scene=np.load(W/'outputs/air_release_forward_20261109/source/task-scene.npz');cam=np.load(W/'outputs/air_release_forward_20261109/source/camera.npz');refs=json.loads((W/'outputs/air_natural_hold_20261110/hold-candidates.json').read_text());rows=[json.loads((O/'selected-pose.json').read_text())]
 for ix in [0]:

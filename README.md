@@ -1,31 +1,31 @@
-# Four-part Cleave workspace
+# Four-part String_World workspace
 
 This repository has four main folders:
 
 | Folder | Contents |
 |---|---|
-| [Cleave_Harness](Cleave_Harness/README.md) | Agent workflow, experiment runner, physical queries, Event/Schema generation and tests |
-| [Cleave_Solver](Cleave_Solver/README.md) | Full original `ExcitedButter/Cleave` solver source, with provenance checksums |
+| [String_World_Harness](String_World_Harness/README.md) | Agent workflow, experiment runner, physical queries, Event/Schema generation and tests |
+| [String_World_Solver](String_World_Solver/README.md) | Full original `ExcitedButter/String_World` solver source, with provenance checksums |
 | [Rendering](Rendering/README.md) | Lab/Pretty source snapshots and portable replay renderers |
 | [Objects](Objects/README.md) | Seven final objects, saved states, models/materials, Events and one JSON file per Schema |
 
 ## Get the source
 
 ```sh
-git clone https://github.com/ExcitedButter/Cleave.git
-cd Cleave
+git clone https://github.com/ExcitedButter/String_World.git
+cd String_World
 ```
 
-The solver source is included directly in `Cleave_Solver/`; no submodule or
+The solver source is included directly in `String_World_Solver/`; no submodule or
 second repository is required. Its original Git history is retained, and
-`Cleave_Harness/integrations/cleave-solver-files.json` records every original file.
-See [Cleave_Solver/README.md](Cleave_Solver/README.md) for its own environment and
-build instructions. Run those commands from inside `Cleave_Solver/`.
+`String_World_Harness/integrations/String_World-solver-files.json` records every original file.
+See [String_World_Solver/README.md](String_World_Solver/README.md) for its own environment and
+build instructions. Run those commands from inside `String_World_Solver/`.
 
 ## Final object data and replay
 
 Small records and replay manifests are in Git. Large exact state/mesh/texture
-payloads are versioned [release assets](https://github.com/ExcitedButter/Cleave/releases/tag/objects-20261116) in this same repository with SHA-256 verification; the download
+payloads are versioned [release assets](https://github.com/ExcitedButter/String_World/releases/tag/objects-20261116) in this same repository with SHA-256 verification; the download
 command installs them inside each `Objects/<case>/replay/` directory. Private
 release downloads require an existing `GH_TOKEN`/`GITHUB_TOKEN` with read access;
 `--from-dir` also accepts release parts downloaded separately.
@@ -45,9 +45,9 @@ estimated cameras and candidate-experience limitations remain explicit.
 ## Harness
 
 ```sh
-python -m pip install -e './Cleave_Harness[mujoco,validation]'
-bash Cleave_Harness/harness.sh --help
-python Cleave_Harness/scripts/validate.py --out /tmp/cleave-validation
+python -m pip install -e './String_World_Harness[mujoco,validation]'
+bash String_World_Harness/harness.sh --help
+python String_World_Harness/scripts/validate.py --out /tmp/String_World-validation
 ```
 
 Start new research outside this repository. Existing object experience is an

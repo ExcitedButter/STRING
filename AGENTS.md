@@ -1,7 +1,7 @@
 # Four-part repository
 
-- `Cleave_Harness/`: reusable research framework. Its AGENTS.md applies to edits there.
-- `Cleave_Solver/`: versioned original solver source. Preserve its source identity and licenses.
+- `String_World_Harness/`: reusable research framework. Its AGENTS.md applies to edits there.
+- `String_World_Solver/`: versioned original solver source. Preserve its source identity and licenses.
 - `Rendering/`: manual rendering and cached-state replay tools.
 - `Objects/`: user-authorized final object assets and co-located Events/Schemas.
 

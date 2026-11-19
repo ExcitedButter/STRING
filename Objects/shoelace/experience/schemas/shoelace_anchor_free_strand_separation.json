@@ -84,7 +84,7 @@
         "bindings": [
           {
             "participant": "lace",
-            "run_id": "cleave_E10"
+            "run_id": "String_World_E10"
           }
         ],
         "meaning": "Deforming lace with a stationary recorded material point",
@@ -94,7 +94,7 @@
         "bindings": [
           {
             "participant": "shoe",
-            "run_id": "cleave_E10"
+            "run_id": "String_World_E10"
           }
         ],
         "meaning": "Stationary shoe",

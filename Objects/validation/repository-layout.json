@@ -2,12 +2,12 @@
   "passed": true,
   "date": "2026-11-16",
   "root_folders": [
-    "Cleave_Harness",
-    "Cleave_Solver",
+    "String_World_Harness",
+    "String_World_Solver",
     "Rendering",
     "Objects"
   ],
-  "solver_repository": "https://github.com/ExcitedButter/Cleave",
+  "solver_repository": "https://github.com/ExcitedButter/String_World",
   "solver_commit": "7dd1aac672ec81b0f0a1e8e5fcbd46b194bf9827",
   "solver_source_unchanged": true,
   "harness_tests": 266,
@@ -447,5 +447,5 @@
     "observed": true,
     "scope": "Per-object Lab background, materials, robot presence and alternate camera; no full manual frame-by-frame review."
   },
-  "prior_validation_repository": "https://github.com/SenmiaoORZ/Cleave_Harness"
+  "prior_validation_repository": "https://github.com/SenmiaoORZ/String_World_Harness"
 }

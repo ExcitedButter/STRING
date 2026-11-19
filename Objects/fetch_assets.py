@@ -54,7 +54,7 @@ class PartsReader:
   if self.stream:self.stream.close()
 
 def remote_assets(meta,token):
- req=urllib.request.Request(API+'/repos/'+meta['repository']+'/releases/tags/'+meta['release_tag'],headers={'User-Agent':'Cleave-object-assets','Accept':'application/vnd.github+json',**({'Authorization':'Bearer '+token}if token else {})})
+ req=urllib.request.Request(API+'/repos/'+meta['repository']+'/releases/tags/'+meta['release_tag'],headers={'User-Agent':'String_World-object-assets','Accept':'application/vnd.github+json',**({'Authorization':'Bearer '+token}if token else {})})
  with urllib.request.urlopen(req,context=TLS,timeout=120)as r:release=json.load(r)
  return {x['name']:x for x in release['assets']}
 
@@ -68,7 +68,7 @@ def get_part(part,cache,offline,assets,token):
  if callable(assets):assets=assets()
  asset=assets.get(part['name'])
  if not asset:raise ValueError('Release does not contain '+part['name'])
- req=urllib.request.Request(asset['url'],headers={'User-Agent':'Cleave-object-assets','Accept':'application/octet-stream',**({'Authorization':'Bearer '+token}if token else {})})
+ req=urllib.request.Request(asset['url'],headers={'User-Agent':'String_World-object-assets','Accept':'application/octet-stream',**({'Authorization':'Bearer '+token}if token else {})})
  temporary=target.with_suffix(target.suffix+'.partial')
  # Standard-library redirect handling may carry Authorization to the signed
  # asset host. Strip it for cross-host redirects.

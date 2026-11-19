@@ -21,6 +21,6 @@
   },
   "asset_payloads": "../payloads.json",
   "renderer": "../../Rendering/replay",
-  "solver": "../../Cleave_Solver",
+  "solver": "../../String_World_Solver",
   "experience_notes": "experience/schema-notes.json"
 }

@@ -39,7 +39,7 @@
     {
       "case": "shoelace",
       "look": "Lab",
-      "source_sha256": "5146ceaafcb0954fef82f37f611bfce73284667364d0828b938fa63bdaece7ff",
+      "source_sha256": "930bc643da5ae9943e6962238f290246fc886de3a20bbaf5ccc9a52bee05a623",
       "source_file": "source/maui/lab_seven_20261115/shoelace_lab/sources/render.py",
       "actual_maui_entry": "/data/hymanzzs/codex/lab_seven_20261115/shoelace_lab/sources/render.py"
     },
@@ -69,7 +69,7 @@
     {
       "case": "shoelace",
       "look": "Pretty",
-      "source_sha256": "aa19d959e2e70a00c37802efcaa33eaeb9be30ed5c5bff1c9768710e2f3a8cc5",
+      "source_sha256": "aff8db11828b8526cb840e1bf95e2d650c4b4b415a71bf0a09ec02bbd5f3d324",
       "source_file": "source/maui/lab_seven_20261115/shoelace_pretty/sources/render.py",
       "actual_maui_entry": "/data/hymanzzs/codex/lab_seven_20261115/shoelace_pretty/sources/render.py",
       "studio_and_camera_module": "source/maui/lab_seven_20261115/shoelace_pretty/sources/matched_camera.py"

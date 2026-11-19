@@ -1,4 +1,4 @@
-"""Pretty appearance for frozen Native/Cleave states. No simulator calls."""
+"""Pretty appearance for frozen Native/String_World states. No simulator calls."""
 import argparse, hashlib, json, math, os, socket, struct, time
 from pathlib import Path
 import numpy as np
