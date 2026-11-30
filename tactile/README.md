@@ -17,6 +17,42 @@ The left ring finger plucking C3, from a run saved at every 2 ms step (`configs/
 lying across the pad; it deepens as the finger carries the string, then slides toward the fingertip and leaves.
 `out/harp_play_tactile.mp4` shows all ten fingertips under the repository's `harp_play` clip, with its sound.
 
+## Results
+
+Two runs, both in `out/`. "Contact episode" is a run of consecutive saved frames in which a fingertip's map is non-zero.
+Force is contact stiffness times peak depth (the depth definition is explained below).
+
+`harp_play` (the repository's 22.5 s tune, 1128 frames saved every 20 ms): 228 frames with contact, 57 contact episodes.
+
+| Fingertip | Episodes | Strings | Peak depth, median (range), mm | Force, median, N |
+| --- | --- | --- | --- | --- |
+| left index | 14 | G3 C4 D4 E4 | 0.42 (0.32 to 0.50) | 8.3 |
+| left middle | 7 | E3 A3 B3 C4 | 0.45 (0.39 to 0.48) | 8.9 |
+| left ring | 7 | C3 F3 G3 A3 | 0.46 (0.40 to 0.48) | 9.2 |
+| right index | 8 | C5 D5 | 0.61 (0.48 to 1.14) | 12.1 |
+| right middle | 14 | G4 A4 B4 | 0.44 (0.32 to 0.48) | 8.8 |
+| right ring | 7 | E4 F4 G4 | 0.46 (0.38 to 0.48) | 9.1 |
+| both thumbs, both pinkies | 0 | | 0 | 0 |
+
+The motion plays with the index, middle and ring fingers only, and the maps say the same: the thumbs and pinkies never
+read. The right index plays the two shortest strings of the tune and reads deepest.
+
+`tactile_harp_fine` (its first 3 s, 1501 frames saved every 2 ms): six plucks, 201 frames with contact.
+
+| Fingertip | String | Peak depth, mm | Peak level (0 to 255) | Force, N | Duration, ms |
+| --- | --- | --- | --- | --- | --- |
+| left ring | C3 | 0.48 | 88 | 9.7 | 74 |
+| left index | G3 | 0.41 | 73 | 8.2 | 64 |
+| left middle | E3 | 0.48 | 89 | 9.7 | 64 |
+| right ring | E4 | 0.46 | 80 | 9.2 | 62 |
+| right middle | G4 | 0.37 | 64 | 7.4 | 70 |
+| right index | C5 | 0.61 | 97 | 12.1 | 64 |
+
+At this time resolution a pluck has 31 to 37 frames. The depth rises for about 30 ms while the finger carries the string,
+drops as the string starts to slide toward the fingertip, and ends within one 2 ms step when it leaves (figure above). The
+stripe covers 200 to 400 of the pad's 42 000 pixels and is 0.9 to 1.4 mm wide. After two of the six releases the string
+brushes the same finger once more, for a single 2 ms frame (0.05 and 0.10 mm).
+
 ## Tacmap
 
 Sharpa's tactile simulator is Tacmap (Su et al., "Tacmap: Bridging the Tactile Sim-to-Real Gap via Geometry-Consistent
@@ -128,7 +164,7 @@ All pass. Numbers are from `output/tactile_harp_fine` (1501 steps, six plucks, 2
   check of what gap the main contact solver leaves; not done.
 - The map covers the pad. A string that slides onto the fingertip's cap, as at the end of most plucks, leaves the image
   while still touching the finger.
-- `harp_play` is saved every 20 ms and a pluck lasts 65 to 75 ms, so its maps have three or four frames per pluck (228 frames
+- `harp_play` is saved every 20 ms and a pluck lasts 62 to 74 ms, so its maps have three or four frames per pluck (228 frames
   with contact of 1128). `configs/harp_fine.json` saves every step.
 - One pluck in `harp_play` reads 1.14 mm (right index on D5, the short string the solver's README already lists as its
   hardest pluck): beyond 0.5 mm the string's surface is inside the collider itself.
