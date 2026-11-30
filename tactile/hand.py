@@ -142,6 +142,7 @@ class Hand:
         f0 = int(meta["first"]) + motion_offset
         self.tips = []; self.residual = {}
         for finger in FINGERS:
+            if "%s_%s_elastomer" % (self.side, finger) not in links: continue    # a probe may carry a single fingertip
             el = links["%s_%s_elastomer" % (self.side, finger)]; dp = links["%s_%s_DP" % (self.side, finger)]
             fit = np.arange(el[0], el[1]); idx = np.r_[fit, np.arange(dp[0], dp[1])]
             remap = -np.ones(len(self.V0), int); remap[idx] = np.arange(len(idx))
