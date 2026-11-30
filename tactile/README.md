@@ -53,6 +53,53 @@ drops as the string starts to slide toward the fingertip, and ends within one 2 
 stripe covers 200 to 400 of the pad's 42 000 pixels and is 0.9 to 1.4 mm wide. After two of the six releases the string
 brushes the same finger once more, for a single 2 ms frame (0.05 and 0.10 mm).
 
+## Probe tasks: what touch tells and a camera does not
+
+`tasks/` holds scenes built for touch. One Sharpa fingertip (the right index of the harp bake, cut out as a rigid
+keyframed collider) follows a scripted path against a few strings. Each scene is built so the picture is the same across
+its cases and the tactile reading is not. Every run is saved at each 2 ms step; clips are in `out/share/task_*.mp4`.
+
+    python tasks/gen_string_task.py tension            # assets/tension/ and configs/tension.json
+    build/release/cs_run ../../tactile/tasks/configs/tension.json
+    python tactile_from_run.py output/output/tactile_task_tension --out out/task_tension_tacmap.npz
+    python tasks/make_task_clip.py tension
+
+| Task | What differs | Tactile reading |
+| --- | --- | --- |
+| `tension` | three strings that look the same, at 100, 200, 400 N, each pressed 4 mm | force 3.4, 6.6, 12.5 N; peak depth 0.19, 0.35, 0.57 mm |
+| `thickness` | diameters 0.5, 1.5, 3.0 mm at the same tension | stripe 4, 6, 11 pixels wide at half its peak |
+| `count` | the fingertip sweeps across five strings 12 mm apart | five separate peaks in the depth trace |
+| `two_strings` | one press on two strings 7 mm apart, then on one | two stripes 75 pixels apart, or one |
+| `vibration` | the same light touch on a silent string and on one plucked a second earlier | silent: steady 0.24 mm, 0.1 N; ringing: contact breaks and returns 24 times in 0.4 s, up to 3.3 N |
+| `vibration` (mute clip) | the finger presses the ringing string to damp it | the reading stops flickering (standard deviation 0.126 mm to 0.005 mm) |
+| `loudness` | one string plucked from 2, 4 and 8 mm | force before release 4.1, 7.0, 12.5 N; the ring that follows is 1.6, 2.6, 4.6 N rms at the bridge |
+| `slip_off` | the pad presses a string and slides along it | the stripe travels 82 pixels across the pad toward the fingertip, then contact ends |
+
+Two things learnt building them. A pluck made by pulling the finger away must clear the string within one solver step: a
+string let go from 8 mm reaches 12 m/s, and a slower finger stays in its way and damps it (the first version rang less the
+harder it was plucked). And a string has at most 256 nodes, so a 1 m string has nodes 3.9 mm apart instead of 3 mm.
+
+## Force
+
+`tacmap.npz` also holds the normal contact force of the strings on each fingertip: `force_N` (frames, 10, 3; world frame),
+`force_normal_N`, `force_point_m` (where it acts) and `nodes_in_contact`. It is the string module's own rule applied to the
+saved state: every node within `r + offset` of the fingertip's collider is pushed along the line from its nearest surface
+point with `k (r + offset - d)`, and the finger gets the opposite. It is the elastic normal part only. The solver also
+applies a damping term in the normal velocity and Coulomb friction; both need velocities it does not save, so there is no
+tangential force here.
+
+Checked against two records that neither the ray caster nor the penalty rule has a part in (`tests/test_force.py`):
+
+| Reference | Force output | Reference value | Ratio |
+| --- | --- | --- | --- |
+| the solver's bridge force (`audio.f32`) during three static holds, scaled by the lever | 4.1, 6.6, 12.3 N | 4.1, 6.7, 12.0 N | 1.00, 0.99, 1.03 |
+| tension times the string's bend, three tensions | 3.4, 6.6, 12.5 N | 3.1, 6.2, 12.0 N | 1.09, 1.06, 1.04 |
+
+The force points back along the press direction (cosine 0.995). `k` times the peak depth of the image is close to this
+force when nodes are 3 mm apart (median ratio 0.92 to 0.96 over the runs) but overstates it for a coarsely discretised
+string: 4.5 times on the 1 m bass string of the vibration task, where the chord between nodes 3.9 mm apart sags into the
+pad while the nodes themselves barely touch. Use `force_N` for force and the image for geometry.
+
 ## Tacmap
 
 Sharpa's tactile simulator is Tacmap (Su et al., "Tacmap: Bridging the Tactile Sim-to-Real Gap via Geometry-Consistent
@@ -106,12 +153,15 @@ attached to the triangle under it, so it is where the solver's surface is at eve
 | `hand.py` | the ten fingertips of a run as sensors: registration, snapping, the offset surface |
 | `tactile_from_run.py` | run directory to `tacmap.npz` |
 | `view.py` | contact sheet of one pluck; video of all fingertips, optionally stacked under a rendered clip |
-| `tests/` | the three test scripts below |
+| `tests/` | the test scripts below, and `test_force.py` (Force, above) |
+| `tasks/` | probe-task generator, per-task clip maker, assets and configs |
+| `make_clips.py` | slow-motion and 3D clips of the harp plucks |
 | `configs/harp_fine.json` | the first 3 s of `harp_play` saved at every step |
 | `out/` | `harp_play_tacmap.npz`, `harp_fine_tacmap.npz`, the figure and the clip |
 
 `tacmap.npz`: `deform` (frames, 10, 240, 240) uint8; `depth_mm` (frames, 10), the deepest pixel before quantisation;
-`area_px` (frames, 10); `string` (frames, 10), index of the string that reaches deepest, -1 for none; `steps`, `time_s`,
+`area_px` (frames, 10); `string` (frames, 10), index of the string that reaches deepest, -1 for none; `force_N`,
+`force_normal_N`, `force_point_m`, `nodes_in_contact` (see Force); `steps`, `time_s`,
 `sensors` (left then right; thumb, index, middle, ring, pinky), `strings`, `valid` (10, 240, 240), `offset_m`,
 `stiffness_N_per_m`.
 

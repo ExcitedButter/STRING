@@ -151,25 +151,33 @@ class MeshTarget:
         return out
 
 
-def point_mesh_distance(P, V, F, chunk=400):
-    """Exact distance of points P to the triangle mesh (V, F), by brute force over all triangles (small meshes only):
-    the nearer of the triangle's plane where the projection falls inside it and its three edges. Sliver and zero-area
-    triangles, which a decimated collider has, are handled by their edges."""
+def closest_on_mesh(P, V, F, chunk=400):
+    """Closest point of the triangle mesh (V, F) to each point of P, and its distance, by brute force over all triangles
+    (small meshes only): the nearer of the triangle's plane where the projection falls inside it and its three edges.
+    Sliver and zero-area triangles, which a decimated collider has, are handled by their edges."""
     V = np.asarray(V, np.float64); F = np.asarray(F); P = np.asarray(P, np.float64)
     A = V[F[:, 0]]; B = V[F[:, 1]]; C = V[F[:, 2]]
     n = np.cross(B - A, C - A); area2 = np.linalg.norm(n, axis=1); ok = area2 > 1e-14
     nh = n / np.maximum(area2, 1e-30)[:, None]
-    E0 = np.concatenate([A, B, C]); E1 = np.concatenate([B, C, A])
-    out = np.empty(len(P))
+    E0 = np.concatenate([A, B, C]); E1 = np.concatenate([B, C, A]); EB = E1 - E0; L2 = np.maximum((EB * EB).sum(-1), 1e-30)
+    dist = np.empty(len(P)); Q = np.empty((len(P), 3))
     for s in range(0, len(P), chunk):
-        p = P[s: s + chunk]
-        d = _seg_dist(p, E0, E1).min(1)
+        p = P[s: s + chunk]; r = np.arange(len(p))
+        u = np.clip(((p[:, None, :] - E0[None]) * EB[None]).sum(-1) / L2[None], 0.0, 1.0)
+        qe = E0[None] + u[..., None] * EB[None]; de = np.linalg.norm(p[:, None, :] - qe, axis=-1); ie = de.argmin(1)
         h = ((p[:, None, :] - A[None]) * nh[None]).sum(-1)                         # signed height over each plane
         q = p[:, None, :] - h[..., None] * nh[None]
         inside = ok[None] & (((np.cross(B - A, q - A[None]) * nh).sum(-1) >= 0) & ((np.cross(C - B, q - B[None]) * nh).sum(-1) >= 0)
                              & ((np.cross(A - C, q - C[None]) * nh).sum(-1) >= 0))
-        out[s: s + len(p)] = np.minimum(d, np.where(inside, np.abs(h), np.inf).min(1))
-    return out
+        df = np.where(inside, np.abs(h), np.inf); jf = df.argmin(1)
+        face = df[r, jf] < de[r, ie]
+        dist[s: s + len(p)] = np.where(face, df[r, jf], de[r, ie]); Q[s: s + len(p)] = np.where(face[:, None], q[r, jf], qe[r, ie])
+    return Q, dist
+
+
+def point_mesh_distance(P, V, F, chunk=400):
+    """Exact distance of points P to the triangle mesh (V, F)."""
+    return closest_on_mesh(P, V, F, chunk)[1]
 
 
 def sense(O, U, targets, reach=None):

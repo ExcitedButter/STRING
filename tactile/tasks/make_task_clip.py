@@ -18,7 +18,7 @@ FEM = os.environ.get("STRING_WORLD_FEM", "/home/ubuntu/String_World/String_World
 for f in ("Helvetica", "Liberation Sans", "Arial"):
     if any(f == x.name for x in font_manager.fontManager.ttflist): plt.rcParams["font.family"] = f; break
 LUT = (plt.get_cmap(CMAP)(np.linspace(0, 1, 256))[:, :3] * 255).astype(np.uint8)
-PINK = "#b5367a"; FINGER = (196, 203, 222); FEDGE = (92, 104, 140); STR = (38, 92, 150); BAND = ("#f3eef2", "#e9f0f6")
+PINK = "#b5367a"; BLUE = "#2f6fb3"; FINGER = (196, 203, 222); FEDGE = (92, 104, 140); STR = (38, 92, 150); BAND = ("#f3eef2", "#e9f0f6")
 TITLES = {"tension": "Which String Is Tighter?", "thickness": "Which String Is Thicker?", "count": "How Many Strings Did The Finger Cross?",
           "vibration": "Is This String Still Ringing?", "loudness": "How Loud Will This Pluck Be?", "two_strings": "One String Or Two Under The Pad?",
           "slip_off": "Is The String About To Slip Off?"}
@@ -83,7 +83,8 @@ def main():
     for k, (s0, s1, lab) in enumerate(task["segments"]): axc.axvspan(max(s0, ta), min(s1, tb), color=BAND[k % 2], lw=0) if s1 > ta and s0 < tb else None
     axc.plot(t[idx], depth[idx], color=PINK, lw=1.8); axc.set_xlim(ta, tb); axc.set_ylim(0, max(depth.max() * 1.12, 0.05)); axc.grid(alpha=0.25)
     axc.set_xlabel("Time (s)"); axc.set_ylabel("Peak Depth (mm)", color=PINK)
-    ax2 = axc.twinx(); y0, y1 = axc.get_ylim(); ax2.set_ylim(y0 * 1e-3 * kc, y1 * 1e-3 * kc); ax2.set_ylabel("Contact Force (N)", color=PINK)
+    force = z["force_normal_N"][:, 0]; ax2 = axc.twinx(); ax2.plot(t[idx], force[idx], color=BLUE, lw=1.4, alpha=0.9)
+    ax2.set_ylim(0, max(force.max() * 1.12, 0.5)); ax2.set_ylabel("Contact Force (N)", color=BLUE)
     cap = fig.text(0.735, 0.445, "", ha="center", fontsize=12.5, weight="bold", color="#1d4f86")
     fig.text(0.985, 0.012, "%s" % ("Real Speed" if abs(speed - 1) < 0.02 else ("%.3gx Slow Motion" % (1 / speed) if speed < 1 else "%.3gx Faster" % speed)), ha="right", fontsize=9, color="0.45")
     bases = {}

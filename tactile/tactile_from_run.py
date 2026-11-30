@@ -11,6 +11,10 @@ are cast against the strings near it. Output (npz):
   depth_mm    (frames, 10) float32           deepest pixel before quantisation
   area_px     (frames, 10) int32             pixels in contact before the blur
   string      (frames, 10) int16             index of the string that reaches deepest (-1: none)
+  force_N     (frames, 10, 3) float32        normal contact force of the strings on the fingertip, world frame: the string
+                                             module's penalty k (r + offset - d) summed over the nodes in contact (elastic
+                                             part only: no damping term, no friction)
+  force_normal_N (frames, 10), force_point_m (frames, 10, 3; nan without contact), nodes_in_contact (frames, 10)
   steps, time_s, sensors, strings, valid (10, 240, 240), offset_m, stiffness_N_per_m"""
 import argparse, glob, os, re, sys, time
 import numpy as np
@@ -41,15 +45,18 @@ def string_chains(nodes, smeta, centre, reach):
     return out
 
 
-def sense_step(run_dir, step, smeta, hands, shift=0.0):
-    """Depth per valid pixel (m) of every fingertip at one saved step: list of (depth array or None, deepest string index)."""
+def sense_step(run_dir, step, smeta, hands, shift=0.0, stiffness=None):
+    """Every fingertip at one saved step: list of (depth per valid pixel in m or None, deepest string index, normal force on
+    the fingertip in N (world), its point of application, nodes in contact). The force is computed when `stiffness` is given."""
     nodes = np.load(os.path.join(run_dir, "strings_%d.npy" % step)).astype(np.float64)
     res = []
     for h in hands:
         V = h.verts(step + shift)
         for tip in h.tips:
             chains = string_chains(nodes, smeta, V[tip.fit_idx].mean(0), REACH)
-            res.append(tip.depth(V, chains) if chains else (None, -1))
+            d, k = tip.depth(V, chains) if chains else (None, -1)
+            F, cop, n = tip.force(V, chains, stiffness) if (chains and stiffness) else (np.zeros(3), np.full(3, np.nan), 0)
+            res.append((d, k, F, cop, n))
     return res
 
 
@@ -65,21 +72,24 @@ def main():
     tips = [t for h in hands for t in h.tips]; dt = cfg["simulation"]["dt"]
     deform = np.zeros((len(steps), len(tips), RES, RES), np.uint8)
     depth_mm = np.zeros((len(steps), len(tips)), np.float32); area = np.zeros((len(steps), len(tips)), np.int32)
-    string = -np.ones((len(steps), len(tips)), np.int16)
+    string = -np.ones((len(steps), len(tips)), np.int16); kc = float(smeta["contact"]["stiffness"])
+    force = np.zeros((len(steps), len(tips), 3), np.float32); cop = np.full((len(steps), len(tips), 3), np.nan, np.float32); nodes_in = np.zeros((len(steps), len(tips)), np.int16)
     t0 = time.time()
     for i, st in enumerate(steps):
-        for j, (d, k) in enumerate(sense_step(a.run_dir, st, smeta, hands)):
+        for j, (d, k, F, c, n) in enumerate(sense_step(a.run_dir, st, smeta, hands, stiffness=kc)):
+            force[i, j] = F; cop[i, j] = c; nodes_in[i, j] = n
             if d is None: continue
             deform[i, j] = deform_map(d, tips[j].valid); depth_mm[i, j] = d.max() * 1e3; area[i, j] = int((d > 0).sum()); string[i, j] = k
         if i % 200 == 0: print("step %d (%d of %d), %.0f s" % (st, i + 1, len(steps), time.time() - t0), flush=True)
     out = a.out or os.path.join(a.run_dir, "tacmap.npz")
-    np.savez_compressed(out, deform=deform, depth_mm=depth_mm, area_px=area, string=string, steps=np.array(steps), time_s=np.array(steps) * dt,
+    np.savez_compressed(out, deform=deform, depth_mm=depth_mm, area_px=area, string=string, force_N=force, force_normal_N=np.linalg.norm(force, axis=-1),
+                        force_point_m=cop, nodes_in_contact=nodes_in, steps=np.array(steps), time_s=np.array(steps) * dt,
                         sensors=np.array([t.name for t in tips]), strings=np.array([s["name"] for s in smeta["strings"]]),
                         valid=np.array([t.valid for t in tips]), offset_m=smeta["contact"]["offset"], stiffness_N_per_m=smeta["contact"]["stiffness"])
     touched = (depth_mm > 0)
     print("%s: %d frames, %d with contact; per sensor frames in contact / peak depth mm:" % (out, len(steps), int(touched.any(1).sum())))
     for j, t in enumerate(tips):
-        if touched[:, j].any(): print("  %-13s %4d  %.3f" % (t.name, int(touched[:, j].sum()), depth_mm[:, j].max()))
+        if touched[:, j].any(): print("  %-13s %4d  %.3f   peak force %.1f N" % (t.name, int(touched[:, j].sum()), depth_mm[:, j].max(), np.linalg.norm(force[:, j], axis=-1).max()))
 
 
 if __name__ == "__main__":

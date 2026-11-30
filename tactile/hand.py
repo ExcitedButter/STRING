@@ -17,7 +17,7 @@ Two things differ from the Isaac Lab original and are handled here:
 import json, os
 import numpy as np
 from scipy.spatial import cKDTree
-from tacmap import load_sensor_map, CapsuleChain
+from tacmap import load_sensor_map, CapsuleChain, closest_on_mesh
 from raycast import RayMesh
 
 FINGERS = ("thumb", "index", "middle", "ring", "pinky")
@@ -121,6 +121,23 @@ class Fingertip:
             out[idx] = np.maximum(out[idx], d)
             if d.max() > peak: peak = float(d.max()); best = k
         return out, best
+
+    def force(self, hand_verts, chains, stiffness, margin=0.004):
+        """Normal contact force of the strings on this fingertip (N, world frame), its point of application (m, world) and the
+        number of string nodes in contact, by the string module's own rule: a node within r + offset of the collider is
+        pushed away along the line from the nearest surface point with k (r + offset - d); the finger gets the opposite.
+        This is the elastic normal part only. The solver also applies a damping term in the normal velocity and Coulomb
+        friction, which need velocities it does not save."""
+        v, f = self.collider(hand_verts); lo = v.min(0) - margin; hi = v.max(0) + margin
+        F = np.zeros(3); M = np.zeros(3); W = 0.0; n = 0
+        for k, nodes, r in chains:
+            cand = nodes[np.all((nodes > lo) & (nodes < hi), axis=1)]
+            if len(cand) == 0: continue
+            q, d = closest_on_mesh(cand, v, f); gap = r + self.offset - d; m = (gap > 0) & (d > 1e-9)
+            if not m.any(): continue
+            fn = stiffness * gap[m]; push = (q[m] - cand[m]) / d[m][:, None]             # on the finger: from the node toward the surface
+            F += (fn[:, None] * push).sum(0); M += (fn[:, None] * q[m]).sum(0); W += float(fn.sum()); n += int(m.sum())
+        return F, (M / W if n else np.full(3, np.nan)), n
 
     def collider(self, hand_verts):
         return hand_verts[self.vert_idx], self.faces
