@@ -1,90 +1,134 @@
-# Tactile sensing for String_World (plan)
+# Tactile sensing for String_World
 
-Status: plan only. No code on this branch yet.
+Simulated tactile signals for the Sharpa hands of String_World's harp scenes, in the representation Sharpa uses on the
+real Wave hand (Tacmap deform maps), computed as a post-process on a finished solver run. Nothing under
+`String_World_Solver/`, `Objects/` or `String_World_Harness/` is modified.
 
-Goal: give every String_World run that uses the Sharpa hands a simulated tactile signal, in the same
-representation Sharpa uses on the real Wave hand, so tactile can be studied next to video and audio.
+    cd String_World_Solver/FEM && source ../env.sh
+    python ../../tactile/tactile_from_run.py output/output/harp_play --out harp_play_tacmap.npz     # 9 s for 1128 frames
+    python ../../tactile/view.py video harp_play_tacmap.npz --out harp_play_tactile.mp4 --render output/demo/harp_play.mp4
+    python ../../tactile/view.py sheet harp_play_tacmap.npz --out pluck.png --sensor left_ring
 
-## Background: Sharpa Tacmap
+Needs the solver's Python environment (numpy, scipy, warp, trimesh, matplotlib, imageio); no GPU.
 
-Sharpa's tactile simulator is Tacmap (Su et al., "Tacmap: Bridging the Tactile Sim-to-Real Gap via
-Geometry-Consistent Penetration Depth Map", arXiv:2602.21625). Public code:
-https://github.com/sharpa-robotics/sharpa-tacmap (Isaac Lab only; the paper also describes a MuJoCo
-version built on `mj_ray`, which is not released).
+![one pluck](out/harp_fine_left_ring_C3.png)
 
-Tacmap does not simulate the elastomer deforming. It computes how deep an object reaches into the
-undeformed elastomer, per pixel. The output is a "deform map": one 240 x 240 uint8 image per fingertip.
-On the real hand a learned encoder (sharpa-robotics/sharpawave-deform-encoder) maps the raw tactile
-camera image to the same deform map, so simulation and hardware meet in that representation.
+The left ring finger plucking C3, from a run saved at every 2 ms step (`configs/harp_fine.json`). The stripe is the string
+lying across the pad; it deepens as the finger carries the string, then slides toward the fingertip and leaves.
+`out/harp_play_tactile.mp4` shows all ten fingertips under the repository's `harp_play` clip, with its sound.
 
-Per step, `tacmap_sensor/sharpa_tacmap_vbts.py` does four things:
+## Tacmap
 
-1. Load the sensor map: `tactileSensor_map_{4F,TH}_point.npy` and `_normal.npy`, a 240 x 240 grid of
-   points and outward normals on the elastomer surface, in millimetres, in the fingertip's elastomer frame
-   (one map for the four fingers, one for the thumb).
-2. Transform the points to the world and cast one ray from each point along the inward normal, up to
-   15 mm. The hit distance is that pixel's penetration depth.
-3. Inside test: cast a second ray back from just before the hit. A pixel is kept only if its start
-   point really is inside the object; otherwise it is set to zero.
-4. Quantise and blur: below 0.5 mm one level per 0.005 mm (0-100), above it one level per 0.03 mm, capped
-   at 255 (about 5.15 mm), then a 9 x 9 Gaussian blur (sigma 1.5).
+Sharpa's tactile simulator is Tacmap (Su et al., "Tacmap: Bridging the Tactile Sim-to-Real Gap via Geometry-Consistent
+Penetration Depth Map", arXiv:2602.21625; code: sharpa-robotics/sharpa-tacmap, Isaac Lab only; the paper's MuJoCo version is
+not released). It does not simulate the elastomer deforming. It computes, per pixel, how deep an object reaches into the
+undeformed pad: the "deform map", one 240 x 240 uint8 image per fingertip. On the real hand a learned encoder
+(sharpa-robotics/sharpawave-deform-encoder) maps the tactile camera's image to the same deform map, so simulation and
+hardware meet in that representation.
 
-Usage in Isaac Lab: one `SharpaTacmapCfg` per fingertip in the environment config (sensor map files,
-target meshes), read `vbts_deform` from the observations. `run.py` is a press test that drives a cylinder
-or a square bar into a fingertip along a recorded trajectory (`assets/test_case`). Contact forces in that
-example come from Isaac's contact sensor, not from Tacmap.
+The original sensor (`tacmap_sensor/sharpa_tacmap_vbts.py`) does four things per step, all reproduced in `tacmap.py`:
 
-## Why this fits String_World
+1. Sensor map: a 240 x 240 grid of points and outward normals on the pad, in the fingertip's elastomer frame (one map for
+   the four fingers, one for the thumb; about 0.1 mm per pixel). Copied to `assets/sharpa/` with Sharpa's licence.
+2. One ray per pixel from the surface along the inward normal, up to 15 mm; the hit distance is the pixel's depth.
+3. Inside test: a second ray cast back from just before the hit; a pixel whose start point is not inside the object reads zero.
+4. Quantisation (below 0.5 mm one level per 0.005 mm, above it one per 0.03 mm, capped at 255, about 5.15 mm), then a
+   9 x 9 Gaussian blur (sigma 1.5).
 
-String_World is its own CUDA FEM solver, not MuJoCo or Isaac, so the sensor is written as a
-post-process on the solver's saved state. The harp and hand-shuffle scenes already use the Sharpa hands
-(keyframed colliders; link poses per frame in `asset/harp/motion.npz`), so Sharpa's sensor maps apply
-to the geometry as it is.
+## What is different here, and why
 
-## Plan
+**A post-process, not a sensor in the loop.** The hands are keyframed colliders and nothing reads the tactile signal during
+the run, so the maps are computed afterwards from the saved string nodes (`strings_<step>.npy`) and the hands' keyframes.
 
-All new code lives in `tactile/`. Nothing under `String_World_Solver/`, `Objects/` or
-`String_World_Harness/` is modified.
+**Strings are intersected analytically.** A string is a chain of capsules through its nodes, with its own radius
+(0.25 to 1.48 mm). A triangle-mesh target with the original's two-pass test is there too (`MeshTarget`) and agrees with the
+analytic path to under a micron; it is not yet wired to a scene with FEM bodies.
 
-1. **Ray caster** (`tacmap_np.py`). A numpy port of the four steps above, reusing Sharpa's sensor maps
-   and quantisation unchanged. Two kinds of target:
-   - strings: a chain of capsules through the nodes of `strings_N.npy`, radius from
-     `harp_layout.json`, intersected analytically;
-   - FEM bodies: the triangle surface `x_N.npy` + `surface_faces.npy`.
-2. **Sensor registration** (`register.py`). Per frame, the distal link's pose from `motion.npz`
-   (`body_q`) times the fixed distal-link-to-elastomer transform of the official Wave URDF
-   (sharpa-robotics/sharpa-urdf-usd-xml). Units need care: the robot tooling of this repo works in
-   centimetres, the sensor maps in millimetres, the harp scene in metres.
-3. **Depth definition** (open decision). The hands are rigid colliders and a string is pushed away by a
-   penalty contact (stiffness 2e4 N/m, offset 0.5 mm), so it almost never enters the fingertip mesh
-   and plain Tacmap would return zeros. Proposal: move the sensing surface outward along the normal by
-   the contact offset. The depth is then contact force / contact stiffness, consistent with the
-   solver (a 5 N pluck gives about 0.25 mm, level 50 of 255). This is not calibrated against the
-   stiffness of the real elastomer.
-4. **Pipeline** (`tactile_from_run.py`). First `harp_play`: the ten fingertips' deform maps for the
-   whole clip. Then a single-string pluck with a Sharpa fingertip in place of the plectrum. Output
-   per run: `tacmap.npz` (frames x fingertips x 240 x 240, uint8) and a clip with the render and the
-   deform maps side by side.
-5. **Time resolution.** Runs save every 20 ms, and a pluck is in contact for about 7 saved frames.
-   Tactile runs lower `save_every`.
+**The sensing surface is the collider moved outward by the contact offset.** The string module never lets a string into a
+collider: it pushes a node away once its axis is within `r + offset` of the surface, with `f = k (r + offset - d)`
+(`offset` 0.5 mm, `k` 2e4 N/m). Plain Tacmap on the collider would read zero for every pluck. With the surface moved out by
+`offset`, what reaches into it is the string's own surface, and the peak depth is that same `r + offset - d`: contact force
+over contact stiffness at a node, plus the sag of the straight chord between nodes 3 mm apart (0.05 mm typical). A 0.4 mm
+reading is an 8 N pluck. This is the solver's contact stiffness, not the real elastomer's: the maps are consistent with the
+simulation, and their scale against a real Wave pad is not calibrated.
+
+**Pixels are snapped onto the collider the solver uses.** Sharpa's map lies on the pad of the current Wave model
+(`elastomer.STL`, 0.001 mm median distance). The robot description in this repository carries an older pad
+(`elastomer_HB1_*.STL`) that stands 0.5 mm (fingers) to 1.1 mm (thumb) proud of it, and the bake decimates it. Each pixel is
+therefore moved along its own normal onto the baked collider; the pixel grid and the ray directions stay Sharpa's.
+
+**Pixels ride their collider triangles.** Between keyframes the solver moves collider vertices linearly, which is not a
+rigid motion of a fingertip: a rigid fit is off by up to 0.08 mm during a pluck, a fifth of the signal. Each pixel is
+attached to the triangle under it, so it is where the solver's surface is at every step.
+
+## Files
+
+| File | Content |
+| --- | --- |
+| `tacmap.py` | sensor maps, quantisation, blur, capsule-chain and mesh targets, exact point-to-mesh distance |
+| `raycast.py` | first hit and closest point on a triangle mesh with NVIDIA Warp (CPU by default, `TACTILE_DEVICE=cuda:0`) |
+| `hand.py` | the ten fingertips of a run as sensors: registration, snapping, the offset surface |
+| `tactile_from_run.py` | run directory to `tacmap.npz` |
+| `view.py` | contact sheet of one pluck; video of all fingertips, optionally stacked under a rendered clip |
+| `tests/` | the three test scripts below |
+| `configs/harp_fine.json` | the first 3 s of `harp_play` saved at every step |
+| `out/` | `harp_play_tacmap.npz`, `harp_fine_tacmap.npz`, the figure and the clip |
+
+`tacmap.npz`: `deform` (frames, 10, 240, 240) uint8; `depth_mm` (frames, 10), the deepest pixel before quantisation;
+`area_px` (frames, 10); `string` (frames, 10), index of the string that reaches deepest, -1 for none; `steps`, `time_s`,
+`sensors` (left then right; thumb, index, middle, ring, pinky), `strings`, `valid` (10, 240, 240), `offset_m`,
+`stiffness_N_per_m`.
 
 ## Tests
 
-- **Closed form.** A sphere and a cylinder pressed to a known depth into a flat sensor patch: the
-  contact radius (or stripe width) and the peak depth have closed forms; compare per pixel.
-- **Registration.** The sensor points, moved to the world, must lie on the hand collider's surface to
-  well under a millimetre, with normals pointing out of the finger.
-- **Against the solver.** Frames with a non-zero deform map must be the steps where `stats.csv` reports
-  `strings_contact` > 0. The stripe's direction must equal the string's direction projected into the
-  sensor frame, the stripe of C1 must be wider than that of A4, and the integrated depth must increase
-  with the contact force.
-- **Negative controls.** Fingers that take no part in a pluck read zero throughout; with the string
-  moved away, the plucking finger reads zero too.
-- **Against Sharpa's implementation** (optional, last). The Tacmap repository ships press trajectories
-  but no reference output, so a pixel comparison needs one run of its `run.py --save_exit` in Isaac
-  Lab, which is not installed on the development machine.
+All pass. Numbers are from `output/tactile_harp_fine` (1501 steps, six plucks, 201 sensor-frames in contact).
 
-## Open questions
+`python tests/test_closed_form.py` (no run needed)
 
-- The depth definition of step 3.
-- Whether to do the Isaac Lab comparison.
+- Quantisation equals Sharpa's formula; all 256 levels round-trip. The blur equals torchvision's `GaussianBlur(9, 1.5)` on
+  uint8 to within one level (checked in an environment that has torchvision; the solver's does not, and the test skips it).
+- A cylinder pressed to a known depth into a flat patch: the depth profile matches the closed form to 1e-16 m, for four
+  radius and depth pairs.
+- The analytic capsule against the same capsule as a mesh through the two-pass path: 0.9 um. A bent chain against ray
+  marching: 0.2 um.
+- A 5 mm ball pressed 0.4 mm into Sharpa's index-finger map: 0.4 um from the closed form, 442 pixels in contact against 443.
+- A ball inside the finger, behind the surface, is hit by 3666 rays and reads zero (the inside test). A ball 0.5 mm clear
+  of the pad reads zero.
+
+`python tests/test_registration.py <run_dir> [--sharpa-assets <sharpa-urdf-usd-xml clone>]`
+
+- The elastomer link poses of `motion.npz` reproduce the keyframed collider vertices to 6e-8 m, for all ten fingertips.
+- Pixels stay on the moving collider between keyframes to 0.5 um (the rigid fit: 82 um).
+- The sensing surface is 0.5 mm from the collider for 90% (thumb) and 93% (fingers) of the pixels and never farther; the
+  rest are in the groove where the pad meets the shell around it.
+- Rays point into the finger for every pixel. Every finger pixel and 99.7% of the thumb's have collider under them.
+
+`python tests/test_against_solver.py <run_dir> <tacmap.npz>` (references computed without the ray caster)
+
+- Non-zero maps occur only in steps where the solver's `stats.csv` reports string contact: 201 of 201.
+- Peak depth equals the deepest `r + offset - d` along the string's axis, by exact point-to-triangle distance: median
+  difference 1.9 um, 95% under 14 um, largest 25 um, for depths of 82 to 485 um (140 sensor-frames with the deepest point
+  over a pixel). In the 34 sensor-frames where the string is leaving over the fingertip, past the map's edge, the map reads
+  less (down to -223 um) and never more than 9 um above.
+- Force: `k` times the node gaps against `T |bend|`, the force the string's tension needs to hold its kink at the finger:
+  median ratio 1.10, quartiles 1.08 to 1.14, over 1.6 to 12 N. Depth rises with that force (Spearman 0.86).
+- The stripe runs along the string (median 0.5 degrees off, 95% under 1.3) and is as wide as the string's chord at that
+  depth (median ratio 0.94): 0.9 mm for the thinnest string plucked (radius 0.53 mm), 1.4 mm for the thickest (1.05 mm).
+- Time alignment: saved step N goes with the collider at keyframe N / substeps. One solver step (2 ms) early or late turns
+  a 0.7 N rms force residual into 10 N.
+- Negative controls: both thumbs and both pinkies read zero for the whole run and have no string within reach; with the
+  strings moved 3 mm off the pad, none of 101 contact frames reads anything.
+
+## Limits
+
+- The depth scale is the solver's penalty stiffness, not a measured elastomer (above). No comparison against Sharpa's own
+  implementation has been run: their repository ships press trajectories but no reference output, and Isaac Lab is not
+  installed here.
+- Only strings are sensed. Contacts with FEM bodies (cards, dropped objects) need `MeshTarget` wired to `x_<step>.npy` and a
+  check of what gap the main contact solver leaves; not done.
+- The map covers the pad. A string that slides onto the fingertip's cap, as at the end of most plucks, leaves the image
+  while still touching the finger.
+- `harp_play` is saved every 20 ms and a pluck lasts 65 to 75 ms, so its maps have three or four frames per pluck (228 frames
+  with contact of 1128). `configs/harp_fine.json` saves every step.
+- One pluck in `harp_play` reads 1.14 mm (right index on D5, the short string the solver's README already lists as its
+  hardest pluck): beyond 0.5 mm the string's surface is inside the collider itself.
