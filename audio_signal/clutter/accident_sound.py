@@ -15,6 +15,20 @@ from scipy.signal import lfilter
 HERE = os.path.dirname(os.path.abspath(__file__)); FEM = "/home/ubuntu/String_World/String_World_Solver/FEM"
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "basketball"))
 from dribble_sound import ear_filter, resonator
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "physaudio"))
+_PH = {}
+
+
+def phys_setup(S, M, fs):
+    """--phys: the block's FEM modes (a 4 cm wooden cube has none below 20 kHz: it only clicks), the table top as a plate, the room."""
+    if not _PH:
+        import physaudio as pa
+        h = S["block_side"] / 2; p, t = pa.box_tets([h, h, h]); T = S["table"]
+        _PH.update(pa=pa, block=pa.Modal(pa.fem_modes(p, t, "wood", tag="wood_block")), table=pa.Plate("wood_table", size=(T["x"][1] - T["x"][0], T["y"][1] - T["y"][0])),
+                   room=pa.Room(fs, head_z=S["head"][2]), R=(3 * S["block_side"] ** 3 / (4 * np.pi)) ** (1 / 3))
+    return _PH
+
+
 BANKS = {"table": dict(f=[210, 330, 470, 650, 900, 1250, 1750, 2400], zeta=0.035), "block": dict(f=[2600, 4300, 6200], zeta=0.025)}
 
 
@@ -48,7 +62,14 @@ def one(name, a):
             else: ev.append(dict(t=(s - 0.5) * dt, J=float(mag[k]), Jpk=float(mag[k]), s_last=s, p=low[s].tolist()))
         itd = []
         for e in ev:
-            src = e["J"] * (tpl["table"] + a.w_block * tpl["block"]); vv = np.array(e["p"]) - head; r = float(np.linalg.norm(vv)); u = vv / r; dl = {}; i0 = int(round(e["t"] * fs))
+            vv = np.array(e["p"]) - head; r = float(np.linalg.norm(vv)); u = vv / r; dl = {}; i0 = int(round(e["t"] * fs))
+            if a.phys:
+                ph = phys_setup(S, M, fs); pa = ph["pa"]; uv = ((e["p"][0] - T["x"][0]) / ph["table"].a, (e["p"][1] - T["y"][0]) / ph["table"].b)
+                tau = pa.hertz_tau(M, a.corner_radius, "wood", "wood", e["J"] / (M * (1 + pa.MATERIALS["wood"]["e"]))); lead = 0.002; i0 = max(0, int(round((e["t"] - lead) * fs)))
+                q = np.array(e["p"]) - com[e["s_last"]]                               # contact point relative to the block's centre (its orientation is not tracked)
+                src = pa.impact(e["J"], tau, lead, fs, int(1.2 * fs), [lambda w: ph["table"].H(w, uv), lambda w: ph["block"].H(w, q), lambda w: pa.rigid_click(w, ph["R"], M)])
+                e["contact_ms"] = round(tau * 1000, 3); rv = ph["room"].reverb(src, e["p"], len(src) + int(0.5 * fs)); k1 = min(ns, i0 + rv.shape[1]); y[:, i0:k1] += rv[:, : k1 - i0]
+            else: src = e["J"] * (tpl["table"] + a.w_block * tpl["block"])
             for ci, (en, ear) in enumerate((("L", np.array([-1.0, 0, 0])), ("R", np.array([1.0, 0, 0])))):
                 seg, dl[en] = ear_filter(np.concatenate([src, np.zeros(fs // 20)]), u, r, ear, fs); k1 = min(ns, i0 + len(seg)); y[ci, i0:k1] += seg[: k1 - i0]
             itd.append((dl["L"] - dl["R"]) * 1000)
@@ -56,7 +77,7 @@ def one(name, a):
         acc.append(dict(place=key, release_s=round(E["release_s"], 3), first_impact_s=round(ev[0]["t"], 3) if ev else None, n_impacts=len(ev),
                         impulse_mNs=round(sum(e["J"] for e in ev) * 1000, 1), rest_xy=[round(float(rest[0]), 3), round(float(rest[1]), 3)],
                         azimuth_deg=round(float(np.rad2deg(np.arctan2(rest[0], rest[1])) % 360), 1), distance_m=round(float(np.hypot(rest[0], rest[1])), 2),
-                        itd_ms_right_ear_leads=round(float(np.mean(itd)), 3) if itd else None,
+                        itd_ms_right_ear_leads=round(float(np.mean(itd)), 3) if itd else None, contact_ms=[e.get("contact_ms") for e in ev] if a.phys else None,
                         seen_in_narrow_view=any(in_narrow(X[k]) for k in range(i0, i1, 20))))
     acc.sort(key=lambda q: q["release_s"])
     return y, dict(file=f"{name}.wav", video=f"{name}_front.mp4", verify_video=f"{name}_verify.mp4", order=[q["place"] for q in acc], answer_latest=acc[-1]["place"],
@@ -67,16 +88,18 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("names", nargs="*"); ap.add_argument("--fs", type=int, default=48000); ap.add_argument("--tau", type=float, default=4e-4)
     ap.add_argument("--v-thresh", type=float, default=0.03); ap.add_argument("--merge", type=float, default=0.003); ap.add_argument("--w-block", type=float, default=0.6)
     ap.add_argument("--peak-db", type=float, default=-3.0); ap.add_argument("--noise-db", type=float, default=-60.0)
-    a = ap.parse_args(); names = a.names or sorted(os.path.basename(f)[:-5] for f in glob.glob(f"{HERE}/configs/acc_*.json"))
+    ap.add_argument("--phys", action="store_true", help="physically based source and room (physaudio.py); writes to out_phys/")
+    ap.add_argument("--corner-radius", type=float, default=0.005, help="assumed contact radius of the block's edge or corner for the Hertz contact time (m)")
+    a = ap.parse_args(); OUT = f"{HERE}/out_phys" if a.phys else f"{HERE}/out"; os.makedirs(OUT, exist_ok=True); names = a.names or sorted(os.path.basename(f)[:-5] for f in glob.glob(f"{HERE}/configs/acc_*.json"))
     res = {nm: one(nm, a) for nm in names}; gain = 10 ** (a.peak_db / 20) / max(np.abs(y).max() for y, _ in res.values())
     for nm, (y, lab) in res.items():
         nz = lfilter([0.05], [1, -0.95], np.random.default_rng(1234).standard_normal(y.shape), axis=1); x = y * gain + nz / nz.std() * 10 ** (a.noise_db / 20)
-        with wave.open(f"{HERE}/out/{nm}.wav", "wb") as w:
+        with wave.open(f"{OUT}/{nm}.wav", "wb") as w:
             w.setnchannels(2); w.setsampwidth(2); w.setframerate(a.fs); w.writeframes((np.clip(x, -1, 1).T * 32767).astype("<i2").tobytes())
         print(nm, "| latest:", lab["answer_latest"], "|", " -> ".join("%s@%.2fs(az%.0f, ITD%+.2f ms, %d impacts, %.0f mNs)" % (q["place"], q["first_impact_s"], q["azimuth_deg"], q["itd_ms_right_ear_leads"], q["n_impacts"], q["impulse_mNs"]) for q in lab["accidents"]),
               "| seen in narrow view:", lab["any_accident_seen_in_narrow_view"])
     json.dump(dict(convention="robot at the origin facing +y; azimuth clockwise from straight ahead seen from above (90 = right, 270 = left); wav channel 0 = left ear",
-                   gain=float(gain), clips=[lab for _, lab in res.values()]), open(f"{HERE}/out/labels.json", "w"), indent=1)
+                   gain=float(gain), clips=[lab for _, lab in res.values()]), open(f"{OUT}/labels.json", "w"), indent=1)
 
 
 if __name__ == "__main__":

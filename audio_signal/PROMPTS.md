@@ -72,13 +72,37 @@ the same for every order. The file name gives the order: `acc_LFR` = left first,
 | `out/acc_*_verify.mp4` | whole table all the time, with the order and time printed |
 | `out/acc_*.wav`, `out/labels.json` | binaural audio; order, times, bearings, `answer_latest` |
 
+## 5. Physically based sound and a room (`physaudio/`)
+
+Prompt (after reading how a published sound simulator builds its audio):
+
+> 我觉得你可以考虑给我的simultaor加上这个
+
+`physaudio/physaudio.py` replaces the assumed mode values: finite-element modes of the object's mesh with the real
+material's stiffness, Rayleigh damping per material, Hertz contact time from the simulated impact speed, floors, tables and
+box walls as thin plates, and a shoebox room (image sources and ray tracing). Every scene's sound script takes `--phys` and
+writes to `<scene>/out_phys/`; the videos there are the `out/` videos with the new audio (video stream copied). See
+`physaudio/README.md` for how to run it and what is still assumed.
+
+| File | What it is |
+|---|---|
+| `physaudio/physaudio.py` | the sound model |
+| `physaudio/validate.py` | checks against closed-form results (sphere mode +0.7%, plate fundamental, room decay and level) |
+| `physaudio/compare.py` | first version against the new audio: spectrum, measured arrival-time difference per impact |
+| `<scene>/out_phys/` | the new audio, labels and videos |
+| `make_ablations.sh`, `ablations.json` | muted, mono and left-right-swapped copies of the test clips, and the answer expected for each (`SRC=out_phys` for the new audio) |
+
+Needs `pyroomacoustics` and `scikit-fem` (the scripts look for them in `string_world_audio/pydeps`).
+
 ## Limits
 
 - Nobody has listened to these clips yet; the levels and timbres are unchecked by ear.
-- Mode frequencies, dampings and mix weights of the floor, table, box walls and objects are assumed values. Only the
-  basketball's cavity modes follow from its radius.
-- Binaural rendering uses a rigid spherical head: no pinna, no room, so a source in front and its mirror image behind
-  sound identical.
+- In `out/`, mode frequencies, dampings and mix weights of the floor, table, box walls and objects are assumed values (only
+  the basketball's cavity modes follow from its radius). `out_phys/` derives them; what it still assumes is listed in
+  `physaudio/README.md`. Nobody has listened to either set.
+- Binaural rendering uses a rigid spherical head without a pinna. In `out/` (no room) a source in front and its mirror
+  image behind sound identical. In `out_phys/` they differ through the room's reflections only; whether a listener can use
+  that is untested.
 - Solver behaviour that shaped the scenes: a stiff body sliding on a triangle collider is braked even with friction off,
   and triangle colliders return almost no bounce, while analytic planes do. Hence the hold-then-release drops and the
   planar ramp in scene 3.

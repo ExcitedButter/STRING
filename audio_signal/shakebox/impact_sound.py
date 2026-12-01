@@ -79,7 +79,12 @@ def synth(ev, P, sh, a, n_samp, fs):
     D = a.wall_E * a.wall_h ** 3 / (12 * (1 - 0.35 ** 2)); ms = a.wall_rho * a.wall_h
     mics = [np.array(a.mic_l), np.array(a.mic_r)]; out = np.zeros((2, n_samp))
     npulse = max(2, int(round(a.tau * fs))); pulse = np.sin(np.pi * (np.arange(npulse) + 0.5) / npulse); pulse /= pulse.sum()
-    n_modes = 0
+    n_modes = 0; src1m = np.zeros(n_samp)
+    if a.phys:
+        import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "physaudio")); import physaudio as pa
+        for e in ev:                                                           # Hertz contact time of each impact: steel ball on the plastic wall, or steel on steel
+            e["tau"] = float(pa.hertz_tau(sh["part_mass_kg"] / (2 if e["wall"] == -1 else 1), sh["radius"] / (2 if e["wall"] == -1 else 1), "steel", "steel" if e["wall"] == -1 else "plastic",
+                                          e["J"] / (sh["part_mass_kg"] * 1.6)))
     for wall in range(6):
         E = [e for e in ev if e["wall"] == wall and e["J"] > 0]
         ax = wall % 3; u, wv = (ax + 1) % 3, (ax + 2) % 3; la, lb = 2 * half[u], 2 * half[wv]
@@ -95,14 +100,18 @@ def synth(ev, P, sh, a, n_samp, fs):
         for e in E:
             phi = np.sin(mm * np.pi * e["uv"][0]) * np.sin(nn * np.pi * e["uv"][1])
             s0 = int(round((e["t"] + rng.uniform(-0.5, 0.5) * a.dt_jitter) * fs))
+            if a.phys: npulse = max(2, int(round(e["tau"] * fs))); pulse = np.sin(np.pi * (np.arange(npulse) + 0.5) / npulse); pulse /= pulse.sum()
             if s0 < 0 or s0 + npulse >= n_samp: continue
             Fm[:, s0: s0 + npulse] += (phi * e["J"])[:, None] * pulse[None] * fs                   # force (N) per sample
-        w0 = 2 * np.pi * f; zeta = a.eta / 2; wd = w0 * np.sqrt(1 - zeta ** 2); T = 1 / fs
+        w0 = 2 * np.pi * f; zeta = a.eta / 2 * np.ones(len(f)); T = 1 / fs
+        if a.phys: zeta = np.minimum(pa.decay("plastic", w0) / w0, 0.9)                           # Rayleigh damping of the wall material
+        wd = w0 * np.sqrt(1 - zeta ** 2)
         vacc = np.zeros(n_samp)                                                                  # the wall's volume acceleration (m3/s2)
         for i in np.nonzero(np.abs(vol) > 1e-12)[0]:
-            ex = np.exp(-zeta * w0[i] * T)
+            ex = np.exp(-zeta[i] * w0[i] * T)
             q = lfilter([0, T * ex * np.sin(wd[i] * T) / (modal_mass * wd[i])], [1, -2 * ex * np.cos(wd[i] * T), ex * ex], Fm[i])
             vacc += vol[i] * np.gradient(np.gradient(q, T), T)
+        src1m += RHO_AIR / (2 * np.pi) * vacc
         step = np.minimum((np.arange(n_samp) / fs / (P["t"][1] - P["t"][0])).astype(int), len(P["p"]) - 1)
         centre = P["p"][step] + np.einsum("fij,j->fi", P["R"][step], nrm)
         for c, mic in enumerate(mics):
@@ -115,6 +124,9 @@ def synth(ev, P, sh, a, n_samp, fs):
         click = np.sin(2 * np.pi * (k + 0.5) / (2 * npulse)) * np.hanning(2 * npulse)
         if s0 + len(k) < n_samp:
             for c in range(2): out[c, s0: s0 + len(k)] += a.click_gain * e["J"] / sh["part_mass_kg"] * click
+    if a.phys:                                                                 # the room: the two microphones stand where a listener's ears would be
+        mid = (mics[0] + mics[1]) / 2; room = pa.Room(fs, origin=(2.6, 3.4 + mid[1], 0.0), ear=float(mics[1][0] - mics[0][0]) / 2, head_z=float(mid[2]))
+        out += room.reverb(src1m, np.array(sh["centre"]) - [mid[0], mid[1], 0], n_samp)
     return out, n_modes
 
 
@@ -134,6 +146,7 @@ def main():
     ap.add_argument("--peak-db", type=float, default=-3.0); ap.add_argument("--gain-from", default=None)
     ap.add_argument("--noise-db", type=float, default=-60.0, help="room-noise floor (dBFS RMS), same seed in every clip; <= -200 for none")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--phys", action="store_true", help="Hertz contact time per impact, Rayleigh damping of the walls, and a room (physaudio.py)")
     a = ap.parse_args()
     cfg = json.load(open(a.config)); sh = cfg["_shake"]; dt = cfg["simulation"]["dt"]
     P, com = load_run(a.run, sh)

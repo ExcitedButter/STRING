@@ -20,6 +20,18 @@ from scipy.signal import lfilter
 HERE = os.path.dirname(os.path.abspath(__file__)); FEM = "/home/ubuntu/String_World/String_World_Solver/FEM"
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "basketball"))
 from dribble_sound import ear_filter, resonator
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "physaudio"))
+_PH = {}
+
+
+def phys_setup(d, fs):
+    """--phys: the ball's FEM modes, the floor and ramp as plates, the room (physaudio.py)."""
+    if not _PH:
+        import physaudio as pa
+        p, t = pa.sphere_mesh(d["radius"])
+        _PH.update(pa=pa, ball=pa.Modal(pa.fem_modes(p, t, "rubber", tag="rubber_ball")), floor=pa.Plate("hardwood_floor"), ramp=pa.Plate("board"),
+                   room=pa.Room(fs, head_z=d["head"][2]))
+    return _PH
 
 BANKS = {"floor": dict(f=[110, 175, 260, 390, 540, 760, 1050, 1500], zeta=0.06), "ramp": dict(f=[210, 330, 470, 650, 900, 1250, 1750, 2400], zeta=0.035),
          "ball": dict(f=[700, 1100, 1700], zeta=0.08)}
@@ -56,8 +68,18 @@ def one(name, a):
     tpl = {k: template(k, a.tau, fs, nt) for k in BANKS}; ref = np.abs(tpl["floor"]).max()
     for k in tpl: tpl[k] *= ref / np.abs(tpl[k]).max()
     for e in ev:
-        src = e["J"] * (tpl[e["kind"]] + a.w_ball * tpl["ball"]); vv = np.array(e["p"]) - head; r = float(np.linalg.norm(vv)); u = vv / r; dl = {}
-        i0 = int(round(e["t"] * fs))
+        if a.phys:
+            ph = phys_setup(d, fs); pa = ph["pa"]; plate = ph[e["kind"]]; R = d["radius"]
+            tau = pa.hertz_tau(M, R, "rubber", "wood", e["J"] / (M * (1 + pa.MATERIALS["rubber"]["e"])))
+            if e["kind"] == "floor": uv = ((e["p"][0] % plate.a) / plate.a, (e["p"][1] % plate.b) / plate.b)
+            else:
+                q = np.array(e["p"]) - np.array(d["ramp_centre"]); rd = np.array(d["ramp_dir"]); uv = (0.5 + q @ rd / plate.a, 0.5 + (q[0] * rd[1] - q[1] * rd[0]) / plate.b)
+            lead = 0.002; src = pa.impact(e["J"], tau, lead, fs, int(1.2 * fs), [lambda w: plate.H(w, uv), lambda w: ph["ball"].H(w, [0, 0, -R], [0, 0, -1.0]), lambda w: pa.rigid_click(w, R, M)])
+            e["contact_ms"] = round(tau * 1000, 3); i0 = max(0, int(round((e["t"] - lead) * fs)))
+            rv = ph["room"].reverb(src, e["p"], len(src) + int(0.5 * fs), on_floor=True); k1 = min(ns, i0 + rv.shape[1]); y[:, i0:k1] += rv[:, : k1 - i0]
+        else: src = e["J"] * (tpl[e["kind"]] + a.w_ball * tpl["ball"])
+        vv = np.array(e["p"]) - head; r = float(np.linalg.norm(vv)); u = vv / r; dl = {}
+        if not a.phys: i0 = int(round(e["t"] * fs))
         for ci, (en, ear) in enumerate((("L", np.array([-1.0, 0, 0])), ("R", np.array([1.0, 0, 0])))):
             seg, dl[en] = ear_filter(np.concatenate([src, np.zeros(fs // 20)]), u, r, ear, fs); k1 = min(ns, i0 + len(seg)); y[ci, i0:k1] += seg[: k1 - i0]
         e["azimuth_deg"] = round(float(np.rad2deg(np.arctan2(vv[0], vv[1])) % 360), 1); e["distance_m"] = round(float(np.hypot(e["p"][0], e["p"][1])), 3)
@@ -87,18 +109,19 @@ def main():
     ap.add_argument("--tau", type=float, default=1.5e-3, help="contact time of the rubber ball (s)"); ap.add_argument("--v-thresh", type=float, default=0.02)
     ap.add_argument("--v-min", type=float, default=0.15, help="impacts with a smaller velocity jump are not sounded (m/s)"); ap.add_argument("--merge", type=float, default=0.006)
     ap.add_argument("--w-ball", type=float, default=0.8); ap.add_argument("--peak-db", type=float, default=-3.0); ap.add_argument("--noise-db", type=float, default=-60.0)
-    a = ap.parse_args()
+    ap.add_argument("--phys", action="store_true", help="physically based source and room (physaudio.py); writes to out_phys/")
+    a = ap.parse_args(); OUT = f"{HERE}/out_phys" if a.phys else f"{HERE}/out"; os.makedirs(OUT, exist_ok=True)
     names = a.names or sorted(os.path.basename(f)[:-5] for f in glob.glob(f"{HERE}/configs/drop_*_s*.json"))
     res = {nm: one(nm, a) for nm in names}; gain = 10 ** (a.peak_db / 20) / max(np.abs(y).max() for y, _ in res.values())   # one gain for the set
     for nm, (y, lab) in res.items():
         nz = lfilter([0.05], [1, -0.95], np.random.default_rng(1234).standard_normal(y.shape), axis=1); x = y * gain + nz / nz.std() * 10 ** (a.noise_db / 20)
-        with wave.open(f"{HERE}/out/{nm}.wav", "wb") as w:
+        with wave.open(f"{OUT}/{nm}.wav", "wb") as w:
             w.setnchannels(2); w.setsampwidth(2); w.setframerate(a.fs); w.writeframes((np.clip(x, -1, 1).T * 32767).astype("<i2").tobytes())
         print(nm, "| last seen %.2f s, first impact %.2f s, hidden after: %s" % (lab["ball_last_in_camera_view_s"] or -1, lab["first_impact_s"] or -1, lab["hidden_from_first_impact_on"]),
               "| impacts:", " ".join("%s@%.2fs(az%.0f,%.2fm,ITD%+.2f)" % (e["kind"][0], e["t"], e["azimuth_deg"], e["distance_m"], e["itd_ms_right_ear_leads"]) for e in lab["impacts"]),
               "| end az %.0f, %.2f m" % (lab["end_azimuth_deg"], lab["end_distance_m"]))
-    json.dump(dict(convention="robot at the origin facing +y; azimuth clockwise from straight ahead seen from above (90 = right, 270 = left); wav channel 0 = left ear",
-                   gain=float(gain), clips=[lab for _, lab in res.values()]), open(f"{HERE}/out/labels.json", "w"), indent=1)
+    json.dump(dict(synthesis="physaudio: FEM modes, Rayleigh damping, Hertz contact, plate floors, shoebox room" if a.phys else "assumed modal banks, free field", convention="robot at the origin facing +y; azimuth clockwise from straight ahead seen from above (90 = right, 270 = left); wav channel 0 = left ear",
+                   gain=float(gain), clips=[lab for _, lab in res.values()]), open(f"{OUT}/labels.json", "w"), indent=1)
 
 
 if __name__ == "__main__":

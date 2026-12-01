@@ -26,6 +26,7 @@ from scipy.interpolate import CubicSpline
 
 HERE = os.path.dirname(os.path.abspath(__file__)); FEM = "/home/ubuntu/String_World/String_World_Solver/FEM"
 C_AIR, HEAD_A = 343.0, 0.0875
+PH = {}
 
 
 def resonator(x, f, zeta, fs):
@@ -52,7 +53,8 @@ def source(d, dt, Ff, Fh, a, fs):
     fc = np.array([2.0816, 3.3421, 4.4934, 5.9404]) * C_AIR / (2 * np.pi * d["radius"])       # cavity modes
     def part(f, floor):
         df = np.gradient(f, 1 / fs)
-        thump = sum(resonator(f, fm, a.floor_zeta, fs) * (2 * np.pi * fm) ** 2 for fm in a.floor_modes) / len(a.floor_modes) if floor else 0 * f
+        if floor and a.phys: thump = PH["pa"].drive(f, fs, [lambda w: PH["floor"].H(w, (0.37, 0.41))])       # hardwood plate driven by the simulated force
+        else: thump = sum(resonator(f, fm, a.floor_zeta, fs) * (2 * np.pi * fm) ** 2 for fm in a.floor_modes) / len(a.floor_modes) if floor else 0 * f
         ring = sum(resonator(df, fq, a.cavity_zeta, fs) * (2 * np.pi * fq) / (i + 1) for i, fq in enumerate(fc))
         onset = np.maximum(df, 0)                                              # the loading edge of each contact
         bb, ab = butter(2, [800 / (fs / 2), (6000 if floor else 2500) / (fs / 2)], btype="band")
@@ -86,8 +88,14 @@ def main():
     ap.add_argument("--cavity-zeta", type=float, default=0.012)
     ap.add_argument("--w-ring", type=float, default=1.0); ap.add_argument("--w-slap", type=float, default=1.0)
     ap.add_argument("--peak-db", type=float, default=-3.0); ap.add_argument("--noise-db", type=float, default=-60.0); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--phys", action="store_true", help="floor = hardwood plate (physaudio.py) and a room; the ball's ring and slap stay as before. Default prefix out_phys/")
+    ap.add_argument("--room", type=float, nargs=3, default=[9.0, 7.0, 3.5]); ap.add_argument("--rt60", type=float, default=0.6)
     a = ap.parse_args()
     d, dt, com, Ff, Fh = load(a.name); fs = a.fs
+    if a.phys:
+        import sys; sys.path.insert(0, os.path.join(os.path.dirname(HERE), "physaudio")); import physaudio as pa
+        PH.update(pa=pa, floor=pa.Plate("hardwood_floor"), room=pa.Room(fs, dims=tuple(a.room), origin=(a.room[0] / 2 - 0.3, a.room[1] - 2.7, 0.0), rt60=a.rt60, head_z=d["ear_height"]))
+        os.makedirs(f"{HERE}/out_phys", exist_ok=True)
     ts, s_floor, s_hand, info = source(d, dt, Ff, Fh, a, fs); ns = len(ts)
     spot0 = np.array(d["spot"]); az0 = d["azimuth_deg"]; dist = a.distance or d["distance_m"]
     off = com - spot0; off[:, 2] = com[:, 2]                                   # ball relative to its nominal spot; z absolute
@@ -97,7 +105,7 @@ def main():
         if not len(idx): return []
         cut = np.nonzero(np.diff(idx) > 20)[0]; return [(g[0], g[-1]) for g in np.split(idx, cut + 1)]
     ev = [("floor", g) for g in groups(Ff)] + [("hand", g) for g in groups(Fh)]
-    prefix = a.out_prefix or f"{HERE}/out/{a.name}"; ears = {"L": np.array([-1.0, 0, 0]), "R": np.array([1.0, 0, 0])}; head = np.array([0, 0, d["ear_height"]])
+    prefix = a.out_prefix or (f"{HERE}/out_phys/{a.name}" if a.phys else f"{HERE}/out/{a.name}"); ears = {"L": np.array([-1.0, 0, 0]), "R": np.array([1.0, 0, 0])}; head = np.array([0, 0, d["ear_height"]])
     out = {}; labels = []
     for az in a.azimuths:
         phi = np.deg2rad(az - az0); c, s = np.cos(phi), np.sin(phi)            # rotate the dribble clockwise about the listener
@@ -115,6 +123,8 @@ def main():
                 yy, dl[e] = ear_filter(seg, u, r, ears[e], fs); y[ci] += yy
             if kind == "floor":
                 cues.append(dict(t=float(ic * dt), azimuth=float(np.rad2deg(np.arctan2(v[0], v[1])) % 360), range_m=r, itd_ms=float((dl["L"] - dl["R"]) * 1000)))
+        if a.phys:                                                              # the room's answer, from the floor contact and from the hand's height
+            y += PH["room"].reverb(s_floor, spot, ns, on_floor=True) + PH["room"].reverb(s_hand, spot + [0, 0, 1.0], ns)
         out[az] = y
         rms = np.sqrt((y ** 2).mean(1)); ild = float(20 * np.log10(rms[1] / rms[0]))
         side = "directly behind" if abs(az - 180) < 1e-6 else ("behind, to the right" if az < 180 else "behind, to the left")
@@ -129,7 +139,7 @@ def main():
             nz = lfilter([0.05], [1, -0.95], np.random.default_rng(1234).standard_normal((2, ns)), axis=1); x = x + nz / nz.std() * 10 ** (a.noise_db / 20)
         with wave.open(f"{prefix}_az{int(round(az)):03d}.wav", "wb") as w:
             w.setnchannels(2); w.setsampwidth(2); w.setframerate(fs); w.writeframes((np.clip(x, -1, 1).T * 32767).astype("<i2").tobytes())
-    json.dump(dict(run=a.name, convention="azimuth clockwise from straight ahead, seen from above; channel 0 = left ear", head_radius_m=HEAD_A,
+    json.dump(dict(run=a.name, synthesis="hardwood plate floor + shoebox room %s m, RT60 %.1f s" % (a.room, a.rt60) if a.phys else "assumed floor modes, free field", convention="azimuth clockwise from straight ahead, seen from above; channel 0 = left ear", head_radius_m=HEAD_A,
                    source=info, gain=float(gain), clips=labels), open(f"{prefix}_labels.json", "w"), indent=1)
     print(info)
     for l in labels: print(l["file"], l["answer"], "ITD %.3f ms" % l["itd_ms_right_ear_leads"], "ILD %.2f dB" % l["ild_db_right_minus_left"], "bounces", l["n_floor_bounces"])
