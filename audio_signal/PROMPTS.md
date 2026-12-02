@@ -94,6 +94,42 @@ writes to `<scene>/out_phys/`; the videos there are the `out/` videos with the n
 
 Needs `pyroomacoustics` and `scikit-fem` (the scripts look for them in `string_world_audio/pydeps`).
 
+## 6. The robot body (`robot/`, every scene's `out_robot/`)
+
+Prompt:
+
+> 我觉得需要给这些video task加上机器人本体 either whole body or 机械臂
+
+Every scene is rendered again with the robot in it: two I2RT YAM arms with Sharpa Wave hands, the robot model in
+`String_World_Solver/FEM/asset/robot/yam_sharpa`. `robot/robotviz.py` builds it with the solver's own loader and solves its
+joints with the solver's IK (`tool/ik/yam_kin.py`) so that the palm follows the motion each scene already scripts (the carrier
+block, the box pose, the hand pad). The renderers take `--robot`; `robot/render_all.sh` writes `<scene>/out_robot/` with the
+`out_phys/` audio, and `robot/ik_report.txt` gives the worst palm tracking error per clip (at most 0.25 cm).
+
+The robot is drawn, not simulated: it is not a collision body in the solver, so the objects move and sound exactly as before,
+and the fingers do not hold anything by contact. Test clips that must be identical are still rendered once and shared.
+
+## 7. The ball slips toward the robot (`selfdrop/`)
+
+Prompt:
+
+> 我觉得这个丢box有点故意了 你应该是机器人在做实验 不小心往自己这一测掉了
+
+This replaces scene 3 on the demo page (`tabledrop/` is kept). The robot cups a ball from its far side and draws it back
+toward itself at 0.5 m/s; the ball slips out of the hand (the hand does not open), clears the near edge of the table and drops
+to the floor at the robot's feet, below the head camera's picture. A low sloping board there, never in view, sends it to the
+robot's left, its right, or forward under the table. A 12 cm panel under the table's near edge keeps the floor under the table
+hidden. Three seeds per direction; the nine head-camera videos are the same frames, and the ball is out of the picture from
+before its first landing on in every run.
+
+| File | What it is |
+|---|---|
+| `selfdrop/gen_drop.py`, `run_set.sh` | scene generator and solver runs |
+| `selfdrop/drop_sound.py` | sound (`--phys` for the physically based model) and labels, including whether the ball is ever in view |
+| `selfdrop/render_scene.py`, `render_set.sh`, `render_norobot.sh` | renders with and without the robot |
+| `selfdrop/out_robot/` | with the robot and the physically based audio |
+| `selfdrop/out_phys/`, `selfdrop/out/` | without the robot, with the physically based and the first version's audio |
+
 ## Limits
 
 - Nobody has listened to these clips yet; the levels and timbres are unchecked by ear.
