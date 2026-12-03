@@ -1,6 +1,6 @@
 # Four-part String_World workspace
 
-This repository has four main folders:
+This repository has four main folders, plus `Bimanual_Tasks/` with the code of the bimanual robot tasks:
 
 | Folder | Contents |
 |---|---|
@@ -8,6 +8,7 @@ This repository has four main folders:
 | [String_World_Solver](String_World_Solver/README.md) | Full original `ExcitedButter/String_World` solver source, with provenance checksums |
 | [Rendering](Rendering/README.md) | Lab/Pretty source snapshots and portable replay renderers |
 | [Objects](Objects/README.md) | Seven final objects, saved states, models/materials, Events and one JSON file per Schema |
+| [Bimanual_Tasks](Bimanual_Tasks/README.md) | Code of the 15 bimanual tasks (YAM arms + Sharpa hands, FEM contact, force-controlled fingertips), solver patches and the Lab render pipeline; outputs stay outside the repository |
 
 ## Get the source
 
