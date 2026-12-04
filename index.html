@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>STRING</title>
+<meta name="description" content="STRING is a schema-thinking robot agent that rehearses dexterous tasks in STRING World, a multiphysics simulator built from scratch, and performs them on a real robot from one human demonstration.">
+<style>
+/* Layout: a plain project page. One 1200px column on white, one sans family, hairline neutral rules; the rope red of
+   the STRING logo is the only accent (STRING World, the headline numbers, the hardest subgoal). Single light theme by choice. */
+:root{
+  --paper:#FFFFFF;
+  --ink:#17191C;
+  --sub:#5E6470;
+  --rule:#E1E3E8;
+  --accent:#D6282C;  /* the logo's rope red */
+  --wash:#F5F6F8;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:var(--sans);  /* headings share the body family */
+  --mono:var(--sans);   /* numbers too, with tabular figures */
+  --code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+img,video{max-width:100%}
+.in{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.brand img{height:26px;width:auto;display:block}
+.mark{font:700 15px/1 var(--sans);letter-spacing:.3em;padding-bottom:7px;border-bottom:2px solid var(--ink)}
+.nav{display:flex;gap:22px;overflow-x:auto;min-width:0;scrollbar-width:none}
+.nav a{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sub);text-decoration:none;white-space:nowrap;padding-block:6px}
+.nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero .in{padding-block:56px 36px;display:grid;gap:26px}
+.eyebrow{margin:0;font:500 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.mast{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px 48px;align-items:end}
+.mast .side{display:grid;gap:14px;align-content:end;padding:4px 0 10px 40px;border-left:1px solid var(--rule);min-width:0}
+.mast .side .claim{font-size:clamp(1.25rem,2.1vw,1.75rem);max-width:28ch}
+.meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding-top:20px;border-top:1px solid var(--ink)}
+.meta .links{margin-top:0}
+h1{margin:0;font:700 clamp(4rem,10.5vw,8.6rem)/.88 var(--serif);letter-spacing:-.02em;display:flex;align-items:center;gap:.16em}
+h1 img{height:.86em;width:auto;flex:none;display:block}
+@media (max-width:900px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .mast .side{padding:0;border-left:0}
+}
+.label img{height:28px;width:auto;display:block;flex:none;margin-right:-6px}
+.claim{margin:0;max-width:24ch;font:400 clamp(1.45rem,3vw,2.25rem)/1.18 var(--serif);text-wrap:balance}
+.motto{margin:4px 0 0;font:600 clamp(1.1rem,2vw,1.4rem)/1.2 var(--serif);font-style:italic}
+.facts{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;font:400 12px/1.4 var(--mono);color:var(--sub)}
+.facts li:not(:last-child)::after{content:"·";margin:0 10px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--ink);font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;background:none;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.off{border-color:var(--rule);color:var(--sub);cursor:default}
+.btn.off:hover{background:none;color:var(--sub)}
+.btn small{font-size:10px;letter-spacing:.08em;color:var(--accent)}
+
+/* film */
+.film{margin:0;display:grid;gap:10px}
+.screen{position:relative;aspect-ratio:16/9;max-width:100%;border:1px solid var(--rule);background:var(--ink);overflow:hidden}
+.screen img,.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.screen video{object-fit:contain;background:var(--ink)}
+.play{position:absolute;left:24px;bottom:24px;display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;cursor:pointer;font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.play b{display:grid;place-items:center;width:64px;height:64px;background:var(--accent)}
+.play b::before{content:"";border-left:16px solid var(--paper);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.play span{background:var(--paper);padding:8px 10px}
+.screen.empty{background:var(--wash) repeating-linear-gradient(135deg,transparent 0 11px,var(--rule) 11px 12px)}
+.screen .msg{position:absolute;inset:auto 0 0 0;padding:22px 24px;display:grid;gap:6px}
+.screen .msg b{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+.screen .msg span{font:600 22px/1.2 var(--serif)}
+.cap{margin:0;font:400 12px/1.5 var(--mono);color:var(--sub)}
+.cap b{font-weight:500;color:var(--ink);margin-right:10px;letter-spacing:.06em}
+
+/* headline numbers */
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink);margin-top:44px}
+.num{padding:22px 24px 4px 0;display:grid;gap:8px;align-content:start;min-width:0}
+.num+.num{padding-left:24px;border-left:1px solid var(--rule)}
+.num p{margin:0}
+.num .v{font:400 clamp(2.4rem,5vw,3.6rem)/1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.num .v small{font-size:.45em;margin-left:2px;color:var(--accent)}
+.num .v.hot{color:var(--accent)}
+.num .v .vs{font-size:.42em;color:var(--sub);margin:0 .35em;letter-spacing:0}
+.num .d{font-size:14.5px;line-height:1.45;color:var(--sub);max-width:34ch}
+
+/* sections */
+.sec .in{padding-block:96px 0;display:grid;gap:28px}
+.label{display:flex;align-items:center;gap:16px;margin:0;font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--sub)}
+.label::after{content:"";flex:1;border-top:1px solid var(--rule)}
+.label b{color:var(--ink);font-weight:500}
+h2{margin:0;font:700 clamp(2rem,4.6vw,3.4rem)/1.04 var(--serif);letter-spacing:-.01em;max-width:20ch;text-wrap:balance}
+h3{margin:0;font:700 clamp(1.4rem,2.6vw,1.9rem)/1.12 var(--serif);text-wrap:balance}
+.lead{margin:0;max-width:64ch;font-size:17.5px;line-height:1.6}
+.body{margin:0;max-width:64ch;color:var(--sub)}
+.sec .in,.sub,.hero .in{grid-template-columns:minmax(0,1fr)}
+.sub{display:grid;gap:18px;margin-top:36px}
+.sub>.label{margin-bottom:4px}
+.note{margin:0;max-width:96ch;font:400 11.5px/1.6 var(--mono);color:var(--sub)}
+.ph-tag{display:inline-block;font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);padding:4px 6px}
+
+/* four simulators */
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.four figure{margin:0;display:grid;gap:10px;min-width:0;align-content:start}
+.frame{position:relative;aspect-ratio:16/10;max-width:100%;border:1px solid var(--rule);background:var(--wash);overflow:hidden}
+.frame video,.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.frame.empty{background:var(--wash) repeating-linear-gradient(135deg,transparent 0 9px,var(--rule) 9px 10px)}
+.frame.empty span{position:absolute;left:12px;bottom:12px;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sub);background:var(--wash);padding:5px 6px}
+.ours .frame{border:2px solid var(--accent)}
+.four figcaption{display:grid;gap:4px}
+.four figcaption b{font:700 19px/1.15 var(--sans)}
+.four .ours figcaption b{color:var(--accent)}
+.four figcaption span{font:400 11.5px/1.45 var(--mono);color:var(--sub)}
+
+/* coverage table */
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}
+.cov{min-width:780px}
+.cov th,.cov td{padding:12px 8px;border-bottom:1px solid var(--rule);text-align:center;vertical-align:middle}
+.cov thead th{font:400 11px/1.35 var(--mono);color:var(--sub);vertical-align:bottom;letter-spacing:.02em}
+.cov thead tr.grp th{border-bottom:1px solid var(--ink);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding-bottom:8px}
+.cov thead tr.grp th.gap{border-bottom-color:transparent}
+.cov tbody th{text-align:left;font:400 17px/1.2 var(--sans);white-space:nowrap;padding-left:0}
+.cov tr.ours th{color:var(--accent);font-weight:700}
+.cov tr.ours td,.cov tr.ours th{border-bottom:1px solid var(--ink)}
+.mk{display:inline-block;width:14px;height:14px;vertical-align:middle}
+.mk.y{background:var(--ink)}
+.mk.p{border:1.5px solid var(--ink);background:linear-gradient(to bottom,transparent 50%,var(--ink) 50%)}
+.mk.n{width:14px;height:0;border-top:1.5px solid var(--rule)}
+.ours .mk.y{background:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding:0;list-style:none;font:400 11.5px/1 var(--mono);color:var(--sub)}
+.legend li{display:flex;align-items:center;gap:8px}
+
+/* solvers */
+.solvers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.solver{border:1px solid var(--rule);display:grid;grid-template-rows:auto 1fr;min-width:0;background:var(--paper)}
+.sv{aspect-ratio:16/10;max-width:100%;background:var(--wash);border-bottom:1px solid var(--rule);overflow:hidden}
+.sv video{display:block;width:100%;height:100%;object-fit:cover}
+.sb{padding:16px 18px 18px;display:grid;gap:8px;align-content:start}
+.sb p{margin:0}
+.kind{font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.solver h4{margin:2px 0 0;font:700 26px/1.1 var(--serif)}
+.how{font-size:14px;line-height:1.45;color:var(--sub)}
+.stats{margin:10px 0 0;padding-top:12px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:12px 26px}
+.stats div{display:grid;gap:4px}
+.stats dt{order:2;font:400 10.5px/1.2 var(--mono);color:var(--sub);letter-spacing:.04em}
+.stats dd{order:1;margin:0;font:400 24px/1 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats dd small{font-size:13px;color:var(--accent);margin-left:3px}
+.stats .ms dd{color:var(--ink)}
+
+/* observables */
+.obs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.obs div{padding:18px 22px 0 0;min-width:0}
+.obs div+div{padding-left:22px;border-left:1px solid var(--rule)}
+.obs b{display:block;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.obs p{margin:0;font-size:15px;color:var(--sub)}
+
+/* more scenes */
+.more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px}
+.more figure{margin:0;display:grid;gap:8px;min-width:0}
+.more video{display:block;width:100%;aspect-ratio:16/10;max-width:100%;object-fit:cover;border:1px solid var(--rule);background:var(--wash)}
+.more figcaption{display:grid;gap:2px}
+.more figcaption b{font:600 14px/1.25 var(--sans)}
+.more figcaption span{font:400 11px/1.3 var(--mono);color:var(--sub)}
+
+/* agent steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:0;list-style:none;border-top:1px solid var(--ink)}
+.steps li{padding:18px 18px 0 0;display:grid;gap:12px;align-content:start;min-width:0}
+.steps li+li{padding-left:18px;border-left:1px solid var(--rule)}
+.steps .n{font:500 12px/1 var(--mono);letter-spacing:.14em;color:var(--accent)}
+.steps h4{margin:0;font:700 23px/1.12 var(--serif)}
+.steps video{display:block;width:100%;aspect-ratio:16/10;max-width:100%;object-fit:cover;border:1px solid var(--rule);background:var(--wash)}
+.steps p{margin:0;font-size:14.5px;line-height:1.5;color:var(--sub)}
+.steps .cap{font-size:11px}
+
+/* schema */
+.schema{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px;align-items:start}
+.schema .txt{display:grid;gap:16px}
+.schema .txt p{margin:0}
+.tuple{font:400 15px/1.5 var(--mono);padding:14px 16px;border:1px solid var(--rule);background:var(--wash)}
+.tuple em{font-style:normal;color:var(--accent)}
+.ladder{margin:0;padding:0;list-style:none;display:grid;gap:0;border:1px solid var(--ink)}
+.ladder li{display:grid;grid-template-columns:72px minmax(0,1fr);border-top:1px solid var(--rule)}
+.ladder li:first-child{border-top:0}
+.ladder .lv{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sub);padding:16px 0 0 14px}
+.ladder div{padding:14px 16px 14px 0}
+.ladder b{display:block;font:700 19px/1.2 var(--serif)}
+.ladder span{display:block;font-size:14px;color:var(--sub);margin-top:3px}
+.ladder li.top{background:var(--ink);color:var(--paper)}
+.ladder li.top .lv,.ladder li.top span{color:var(--rule)}
+
+/* poses */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink)}
+.trio div{padding:18px 22px 0 0;display:grid;gap:8px;align-content:start;min-width:0}
+.trio div+div{padding-left:22px;border-left:1px solid var(--rule)}
+.trio .v{font:400 clamp(1.8rem,3.6vw,2.6rem)/1 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.trio .v .ar{color:var(--accent);margin:0 .2em}
+.trio p{margin:0;font-size:14.5px;color:var(--sub);max-width:36ch}
+.poses video{display:block;width:100%;aspect-ratio:1280/444;max-width:100%;border:1px solid var(--rule);background:var(--ink)}
+.posetimes{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
+.posetimes div{padding:12px 0;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.posetimes div+div{padding-left:22px;border-left:1px solid var(--rule)}
+.posetimes div:first-child{padding-right:22px}
+.posetimes b{font:600 17px/1 var(--sans)}
+.posetimes span{font:400 18px/1 var(--mono);font-variant-numeric:tabular-nums}
+
+/* ten tasks */
+.colhead{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;border-bottom:1px solid var(--ink);padding-bottom:10px}
+.colhead div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.colhead span{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.tasks{display:grid}
+.task{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding-block:26px;border-bottom:1px solid var(--rule)}
+.tmeta{display:grid;gap:8px;align-content:start;min-width:0}
+.tmeta p{margin:0}
+.tidx{font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--sub)}
+.task h3{font-size:24px}
+.tsucc{display:flex;align-items:baseline;gap:2px;font-family:var(--mono)}
+.tsucc span{font-size:46px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tsucc small{font-size:18px;color:var(--sub)}
+.tsucc em{font-style:normal;font-size:12px;color:var(--sub);margin-left:auto}
+.tbar{height:2px;background:var(--rule);position:relative}
+.tbar i{position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--ink)}
+.tmodel{font:400 11.5px/1.4 var(--mono);color:var(--sub)}
+.subs{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:s}
+.subs li{display:grid;grid-template-columns:minmax(0,1fr) 44px 30px;gap:8px;align-items:center;font:400 11.5px/1.3 var(--mono);color:var(--sub);counter-increment:s}
+.subs li span::before{content:counter(s) "  ";white-space:pre;color:var(--rule)}
+.subs li i{height:2px;background:linear-gradient(to right,var(--sub) var(--p),var(--rule) var(--p))}
+.subs li b{font-weight:500;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.subs li.hard,.subs li.hard b{color:var(--accent)}
+.subs li.hard i{background:linear-gradient(to right,var(--accent) var(--p),var(--rule) var(--p))}
+.tclips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.tclips figure{margin:0;min-width:0;display:grid;gap:6px;align-content:start}
+.film,.res figure,.paper>*{min-width:0}
+.tclips figcaption{display:none;font:500 10.5px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sub)}
+.tclips video{display:block;width:100%;aspect-ratio:624/350;max-width:100%;object-fit:cover;border:1px solid var(--rule);background:var(--ink)}
+
+/* results */
+.res{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:start}
+.res figure{margin:0;display:grid;gap:12px;min-width:0}
+.tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:right;font:400 13.5px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.tbl thead th{font-size:10.5px;letter-spacing:.06em;color:var(--sub);vertical-align:bottom;border-bottom:1px solid var(--ink);line-height:1.35}
+.tbl tbody th{text-align:left;font:400 14.5px/1.25 var(--sans);padding-left:0}
+.tbl td.us{color:var(--accent);font-weight:500}
+.tbl thead th.us{color:var(--accent)}
+.tbl td.tm{color:var(--sub)}
+.tbl tfoot th,.tbl tfoot td{border-top:1px solid var(--ink);border-bottom:0;font-weight:500}
+.tbl tfoot th{text-align:left;font:600 14.5px/1.2 var(--sans);padding-left:0}
+.tbl caption{caption-side:top;text-align:left;padding-bottom:12px}
+.tbl caption b{display:block;font:700 22px/1.2 var(--serif);margin-bottom:4px}
+.tbl caption span{font-size:14px;color:var(--sub)}
+.tbl.real{min-width:600px}
+.tbl.pol{min-width:420px}
+
+/* paper + cite */
+.paper{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:start}
+.ptitle{margin:0;font:600 clamp(1.4rem,2.6vw,2rem)/1.2 var(--serif);text-wrap:balance}
+.authors{margin:0;color:var(--sub)}
+.bib{position:relative;border:1px solid var(--rule);background:var(--wash);min-width:0}
+.bib pre{margin:0;padding:18px 18px 18px;overflow-x:auto;font:400 12.5px/1.6 var(--mono)}
+.bib .btn{position:absolute;top:10px;right:10px;padding:7px 10px;font-size:11px;background:var(--paper)}
+.bib .btn:hover{background:var(--ink)}
+footer .in{padding-block:96px 48px}
+footer p{margin:0;padding-top:16px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font:400 11px/1.5 var(--mono);letter-spacing:.08em;color:var(--sub)}
+
+/* heads: title left, text right, so a wide screen is not half empty */
+.shead{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:24px 64px;align-items:end}
+.shead h2{max-width:15ch}
+.shead .lead{padding:4px 0 6px 32px;border-left:1px solid var(--rule)}
+.shd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 64px;align-items:start}
+.shd .txt{display:grid;gap:12px;min-width:0}
+/* tiles from the film */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px}
+.tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rowlab{margin:6px 0 -8px;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+.cell{margin:0;display:grid;gap:8px;min-width:0;align-content:start}
+.cell .fr{position:relative;aspect-ratio:16/9;max-width:100%;border:1px solid var(--rule);background:var(--wash);overflow:hidden}
+.cell .fr video{display:block;width:100%;height:100%;object-fit:cover}
+.cell .tag{position:absolute;left:10px;top:10px;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--paper);color:var(--ink);padding:5px 7px}
+.cell figcaption{display:flex;justify-content:space-between;gap:12px;font:400 12px/1.4 var(--mono);color:var(--sub)}
+.cell figcaption span+span{color:var(--ink);text-align:right}
+.cell.ours .fr{border:2px solid var(--accent)}
+.cell.ours .tag{background:var(--accent);color:var(--paper)}
+.cell.bad .tag{background:var(--ink);color:var(--paper)}
+.cell.dark .fr{background:var(--ink);border-color:var(--ink)}
+.cell.dark .fr video{object-fit:contain}
+@media (max-width:980px){.tiles,.tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.shead,.shd{grid-template-columns:minmax(0,1fr)}.shead .lead{padding:0;border-left:0}.shead h2{max-width:20ch}}
+@media (max-width:560px){.tiles,.tiles.t4,.tiles.t2{grid-template-columns:minmax(0,1fr)}}
+
+/* v12: one film shot per chapter, text beside it */
+.chap{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;align-items:start;padding-block:26px;border-top:1px solid var(--rule)}
+.chap:first-of-type{border-top:1px solid var(--ink)}
+.shot{position:relative;aspect-ratio:16/9;max-width:100%;border:1px solid var(--ink);background:var(--ink);overflow:hidden}
+.shot video{display:block;width:100%;height:100%;object-fit:cover}
+.ctext{display:grid;gap:10px;align-content:start;min-width:0}
+.ctext p{margin:0}
+.ctext h4{margin:0;font:700 25px/1.12 var(--serif);text-wrap:balance}
+.ctext .svn{font:600 15px/1.3 var(--sans)}
+.ctext .eq{font:500 10.5px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.ctext .how{font-size:14.5px;line-height:1.5;color:var(--sub)}
+.wide{display:grid;gap:12px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 0;margin:0;padding:0;list-style:none;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.flow li{display:flex;align-items:center}
+.flow li:not(:last-child)::after{content:"\2192";color:var(--accent);margin:0 12px}
+.fitgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;align-items:start}
+.props{width:100%}
+.props th,.props td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:right;font:400 14px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.props thead th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);border-bottom:1px solid var(--ink)}
+.props tbody th{text-align:left;padding-left:0;font:400 14px/1.2 var(--mono)}
+.props td.v{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.props tr.kept th,.props tr.kept td{color:var(--accent);font-weight:500}
+.fitted{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ink)}
+.fitted div{padding:12px 14px;display:grid;gap:6px;border-top:1px solid var(--rule)}
+.fitted div:nth-child(-n+2){border-top:0}
+.fitted div:nth-child(even){border-left:1px solid var(--rule)}
+.fitted b{font:500 10.5px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sub)}
+.fitted span{font:400 22px/1 var(--mono);font-variant-numeric:tabular-nums}
+.fitted .hd{grid-column:1/-1;background:var(--ink);color:var(--paper);font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;border-top:0}
+.tally{margin:0;font:500 11px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+@media (max-width:980px){.chap,.fitgrid{grid-template-columns:minmax(0,1fr)}}
+
+@media (max-width:980px){
+  .four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .solvers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .more{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
+  .steps li:nth-child(3){padding-left:0;border-left:0}
+  .schema,.res,.paper{grid-template-columns:minmax(0,1fr)}
+  .task,.colhead{grid-template-columns:200px minmax(0,1fr);gap:20px}
+}
+@media (max-width:720px){
+  .nums,.obs,.trio{grid-template-columns:minmax(0,1fr)}
+  .num+.num,.obs div+div,.trio div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+  .num,.obs div,.trio div{padding-bottom:18px}
+  .colhead{display:none}
+  .task{grid-template-columns:minmax(0,1fr)}
+  .tclips figcaption{display:block}
+  .nav{gap:16px}
+}
+@media (max-width:560px){
+  .solvers,.four{grid-template-columns:minmax(0,1fr)}
+  .more{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .steps li+li{padding-left:0;border-left:0}
+  .tclips{grid-template-columns:minmax(0,1fr)}
+  .posetimes{grid-template-columns:minmax(0,1fr)}
+  .posetimes div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+  .posetimes div:first-child{padding-right:0}
+  .play{left:14px;bottom:14px}
+  .play b{width:52px;height:52px}
+  .top .in{flex-wrap:wrap;row-gap:10px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* academic pass: centred title block, authors, abstract; labels in plain sentence case */
+.hero .in{padding-block:40px 28px;justify-items:center;text-align:center;gap:12px}
+.hlogo{height:.82em;width:auto;display:block;flex:none}
+.hero h1{display:grid;justify-items:center;gap:10px;margin:0}
+.hero h1 .nm{display:flex;align-items:center;gap:.16em;font:700 clamp(3rem,7vw,5rem)/.9 var(--serif);letter-spacing:-.02em}
+.hero h1 .tl{max-width:34ch;font:600 clamp(1.35rem,2.6vw,2.05rem)/1.22 var(--serif);text-wrap:balance}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.alist{margin:4px 0 0;max-width:62rem;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;font:400 clamp(1.05rem,1.6vw,1.25rem)/1.45 var(--serif)}
+.alist span{white-space:nowrap}
+.alist sup,.aff sup,.contrib sup{font-size:.62em;margin-left:1px;line-height:0}
+.aff{margin:0;max-width:62rem;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;font-size:15px;color:var(--sub)}
+.aff sup{margin:0 2px 0 0}
+.logos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 30px;margin:4px 0 0;max-width:66rem}
+.logos img{height:34px;width:auto;max-width:100%;display:block}
+.logos .lg-ucla{height:26px}.logos .lg-umich{height:30px}.logos .lg-usc{height:31px}.logos .lg-stanford{height:25px}
+@media (max-width:700px){.logos{gap:14px 26px}.logos img{height:26px}.logos .lg-umich{height:22px}.logos .lg-usc{height:20px}.logos .lg-ucla,.logos .lg-stanford{height:24px}}
+.contrib{margin:0;display:flex;gap:20px;font-size:13.5px;color:var(--sub)}
+.contrib sup{margin:0 2px 0 0}
+.hero .links{justify-content:center;margin-top:4px}
+.btn{border-radius:999px;padding:10px 20px;font:500 14px/1 var(--sans);letter-spacing:0;text-transform:none;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.btn.off{background:none}
+.btn small{font-size:11px;letter-spacing:0;color:var(--sub)}
+.bib .btn{padding:7px 14px;font-size:12.5px}
+.abs .in{padding-block:72px 0;justify-items:center}
+.abs h2{max-width:none;font-size:clamp(1.6rem,2.6vw,2.1rem);text-align:center}
+.abs p{margin:0;max-width:72ch;font:400 1.125rem/1.65 var(--serif);text-align:justify;hyphens:auto}
+@media (max-width:700px){.abs p{text-align:left;hyphens:manual}}
+.label{font:400 italic 1.2rem/1.2 var(--serif);letter-spacing:0;text-transform:none;color:var(--sub)}
+.label b{font-style:normal;font-weight:700;color:var(--ink);margin-right:.15em}
+.nav a{font:500 13.5px/1 var(--sans);letter-spacing:0;text-transform:none}
+.cap,.note,.legend,.cov thead th,.four figcaption span,.more figcaption span,.cell figcaption,.tmodel,.subs li,footer p{font-family:var(--sans);letter-spacing:0}
+.cap,.cell figcaption{font-size:13.5px}
+.note{font-size:13px;line-height:1.55}
+.four figcaption span,.more figcaption span,.tmodel,.subs li,.legend,.cov thead th{font-size:12.5px}
+.play,.screen .msg b,.colhead span,.tclips figcaption,.obs b,.flow,.fitted b,.fitted .hd,.tally,.rowlab,.ladder .lv,.ctext .eq,.cell .tag,.frame.empty span,.steps .n{font-family:var(--sans);letter-spacing:0;text-transform:none}
+.colhead span,.tclips figcaption,.rowlab,.ladder .lv,.cell .tag,.steps .n,.fitted b,.fitted .hd,.tally{font-size:12.5px}
+.obs b{font-size:15px;font-weight:600}
+.flow{font-size:13px}
+.ctext .eq{font-size:13.5px;font-style:italic}
+.play{font-size:14px}
+.ctext .svn{font:italic 400 15px/1.3 var(--serif);color:var(--sub)}
+
+/* Table 1 of the paper: icon over each column, grouped heads, shaded columns and rows, check / ring / dash */
+.t1{min-width:900px;width:100%;table-layout:fixed;border-collapse:collapse;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.t1 th,.t1 td{padding:10px 8px;border-bottom:0;text-align:center;vertical-align:middle}
+.t1 thead tr.grp th:first-child{width:158px}
+.t1 td.s,.t1 thead tr.ic th.s,.t1 thead tr.hd th.s{background:rgba(18,19,21,.045)}
+.t1 .g2{padding-left:30px}
+.t1 td.s.g2,.t1 thead tr.ic th.s.g2,.t1 thead tr.hd th.s.g2{background:linear-gradient(to right,transparent 22px,rgba(18,19,21,.045) 22px)}
+.t1 thead tr.grp th.g2 span{margin:0 0 0 24px}
+.t1 thead tr.grp th{padding:14px 8px 0;font:400 14.5px/1.3 var(--sans);color:var(--ink);letter-spacing:0;text-transform:none;border-bottom:0}
+.t1 thead tr.grp th span{display:block;white-space:nowrap;padding-bottom:9px;border-bottom:1px solid var(--sub);margin:0 6px}
+.t1 thead tr.ic th{padding:14px 8px 6px;vertical-align:bottom}
+.t1 thead tr.ic img{width:auto;display:inline-block}
+.t1 thead tr.hd th{padding:6px 8px 12px;font:400 14.5px/1.25 var(--sans);color:var(--ink);letter-spacing:0;vertical-align:bottom;border-bottom:1px solid var(--ink)}
+.t1 thead tr.hd th sup{font-size:.6em;margin-left:2px}
+.t1 tbody th{text-align:left;padding:15px 8px 15px 14px;font:400 18px/1.2 var(--sans);white-space:nowrap;color:var(--ink)}
+.t1 tbody tr.alt{background:rgba(18,19,21,.035)}
+.t1 tbody tr.ours{background:rgba(222,68,38,.14)}
+.t1 tbody tr.ours th{font:700 21px/1.2 var(--serif);color:var(--ink)}
+.t1 tbody tr.ours td,.t1 tbody tr.ours th{border-bottom:0}
+.mk2{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;vertical-align:middle;flex:none}
+.mk2 svg{width:20px;height:20px;fill:none;stroke:#1E7A68;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}
+.mk2.p::before{content:"";width:12px;height:12px;border:1.5px solid var(--sub);border-radius:50%}
+.mk2.n::before{content:"";width:13px;border-top:1.5px solid #A9A69E}
+.t1l{gap:8px 26px;font-size:14px;color:var(--ink)}
+.t1l li{gap:6px}
+.t1l li.doc{color:var(--sub)}
+/* v113: six chapters two per row, text under each clip */
+.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;border-top:1px solid var(--ink)}
+.chapters .chap,.chapters .chap:first-of-type{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:24px 30px;border-top:0}
+.chapters .chap:nth-child(n+3){border-top:1px solid var(--rule)}
+.chapters .ctext{gap:8px}
+.chapters .ctext h4{font-size:22px}
+@media (max-width:760px){.chapters{grid-template-columns:minmax(0,1fr)}.chapters .chap:nth-child(n+2){border-top:1px solid var(--rule)}}
+/* v115: section heading and lead as one block */
+.shead{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;max-width:880px}
+.shead h2{max-width:24ch;font-size:clamp(1.9rem,3.6vw,2.75rem);line-height:1.08}
+.shead .lead{padding:0;border-left:0;max-width:66ch;color:var(--sub)}
+/* v116: one clear hierarchy - wide section title, smaller subsection titles */
+.shead{max-width:none;gap:12px}
+.shead h2{max-width:28ch;font-size:clamp(1.9rem,3.2vw,2.6rem);line-height:1.1}
+.shead .lead{max-width:76ch;font-size:17px}
+.sub h3:not(.task h3){font-size:clamp(1.15rem,1.7vw,1.4rem);line-height:1.25}
+.sub .shd{grid-template-columns:minmax(0,1fr)}
+.sub .shd .txt{max-width:76ch}
+/* v118: two-pose block, text left and clip right */
+.sub.poses{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 44px;align-items:center}
+.poses .ptxt{display:grid;gap:14px;min-width:0}
+.poses .ptxt .body,.poses .ptxt .note{margin:0}
+.poses .shot video{aspect-ratio:auto;height:100%;object-fit:cover;border:0}
+@media (max-width:900px){.sub.poses{grid-template-columns:minmax(0,1fr)}}
+/* v118: Real robot opening, title and summary left, two-pose clip right */
+.rhead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 48px;align-items:center}
+.rhead .shead{max-width:none}
+.rhead .shead h2{font-size:clamp(1.9rem,3vw,2.5rem)}
+.rhead .shead .lead{font-size:16.5px}
+.rfig{margin:0;display:grid;gap:10px;min-width:0}
+.rfig figcaption{font-size:13.5px;line-height:1.5;color:var(--sub)}
+@media (max-width:900px){.rhead{grid-template-columns:minmax(0,1fr)}}
+/* v118: Results title on one line, same size as other section titles */
+#results h2{max-width:none;font-size:clamp(1.9rem,3.2vw,2.6rem);line-height:1.1}
+/* v119: Simulator opening, title left, plane comparison right (STRING World large, three engines below) */
+.cmpfig{margin:0;display:grid;gap:12px;min-width:0}
+.cmp-main .frame{border:2px solid var(--accent)}
+.cmp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cmp-lab{margin:6px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cmp-lab b{font:700 14px/1.2 var(--sans)}
+.cmp-main .cmp-lab b{font-size:16px;color:var(--accent)}
+.cmp-lab span{font-size:13px;color:var(--sub)}
+.cmpfig figcaption{font-size:13.5px;line-height:1.5;color:var(--sub)}
+/* v120: T-shirt material fit, text left and clip right */
+.sub.fitrow{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 44px;align-items:center}
+.fitrow .ftxt{display:grid;gap:14px;min-width:0}
+.fitrow .ftxt .body,.fitrow .ftxt .note{margin:0}
+@media (max-width:900px){.sub.fitrow{grid-template-columns:minmax(0,1fr)}}
+/* v121: plain project-page look */
+h2,h3,h4{letter-spacing:-.015em}
+.hero h1 .nm{letter-spacing:-.03em}
+.hero h1 .tl{letter-spacing:-.012em;max-width:36ch}
+.alist{font-size:clamp(1rem,1.5vw,1.15rem)}
+.mark{font-size:17px;letter-spacing:.04em;padding-bottom:0;border-bottom:0}
+.label{font:400 15px/1.2 var(--sans)}
+.abs p{font:400 1.0625rem/1.7 var(--sans);text-align:left;hyphens:manual}
+.ctext .svn{font:600 13.5px/1.3 var(--sans)}
+.ctext .eq{font-style:normal}
+.num .v,.trio .v,.tsucc span{font-weight:600;letter-spacing:-.025em}
+.stats dd,.fitted span,.posetimes span{font-weight:500}
+.tbl th,.tbl td,.props th,.props td{font-size:14px}
+.tbl thead th,.props thead th{font-size:12px}
+.screen,.frame,.shot,.cell .fr,.sv,.more video,.tclips video,.steps video,.solver,.tuple,.ladder,.fitted{border-radius:8px}
+.ladder,.fitted,.solver{overflow:hidden}
+.shot{border-color:var(--rule)}
+.play b{border-radius:50%}
+.play span{border-radius:999px;padding:9px 14px}
+.t1 tbody tr.ours{background:rgba(214,40,44,.08)}
+/* v121: citation block after the FACT site, the BibTeX entry only */
+.cite .in{justify-items:center;gap:24px}
+.cite h2{max-width:none;text-align:center;font-size:clamp(1.6rem,2.6vw,2.1rem)}
+.bib{width:100%;max-width:880px;border-radius:12px;padding:24px;overflow:auto}
+.bib pre{padding:0;overflow:visible;font:400 13px/1.8 var(--code);white-space:pre-wrap;overflow-wrap:anywhere}
+.bib .btn{position:static;float:right;margin:0 0 12px 16px;padding:8px 14px;font-size:12.5px;background:var(--paper);color:var(--ink);border:1px solid var(--rule)}
+.bib .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+@media (max-width:560px){.bib{padding:18px}.bib .btn{float:none;margin:0 0 14px}.bib pre{font-size:11.5px}}
+/* v122: no kickers, index numbers or step chips */
+.subs li span::before{content:none}
+.props thead th,.props td.v{letter-spacing:0;text-transform:none}
+.props td.v{font-size:13px}
+.cite .in{padding-bottom:96px}
+/* v124: author names link to their homepages */
+.alist a{text-decoration:none;border-bottom:1px solid var(--rule)}
+.alist a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+/* v125: layout after the FACT site: one centred column, a named heading over every section, wider abstract */
+.in{max-width:1120px}
+.sec .in{padding-block:76px;gap:32px}
+.sec:not(.abs) .in{border-top:1px solid var(--rule)}
+.sec.abs .in{padding-block:64px 56px;gap:22px}
+.sec .in h2{max-width:none;text-align:center;justify-self:center;font-size:clamp(2.25rem,4.6vw,3.25rem);line-height:1.12;letter-spacing:-.035em}
+.sec .in h2 img{display:inline-block;height:1.05em;width:auto;vertical-align:-.2em;margin-right:.26em}
+.abs p{max-width:950px;font-size:1rem;line-height:1.85}
+.rhead{grid-template-columns:minmax(0,1fr);justify-items:center;gap:32px}
+.shead,.rhead .shead{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:14px;max-width:860px;margin:0 auto}
+.shead .tag{margin:0;font:600 clamp(1.15rem,1.9vw,1.4rem)/1.3 var(--sans);letter-spacing:-.015em;color:var(--ink)}
+.shead .lead,.rhead .shead .lead{max-width:none;padding:0;border:0;font-size:16px;line-height:1.7;color:var(--sub)}
+.rhead>figure{width:min(1000px,100%);margin:0 auto}
+.cite .in{padding-bottom:96px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="#top" aria-label="STRING, back to top"><img src="media/brand/string-logo.svg" alt=""><span class="mark">STRING</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#abstract">Abstract</a><a href="#simulator">STRING World</a><a href="#agent">STRING Agent</a><a href="#real">Real Robot</a><a href="#results">Results</a><a href="#cite">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="in">
+    <h1><span class="nm"><img class="hlogo" src="media/brand/string-logo.svg" alt="STRING logo: a rope tied in a trefoil knot">STRING</span><span class="vh">: </span><span class="tl">A Schema-Thinking Robot Agent That Learns from Embodied Experience in a Multiphysics World</span></h1>
+    <p class="alist"><span><a href="https://excitedbutter.github.io/" target="_blank" rel="noopener">Zhi Cao</a><sup>1,*</sup></span><span>Zesen Zhao<sup>1,*</sup></span><span><a href="https://zixuanvickylu.github.io/" target="_blank" rel="noopener">Zixuan Lu</a><sup>2,*</sup></span><span><a href="https://yininghong.com/" target="_blank" rel="noopener">Yining Hong</a><sup>3,*</sup></span><span><a href="https://peihao.li/" target="_blank" rel="noopener">Peihao Li</a><sup>4</sup></span><span><a href="https://yangzzzy.github.io/" target="_blank" rel="noopener">Yin Yang</a><sup>2</sup></span><span><a href="https://web.eecs.umich.edu/~zmao/" target="_blank" rel="noopener">Zhuoqing Mao</a><sup>5</sup></span><span><a href="https://www.math.ucla.edu/~cffjiang/" target="_blank" rel="noopener">Chenfanfu Jiang</a><sup>6</sup></span><span><a href="https://profiles.stanford.edu/fei-fei-li" target="_blank" rel="noopener">Li Fei-Fei</a><sup>3</sup></span><span><a href="https://jiajunwu.com/" target="_blank" rel="noopener">Jiajun Wu</a><sup>3,&dagger;</sup></span><span><a href="https://qingh097.github.io/" target="_blank" rel="noopener">Huang Huang</a><sup>3,&dagger;</sup></span></p>
+    <p class="aff"><span><sup>1</sup>University of Michigan</span><span><sup>2</sup>University of Utah</span><span><sup>3</sup>Stanford University</span><span><sup>4</sup>University of California, Berkeley</span><span><sup>5</sup>University of Southern California</span><span><sup>6</sup>University of California, Los Angeles</span></p>
+    <div class="logos"><img src="media/affil/umich.svg" alt="University of Michigan" class="lg-umich"><img src="media/affil/utah.svg" alt="University of Utah" class="lg-utah"><img src="media/affil/stanford.svg" alt="Stanford University" class="lg-stanford"><img src="media/affil/berkeley.svg" alt="University of California, Berkeley" class="lg-berkeley"><img src="media/affil/usc.svg" alt="University of Southern California" class="lg-usc"><img src="media/affil/ucla.svg" alt="University of California, Los Angeles" class="lg-ucla"></div>
+    <p class="contrib"><span><sup>*</sup>Equal contribution</span><span><sup>&dagger;</sup>Equal advising</span></p>
+    <div class="links">
+      <a class="btn" href="https://arxiv.org/pdf/2611.39251" target="_blank" rel="noopener">Paper</a>
+      <span class="btn off" aria-disabled="true">Code <small>soon</small></span>
+      <a class="btn" href="#film">Video</a>
+      <a class="btn" href="#cite">BibTeX</a>
+    </div>
+  </div>
+</section>
+
+<section id="film" aria-label="Film">
+  <div class="in">
+    <figure class="film">
+      <div class="screen" id="screen" data-src="media/film/string-pr-1201b.mp4">
+        <img src="media/film/string-pr-poster-1201b.jpg" alt="Title frame of the STRING film: STRING, Watch. Rehearse. Act." id="filmPoster">
+        <button class="play" id="filmPlay" type="button"><b aria-hidden="true"></b><span id="filmLabel">Play the film · sound on</span></button>
+      </div>
+      <figcaption class="cap">STRING World, the agent, and ten tasks on the real robot.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec abs" id="abstract">
+  <div class="in">
+    <h2>Abstract</h2>
+    <p>Dexterous robots usually learn deformable, contact-rich tasks from teleoperated demonstrations, and the resulting policy works only where the data reached. Robot agents built on large language models need no such data, but they accumulate skills that overfit to the task they were found on. We argue that an agent is all you need for dexterous manipulation if it learns as people do, by abstracting physical schemas from embodied experience instead of collecting skills. We present STRING, a system in which a schema-based robot agent gains this experience in STRING World, a multiphysics engine we built from scratch. STRING World gives each class of material its own solver, from elastic solids and thin shells to fracturing, granular and liquid matter, strings with audio, and air, and simulates them together with the robot in one scene, covering more kinds of matter than simulators such as MuJoCo and Isaac Sim. It returns the physical quantities it computes, such as contact reactions and solver state, to the agent as <em>observables</em>. From one human demonstration, the agent rehearses the task in STRING World and abstracts <em>physical schemas</em>, whose roles, relations, phases and force ranges are predicates over the observables. The schemas and their subgoals carry from simulation to reality, where the robot reproduces the task from a 3D reconstruction of the scene, with no teleoperation data or policy network. On a bimanual dexterous robot, STRING reaches 50.0% average success over ten tasks, from knotting a rope to flying a paper plane with a hair dryer, against 2.5% for the best general-purpose agent given the same demonstration and STRING World. On the four hardest tasks it reaches 43.8%, against 27.5% for the best fine-tuned policy.</p>
+  </div>
+</section>
+
+<section class="sec" id="simulator">
+  <div class="in">
+    
+    <div class="rhead sync">
+      <div class="shead">
+        <h2><img src="media/brand/string-world-logo.svg" alt="">STRING World</h2>
+        <p class="tag">One solver for each kind of matter, in one scene with the robot.</p>
+        <p class="lead">A multiphysics engine built from scratch: each material gets its own solver, all running with the robot on one clock, and what they compute goes back to the agent.</p>
+      </div>
+      <figure class="cmpfig">
+        <div class="cmp-main"><div class="frame"><video data-src="media/compare/full.mp4" poster="media/compare/full.jpg" aria-label="STRING World: the thrown plane is caught by the hair dryer's jet, shown in red tracer dye, and carried" muted loop playsinline preload="none" autoplay></video></div><p class="cmp-lab"><b>STRING World</b><span>Air simulated with the paper shell</span></p></div>
+        <div class="cmp-row">
+          <div><div class="frame"><video data-src="media/compare/mujoco.mp4" poster="media/compare/mujoco.jpg" aria-label="MuJoCo 4.0: the plane is thrown and falls on a parabola" muted loop playsinline preload="none" autoplay></video></div><p class="cmp-lab"><b>MuJoCo 4.0</b></p></div>
+          <div><div class="frame"><video data-src="media/compare/isaac.mp4" poster="media/compare/isaac.jpg" aria-label="Isaac Sim 5.1: the plane is thrown and falls on a parabola" muted loop playsinline preload="none" autoplay></video></div><p class="cmp-lab"><b>Isaac Sim 5.1</b></p></div>
+          <div><div class="frame"><video data-src="media/compare/genesis.mp4" poster="media/compare/genesis.jpg" aria-label="Genesis 1.4: the plane is thrown and falls on a parabola" muted loop playsinline preload="none" autoplay></video></div><p class="cmp-lab"><b>Genesis 1.4</b></p></div>
+        </div>
+        <figcaption>Throw the paper plane into the dryer&rsquo;s jet: same robot, same throw, same camera. The other three do not simulate air, so the plane is rigid and falls on a parabola.</figcaption>
+      </figure>
+    </div>
+
+    <div class="sub">
+      <h3>What each engine can simulate.</h3>
+      <div class="scroll">
+        <table class="cov t1">
+          <thead>
+            <tr class="grp"><th></th><th colspan="6" scope="colgroup"><span>Matter, one solver each</span></th><th colspan="2" scope="colgroup" class="g2"><span>Coupling and observables</span></th></tr>
+            <tr class="ic"><th></th><th class="s" aria-hidden="true"><img src="media/icons/tshirt.png" alt="" style="height:24.0px"></th><th aria-hidden="true"><img src="media/icons/hammer.png" alt="" style="height:24.0px"></th><th class="s" aria-hidden="true"><img src="media/icons/snowflake.png" alt="" style="height:24.0px"></th><th aria-hidden="true"><img src="media/icons/tint.png" alt="" style="height:24.0px"></th><th class="s" aria-hidden="true"><img src="media/icons/guitar.png" alt="" style="height:24.0px"></th><th aria-hidden="true"><img src="media/icons/wind.png" alt="" style="height:21.3px"></th><th class="s g2" aria-hidden="true"><img src="media/icons/arrows.png" alt="" style="height:11.6px"></th><th aria-hidden="true"><img src="media/icons/stethoscope.png" alt="" style="height:24.0px"></th></tr>
+            <tr class="hd"><th></th><th class="s" scope="col" aria-label="Solids and shells">Solids and<br>shells</th><th scope="col" aria-label="Fracturing solids">Fracturing<br>solids</th><th class="s" scope="col" aria-label="Granular">Granular</th><th scope="col" aria-label="Liquid">Liquid</th><th class="s" scope="col" aria-label="Strings with audio">Strings<br>with audio</th><th scope="col" aria-label="Air">Air</th><th class="s g2" scope="col" aria-label="Two-way shell–air">Two-way<br>shell&ndash;air</th><th scope="col" aria-label="Forces and solver state">Forces and<br>solver state</th></tr>
+          </thead>
+          <tbody><tr class=""><th scope="row">MuJoCo 4.0</th><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td></tr><tr class="alt"><th scope="row">Isaac Sim</th><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td></tr><tr class=""><th scope="row">Genesis</th><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td></tr><tr class="alt"><th scope="row">Newton</th><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td></tr><tr class="ours"><th scope="row">STRING World</th><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s g2"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td></tr></tbody>
+        </table>
+      </div>
+      <ul class="legend t1l"><li><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span>native</li><li><span class="mk2 p" title="partial"><span class="vh">partial</span></span>partial</li><li><span class="mk2 n" title="none"><span class="vh">none</span></span>none</li><li class="doc">following each simulator&rsquo;s documentation as of November 2026</li></ul>
+      <p class="note" style="margin-top:12px">Solids and shells: native means FEM with guaranteed intersection-free contact; MuJoCo 4.0 has built-in FEM solids and shells and guarantees it for 2D cloth only. Strings with audio: MuJoCo simulates elastic rods, without audio. Air: a drag model for bodies under a uniform wind (MuJoCo), a smoke solver with no documented coupling to shells (Genesis). Fracturing solids: partial means MPM material separates without a damage model. Forces and solver state: partial means contact forces only.</p>
+    </div>
+
+    <div class="sub">
+      <h3>Six kinds of matter. Each studio render, then the same run seen from inside.</h3>
+      <div class="chapters">
+<article class="chap">
+  <div class="shot"><video data-src="media/v12/03_cards_1201.mp4" poster="media/v12/03_cards_1201.jpg" aria-label="Thin-shell FEM: Fifty-four cards. Every contact solved." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="ctext">
+    
+    <h4>Fifty-four cards. Every contact solved.</h4>
+    
+    <p class="how">Least inertia plus elastic energy, and no card passes through another. The shot switches from the studio render to the contact force on every card in the same run.</p>
+    <dl class="stats"><div><dt>cards</dt><dd>54</dd></div><div><dt>vertices</dt><dd>5,670</dd></div><div class="ms"><dt>per step</dt><dd>355<small>ms</small></dd></div></dl>
+  </div>
+</article>
+<article class="chap">
+  <div class="shot"><video data-src="media/v12/04_bread_1201.mp4" poster="media/v12/04_bread_1201.jpg" aria-label="Damage MPM: The loaf tears where it is cut." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="ctext">
+    
+    <h4>The loaf tears where it is cut.</h4>
+    
+    <p class="how">Stress fades where neighbours have come apart. The shot opens beside MuJoCo 4.0 replaying the same robot motion with an elastic loaf, which has no fracture model.</p>
+    <dl class="stats"><div><dt>particles</dt><dd>903k</dd></div><div class="ms"><dt>per step</dt><dd>7.61<small>ms</small></dd></div></dl>
+  </div>
+</article>
+<article class="chap">
+  <div class="shot"><video data-src="media/v12/05_snow_1201.mp4" poster="media/v12/05_snow_1201.jpg" aria-label="Granular MPM: Loose snow, packed into a ball." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="ctext">
+    
+    <h4>Loose snow, packed into a ball.</h4>
+    
+    <p class="how">Squeezed past a limit, snow stays squeezed, and hardens. The field view shows how tightly the snow is packed, from the same run.</p>
+    <dl class="stats"><div><dt>particles</dt><dd>570k</dd></div><div class="ms"><dt>per step</dt><dd>1.53<small>ms</small></dd></div></dl>
+  </div>
+</article>
+<article class="chap">
+  <div class="shot"><video data-src="media/v12/06_liquid_1201.mp4" poster="media/v12/06_liquid_1201.jpg" aria-label="Weakly compressible MPM: Poured, particle by particle." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="ctext">
+    
+    <h4>Poured, particle by particle.</h4>
+    
+    <p class="how">Squeeze it and pressure pushes back: the liquid barely compresses.</p>
+    <dl class="stats"><div><dt>particles</dt><dd>161k</dd></div><div class="ms"><dt>per step</dt><dd>1.25<small>ms</small></dd></div></dl>
+  </div>
+</article>
+<article class="chap">
+  <div class="shot"><video data-src="media/v12/07_harp_1201.mp4" poster="media/v12/07_harp_1201.jpg" aria-label="Prestressed strings: What you hear is the simulation." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="ctext">
+    
+    <h4>What you hear is the simulation.</h4>
+    
+    <p class="how">Each string pulls on the soundboard; the board moves the air. The clip here is silent; the film plays the simulated sound. Wavefronts are slowed for display.</p>
+    <dl class="stats"><div><dt>string nodes</dt><dd>7,401</dd></div><div class="ms"><dt>per step</dt><dd>38.5<small>ms</small></dd></div></dl>
+  </div>
+</article>
+<article class="chap">
+  <div class="shot"><video data-src="media/v12/08_air_1201.mp4" poster="media/v12/08_air_1201.jpg" aria-label="Air on a grid + thin-shell FEM: Paper and air, solved in one step." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="ctext">
+    
+    <h4>Paper and air, solved in one step.</h4>
+    
+    <p class="how">The sheet moves the air, the air moves the sheet. Red is tracer dye in the air.</p>
+    <dl class="stats"><div><dt>air DOF</dt><dd>1.10M</dd></div><div><dt>shell vertices</dt><dd>2,963</dd></div><div class="ms"><dt>per coupled step</dt><dd>102.7<small>ms</small></dd></div></dl>
+  </div>
+</article>
+      </div>
+      <p class="note">Time per step on one NVIDIA RTX 5090.</p>
+    </div>
+
+    <div class="sub">
+      <div class="shd"><h3>Every scene, one simulator.</h3><div class="txt">
+      <p class="body">Each object takes the solver of its material, in a shared scene with the robot. Labels give the object model used in STRING World.</p>
+      </div></div>
+      <div class="more">
+        <figure><video data-src="media/pretty/rig_shuffle.mp4" poster="media/pretty/rig_shuffle.jpg" aria-label="Shuffle the cards, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Shuffle the cards</b><span>thin shells, AL contact</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_bread.mp4" poster="media/pretty/rig_bread.jpg" aria-label="Cut the bread, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Cut the bread</b><span>damage MPM</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_snow.mp4" poster="media/pretty/rig_snow.jpg" aria-label="Make a snowball, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Make a snowball</b><span>granular MPM</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_pour.mp4" poster="media/pretty/rig_pour.jpg" aria-label="Pour water, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Pour water</b><span>liquid MPM</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_harp.mp4" poster="media/pretty/rig_harp.jpg" aria-label="Play the harp, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Play the harp</b><span>strings + audio</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_air.mp4" poster="media/pretty/rig_air.jpg" aria-label="Fly a plane by hair dryer, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Fly a plane by hair dryer</b><span>shell + air</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_cloth.mp4" poster="media/pretty/rig_cloth.jpg" aria-label="Fold the T-shirt, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Fold the T-shirt</b><span>cloth FEM</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_shoelace.mp4" poster="media/pretty/rig_shoelace.jpg" aria-label="Tie the shoelace, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Tie the shoelace</b><span>cable FEM</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_rope.mp4" poster="media/pretty/rig_rope.jpg" aria-label="Knot the rope, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Knot the rope</b><span>articulated rope</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_pipette.mp4" poster="media/pretty/rig_pipette.jpg" aria-label="Use the pipette, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Use the pipette</b><span>liquid + air pressure</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_box.mp4" poster="media/pretty/rig_box.jpg" aria-label="Fold a paper box, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Fold a paper box</b><span>plastic hinges</span></figcaption></figure>
+        <figure><video data-src="media/pretty/rig_paper.mp4" poster="media/pretty/rig_paper.jpg" aria-label="Fold a paper plane, rendered in STRING World" muted loop playsinline preload="none" autoplay></video><figcaption><b>Fold a paper plane</b><span>plastic hinges</span></figcaption></figure>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="sec" id="agent">
+  <div class="in">
+    
+    <div class="rhead">
+      <div class="shead">
+        <h2><img src="media/brand/string-logo.svg" alt="">STRING Agent</h2>
+        <p class="tag">Watch once, rehearse, perform.</p>
+        <p class="lead">Robot agents built on language models usually collect skills, and each skill overfits to the task it was found on. STRING keeps physical schemas instead: roles, relations, phases and force ranges, written as predicates over what STRING World computes. It learns them by rehearsing a task in simulation, from one human demonstration.</p>
+      </div>
+      <figure class="rfig"><div class="shot"><video data-src="media/v12/09_show_1201.mp4" poster="media/v12/09_show_1201.jpg" aria-label="A person knots the rope once; then the same knot three times side by side: the human demonstration, the agent's rehearsal in STRING World, and the real robot" muted loop playsinline preload="none" autoplay></video></div>
+        <figcaption>Camera 2 at real speed, then the same knot three times: the demonstration, the agent&rsquo;s rehearsal in STRING World, and the real robot (panels at 2&times;).</figcaption></figure>
+    </div>
+
+    <div class="sub fitrow">
+      <div class="ftxt">
+        <h3>The agent fits the T-shirt&rsquo;s material to the recording.</h3>
+        <p class="body">It cuts the shirt out of the three camera views, lifts it into a mesh, and replays the same motion in STRING World under different stretch stiffnesses. The cloth closest to the recording is kept.</p>
+        
+        <table class="props">
+          <thead><tr><th scope="col">Stretch stiffness</th><th scope="col">Mismatch</th><th scope="col"></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2.5 N/m</th><td>9.9 mm</td><td class="v">too soft</td></tr>
+            <tr><th scope="row">640 N/m</th><td>11.5 mm</td><td class="v">too stiff</td></tr>
+            <tr class="kept"><th scope="row">80 N/m</th><td>7.5 mm</td><td class="v">kept</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Nine stiffnesses from 2.5 to 640 N/m. Mismatch is the distance from the cameras&rsquo; points to the simulated cloth, averaged over the motion.</p>
+      </div>
+      <div class="shot"><video data-src="media/v12/11_clothfit_1201.mp4" poster="media/v12/11_clothfit_1201.jpg" aria-label="A person folds a T-shirt once; the shirt is segmented, meshed and modelled as cloth in STRING World; three stretch stiffnesses replay the motion side by side and 80 N/m is kept" muted loop playsinline preload="none" autoplay></video></div>
+    </div>
+
+    <div class="sub">
+      <h3>What the agent can read</h3>
+      <div class="obs">
+        <div><b>Forces</b><p>Contact multipliers and forces of every typed contact pair, their friction and slip, and the air's impulse on a sheet.</p></div>
+        <div><b>State</b><p>Motion, kinetic energy and its reversals, FEM strain and hinge curvature, MPM damage and compaction.</p></div>
+        <div><b>Solver</b><p>Active-set changes, CCD hits, Newton and PCG iterations, air sweeps, residuals and leak.</p></div>
+      </div>
+    </div>
+
+    <div class="sub">
+      <div class="schema">
+        <div class="txt">
+          <h3>A schema outlasts the task it was found on.</h3>
+          <p class="tuple">&sigma; = &lang; <em>R</em> roles, <em>&Phi;</em> relations, <em>P</em> predicates, <em>G</em> phase graph, <em>F</em> failure signatures, <em>&Theta;</em> parameters &rang;</p>
+          <p class="body"><b style="color:var(--ink)">Tension</b>, for example, binds a member between two anchors. It holds when both anchors carry opposing contact reactions with no slip, and it fails when the reaction drops at one anchor.</p>
+          <p class="body">The phases of the active schemas split a task into subgoals, such as crossing the rope, threading the loop and tightening the knot. A failure restarts from the last subgoal that still holds.</p>
+        </div>
+        <ol class="ladder" reversed>
+          <li class="top"><span class="lv">Level 3</span><div><b>Tasks</b><span>Assemblies of schemas. The closest stored one is retrieved by shared relations, so a rope matches a shoelace rather than a rod.</span></div></li>
+          <li><span class="lv">Level 2</span><div><b>Schemas</b><span>Relations among events, with roles, phases and force bands.</span></div></li>
+          <li><span class="lv">Level 1</span><div><b>Events</b><span>Detected in the quantities by threshold rules.</span></div></li>
+          <li><span class="lv">Level 0</span><div><b>Physical quantities</b><span>Computed by STRING World for every object and contact pair.</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="real">
+  <div class="in">
+    
+    <div class="rhead">
+      <div class="shead">
+        <h2>Real Robot</h2>
+        <p class="tag">Ten dexterous tasks, one agent.</p>
+        <p class="lead">Two YAM arms with five-finger Sharpa hands, a head camera and two wrist cameras. Each task is demonstrated once by a person. A trial counts only if it reaches every subgoal, and each task is run 20 times.</p>
+      </div>
+      <figure class="rfig"><div class="shot"><video data-src="media/v12/15_poses_1201.mp4" poster="media/v12/15_poses_1201.jpg" aria-label="Two real-robot runs of the rope task from different initial poses, time-lapse" muted loop playsinline preload="none" autoplay></video></div>
+        <figcaption>The rope knot from two starting poses, with no new demonstration or rehearsal. Full runs, time-lapse: 13 min 43 s and 13 min 47 s.</figcaption></figure>
+    </div>
+
+    <div class="sub">
+      <div class="shd"><h3>Ten tasks, by success rate.</h3><div class="txt">
+      <p class="body">Each row shows the human demonstration, the rehearsal in STRING World and the real robot. The average is 50.0%.</p>
+      </div></div>
+    <div>
+      <div class="colhead" aria-hidden="true"><span>Task and success</span><div><span>Human demonstration</span><span>Rehearsal in STRING World</span><span>Real robot</span></div></div>
+      <div class="tasks">
+<article class="task sync">
+  <div class="tmeta">
+    
+    <h3>Shuffle the cards</h3>
+    <p class="tsucc"><span>80</span><small>%</small><em>52 s</em></p>
+    <p class="tbar" style="--p:80%"><i></i></p>
+    <p class="tmodel">Simulated as: thin shells, AL contact</p>
+    <ol class="subs" aria-label="Subgoal success, approximate"><li class="hard"><span>Riffle and release</span><i style="--p:80%"></i><b>&asymp;80</b></li><li class=""><span>Settle cards and withdraw</span><i style="--p:100%"></i><b>&asymp;100</b></li></ol>
+  </div>
+  <div class="tclips">
+    <figure><figcaption>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_cards_human.mp4" poster="media/refresh/calibrated_cards_human.jpg" aria-label="Shuffle the cards: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Rehearsal in STRING World</figcaption><video class="" data-src="media/refresh/calibrated_cards_sim_rigfix_20261119_cloth_edge.mp4" poster="media/refresh/calibrated_cards_sim_rigfix_20261119_cloth_edge.jpg" aria-label="Shuffle the cards: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_cards_real.mp4" poster="media/refresh/calibrated_cards_real.jpg" aria-label="Shuffle the cards: real robot" muted loop playsinline preload="none" autoplay></video></figure>
+  </div>
+</article>
+<article class="task sync">
+  <div class="tmeta">
+    
+    <h3>Knot the rope</h3>
+    <p class="tsucc"><span>65</span><small>%</small><em>13.6 min</em></p>
+    <p class="tbar" style="--p:65%"><i></i></p>
+    <p class="tmodel">Simulated as: articulated rope</p>
+    <ol class="subs" aria-label="Subgoal success, approximate"><li class=""><span>Grasp, cross, grasp both strands</span><i style="--p:70%"></i><b>&asymp;70</b></li><li class="hard"><span>Thread the loop</span><i style="--p:65%"></i><b>&asymp;65</b></li><li class=""><span>Grasp the rope end</span><i style="--p:70%"></i><b>&asymp;70</b></li></ol>
+  </div>
+  <div class="tclips">
+    <figure><figcaption>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_rope_human.mp4" poster="media/refresh/calibrated_rope_human.jpg" aria-label="Knot the rope: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Rehearsal in STRING World</figcaption><video class="" data-src="media/refresh/calibrated_rope_sim_rigfix_20261119_cloth_edge.mp4" poster="media/refresh/calibrated_rope_sim_rigfix_20261119_cloth_edge.jpg" aria-label="Knot the rope: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_rope_real.mp4" poster="media/refresh/calibrated_rope_real.jpg" aria-label="Knot the rope: real robot" muted loop playsinline preload="none" autoplay></video></figure>
+  </div>
+</article>
+<article class="task sync">
+  <div class="tmeta">
+    
+    <h3>Cut and serve the bread</h3>
+    <p class="tsucc"><span>65</span><small>%</small><em>4.0 min</em></p>
+    <p class="tbar" style="--p:65%"><i></i></p>
+    <p class="tmodel">Simulated as: damage MPM</p>
+    <ol class="subs" aria-label="Subgoal success, approximate"><li class=""><span>Grasp the knife</span><i style="--p:80%"></i><b>&asymp;80</b></li><li class=""><span>Cut the bread</span><i style="--p:80%"></i><b>&asymp;80</b></li><li class="hard"><span>Place halves on plates</span><i style="--p:65%"></i><b>&asymp;65</b></li></ol>
+  </div>
+  <div class="tclips">
+    <figure><figcaption>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_bread_human.mp4" poster="media/refresh/calibrated_bread_human.jpg" aria-label="Cut and serve the bread: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Rehearsal in STRING World</figcaption><video class="" data-src="media/refresh/calibrated_bread_sim_rigfix_20261119_cloth_edge.mp4" poster="media/refresh/calibrated_bread_sim_rigfix_20261119_cloth_edge.jpg" aria-label="Cut and serve the bread: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_bread_real.mp4" poster="media/refresh/calibrated_bread_real.jpg" aria-label="Cut and serve the bread: real robot" muted loop playsinline preload="none" autoplay></video></figure>
+  </div>
+</article>
+<article class="task sync">
+  <div class="tmeta">
+    
+    <h3>Make a snowball</h3>
+    <p class="tsucc"><span>65</span><small>%</small><em>3.2 min</em></p>
+    <p class="tbar" style="--p:65%"><i></i></p>
+    <p class="tmodel">Simulated as: granular MPM</p>
+    <ol class="subs" aria-label="Subgoal success, approximate"><li class=""><span>Gather the snow</span><i style="--p:80%"></i><b>&asymp;80</b></li><li class=""><span>Compress with both hands</span><i style="--p:70%"></i><b>&asymp;70</b></li><li class="hard"><span>Set down the snowball</span><i style="--p:65%"></i><b>&asymp;65</b></li></ol>
+  </div>
+  <div class="tclips">
+    <figure><figcaption>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_snow_human.mp4" poster="media/refresh/calibrated_snow_human.jpg" aria-label="Make a snowball: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Rehearsal in STRING World</figcaption><video class="" data-src="media/refresh/snow_lab_tray_1120.webm" poster="media/refresh/snow_lab_tray_1120.jpg" aria-label="Make a snowball: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_snow_real.mp4" poster="media/refresh/calibrated_snow_real.jpg" aria-label="Make a snowball: real robot" muted loop playsinline preload="none" autoplay></video></figure>
+  </div>
+</article>
+<article class="task sync">
+  <div class="tmeta">
+    
+    <h3>Fold the T-shirt</h3>
+    <p class="tsucc"><span>60</span><small>%</small><em>9.1 min</em></p>
+    <p class="tbar" style="--p:60%"><i></i></p>
+    <p class="tmodel">Simulated as: cloth FEM</p>
+    <ol class="subs" aria-label="Subgoal success, approximate"><li class="hard"><span>Grasp one corner</span><i style="--p:60%"></i><b>&asymp;60</b></li><li class=""><span>Right-hand grasp</span><i style="--p:70%"></i><b>&asymp;70</b></li><li class="hard"><span>Fold sleeves, fold in half</span><i style="--p:60%"></i><b>&asymp;60</b></li></ol>
+  </div>
+  <div class="tclips">
+    <figure><figcaption>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_tshirt_human.mp4" poster="media/refresh/calibrated_tshirt_human.jpg" aria-label="Fold the T-shirt: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Rehearsal in STRING World</figcaption><video class="" data-src="media/refresh/calibrated_tshirt_sim_rigfix_20261119_cloth_reference_view.webm" poster="media/refresh/calibrated_tshirt_sim_rigfix_20261119_cloth_reference_view.jpg" aria-label="Fold the T-shirt: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_tshirt_real.mp4" poster="media/refresh/calibrated_tshirt_real.jpg" aria-label="Fold the T-shirt: real robot" muted loop playsinline preload="none" autoplay></video></figure>
+  </div>
+</article>
+<article class="task sync">
+  <div class="tmeta">
+    
+    <h3>Use the pipette</h3>
+    <p class="tsucc"><span>40</span><small>%</small><em>8.1 min</em></p>
+    <p class="tbar" style="--p:40%"><i></i></p>
+    <p class="tmodel">Simulated as: liquid + air pressure</p>
+    <ol class="subs" aria-label="Subgoal success, approximate"><li class=""><span>Grasp</span><i style="--p:75%"></i><b>&asymp;75</b></li><li class=""><span>Attach tip</span><i style="--p:50%"></i><b>&asymp;50</b></li><li class="hard"><span>Aspirate</span><i style="--p:40%"></i><b>&asymp;40</b></li><li class=""><span>Transfer</span><i style="--p:55%"></i><b>&asymp;55</b></li><li class=""><span>Eject tip</span><i style="--p:50%"></i><b>&asymp;50</b></li></ol>
+  </div>
+  <div class="tclips">
+    <figure><figcaption>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_pipette_human.mp4" poster="media/refresh/calibrated_pipette_human.jpg" aria-label="Use the pipette: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Rehearsal in STRING World</figcaption><video class="" data-src="media/refresh/calibrated_pipette_sim_rigfix_20261119_real_layout_checked_liquid.mp4" poster="media/refresh/calibrated_pipette_sim_rigfix_20261119_real_layout_checked_liquid.jpg" aria-label="Use the pipette: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_pipette_real.mp4" poster="media/refresh/calibrated_pipette_real.jpg" aria-label="Use the pipette: real robot" muted loop playsinline preload="none" autoplay></video></figure>
+  </div>
+</article>
+<article class="task sync">
+  <div class="tmeta">
+    
+    <h3>Fold a paper box</h3>
+    <p class="tsucc"><span>40</span><small>%</small><em>3.7 min</em></p>
+    <p class="tbar" style="--p:40%"><i></i></p>
+    <p class="tmodel">Simulated as: plastic hinges</p>
+    <ol class="subs" aria-label="Subgoal success, approximate"><li class=""><span>Lift and stand the box</span><i style="--p:70%"></i><b>&asymp;70</b></li><li class="hard"><span>Fold side flaps inward</span><i style="--p:40%"></i><b>&asymp;40</b></li><li class="hard"><span>Press closed</span><i style="--p:40%"></i><b>&asymp;40</b></li></ol>
+  </div>
+  <div class="tclips">
+    <figure><figcaption>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_box_human.mp4" poster="media/refresh/calibrated_box_human.jpg" aria-label="Fold a paper box: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Rehearsal in STRING World</figcaption><video class="" data-src="media/refresh/calibrated_box_sim_rigfix_20261119_cloth_edge.mp4" poster="media/refresh/calibrated_box_sim_rigfix_20261119_cloth_edge.jpg" aria-label="Fold a paper box: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_box_real.mp4" poster="media/refresh/calibrated_box_real.jpg" aria-label="Fold a paper box: real robot" muted loop playsinline preload="none" autoplay></video></figure>
+  </div>
+</article>
+<article class="task sync">
+  <div class="tmeta">
+    
+    <h3>Fly a plane by hair dryer</h3>
+    <p class="tsucc"><span>30</span><small>%</small><em>5.9 min</em></p>
+    <p class="tbar" style="--p:30%"><i></i></p>
+    <p class="tmodel">Simulated as: shell + air</p>
+    <ol class="subs" aria-label="Subgoal success, approximate"><li class=""><span>Pick up the hair dryer</span><i style="--p:40%"></i><b>&asymp;40</b></li><li class=""><span>Pick up the plane</span><i style="--p:70%"></i><b>&asymp;70</b></li><li class="hard"><span>Blow the plane into flight</span><i style="--p:30%"></i><b>&asymp;30</b></li></ol>
+  </div>
+  <div class="tclips">
+    <figure><figcaption>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_air_human.mp4" poster="media/refresh/calibrated_air_human.jpg" aria-label="Fly a plane by hair dryer: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Rehearsal in STRING World</figcaption><video class="" data-src="media/refresh/calibrated_air_sim_red_20261117_rigfix_20261119_cloth_edge.mp4" poster="media/refresh/calibrated_air_sim_red_20261117_rigfix_20261119_cloth_edge.jpg" aria-label="Fly a plane by hair dryer: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_air_real.mp4" poster="media/refresh/calibrated_air_real.jpg" aria-label="Fly a plane by hair dryer: real robot" muted loop playsinline preload="none" autoplay></video></figure>
+  </div>
+</article>
+<article class="task sync">
+  <div class="tmeta">
+    
+    <h3>Fold a paper plane</h3>
+    <p class="tsucc"><span>30</span><small>%</small><em>10.3 min</em></p>
+    <p class="tbar" style="--p:30%"><i></i></p>
+    <p class="tmodel">Simulated as: plastic hinges</p>
+    <ol class="subs" aria-label="Subgoal success, approximate"><li class=""><span>First fold</span><i style="--p:60%"></i><b>&asymp;60</b></li><li class="hard"><span>Second fold</span><i style="--p:30%"></i><b>&asymp;30</b></li><li class="hard"><span>Third fold</span><i style="--p:30%"></i><b>&asymp;30</b></li></ol>
+  </div>
+  <div class="tclips">
+    <figure><figcaption>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_paper_human.mp4" poster="media/refresh/calibrated_paper_human.jpg" aria-label="Fold a paper plane: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Rehearsal in STRING World</figcaption><video class="" data-src="media/refresh/calibrated_paper_sim_v7_rigfix_20261119_cloth_edge.mp4" poster="media/refresh/calibrated_paper_sim_v7_rigfix_20261119_cloth_edge.jpg" aria-label="Fold a paper plane: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_paper_real.mp4" poster="media/refresh/calibrated_paper_real.jpg" aria-label="Fold a paper plane: real robot" muted loop playsinline preload="none" autoplay></video></figure>
+  </div>
+</article>
+<article class="task sync">
+  <div class="tmeta">
+    
+    <h3>Tie the shoelace</h3>
+    <p class="tsucc"><span>25</span><small>%</small><em>15.8 min</em></p>
+    <p class="tbar" style="--p:25%"><i></i></p>
+    <p class="tmodel">Simulated as: cable FEM</p>
+    <ol class="subs" aria-label="Subgoal success, approximate"><li class=""><span>Hold loops with both hands</span><i style="--p:35%"></i><b>&asymp;35</b></li><li class=""><span>First grasp</span><i style="--p:35%"></i><b>&asymp;35</b></li><li class=""><span>Second grasp</span><i style="--p:30%"></i><b>&asymp;30</b></li><li class="hard"><span>Final pull</span><i style="--p:25%"></i><b>&asymp;25</b></li></ol>
+  </div>
+  <div class="tclips">
+    <figure><figcaption>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_shoelace_human.mp4" poster="media/refresh/calibrated_shoelace_human.jpg" aria-label="Tie the shoelace: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Rehearsal in STRING World</figcaption><video class="" data-src="media/refresh/calibrated_shoelace_sim_rigfix_20261119_left_eyelet.mp4" poster="media/refresh/calibrated_shoelace_sim_rigfix_20261119_left_eyelet.jpg" aria-label="Tie the shoelace: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+    <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_shoelace_real.mp4" poster="media/refresh/calibrated_shoelace_real.jpg" aria-label="Tie the shoelace: real robot" muted loop playsinline preload="none" autoplay></video></figure>
+  </div>
+</article></div>
+    </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="sec" id="results">
+  <div class="in">
+    
+    <div class="shead"><h2>Results</h2>
+        <p class="tag">50.0% from one demonstration, against 2.5%.</p></div>
+    <div class="nums">
+      <div class="num"><p class="v hot">50.0<small>%</small></p><p class="d">average real-robot success over ten tasks, 20 trials each, from one human demonstration per task</p></div>
+      <div class="num"><p class="v">2.5<small>%</small></p><p class="d">for the best general-purpose agent, given the same demonstration and STRING World</p></div>
+      <div class="num"><p class="v">43.8<span class="vs">vs</span>27.5</p><p class="d">percent success on the four hardest tasks, against the best fine-tuned policy, trained on 100 demonstrations per task</p></div>
+    </div>
+    <div class="res">
+      <figure>
+        <div class="scroll">
+          <table class="tbl real">
+            <caption><b>Agents, same demonstration</b><span>Real-robot success (%) over 20 trials per task. The baselines get the same demonstration, robot interface and STRING World, without the harness. Reasoning effort in brackets.</span></caption>
+            <thead><tr><th></th><th scope="col">GPT-6 Astra [Max]</th><th scope="col">Opus 5.5 [High]</th><th scope="col">Fable 5.1 [High]</th><th scope="col" class="us">STRING</th><th scope="col">Time</th></tr></thead>
+            <tbody><tr><th scope="row">Knot the rope</th><td>0</td><td>0</td><td>0</td><td class="us">65</td><td class="tm">13.6 min</td></tr><tr><th scope="row">Tie the shoelace</th><td>0</td><td>0</td><td>0</td><td class="us">25</td><td class="tm">15.8 min</td></tr><tr><th scope="row">Fold the T-shirt</th><td>10</td><td>15</td><td>10</td><td class="us">60</td><td class="tm">9.1 min</td></tr><tr><th scope="row">Shuffle the cards</th><td>0</td><td>0</td><td>0</td><td class="us">80</td><td class="tm">52 s</td></tr><tr><th scope="row">Fold a paper plane</th><td>0</td><td>0</td><td>0</td><td class="us">30</td><td class="tm">10.3 min</td></tr><tr><th scope="row">Fold a paper box</th><td>0</td><td>0</td><td>0</td><td class="us">40</td><td class="tm">3.7 min</td></tr><tr><th scope="row">Use the pipette</th><td>5</td><td>0</td><td>0</td><td class="us">40</td><td class="tm">8.1 min</td></tr><tr><th scope="row">Cut and serve the bread</th><td>0</td><td>0</td><td>0</td><td class="us">65</td><td class="tm">4.0 min</td></tr><tr><th scope="row">Make a snowball</th><td>10</td><td>5</td><td>0</td><td class="us">65</td><td class="tm">3.2 min</td></tr><tr><th scope="row">Fly a plane by hair dryer</th><td>0</td><td>0</td><td>0</td><td class="us">30</td><td class="tm">5.9 min</td></tr></tbody>
+            <tfoot><tr><th scope="row">Mean</th><td>2.5</td><td>2.0</td><td>1.0</td><td class="us">50.0</td><td class="tm">7.5 min</td></tr></tfoot>
+          </table>
+        </div>
+      </figure>
+      <figure>
+        <div class="scroll">
+          <table class="tbl pol">
+            <caption><b>Learned policies, four hardest tasks</b><span>Success (%). Each policy is fine-tuned per task on 100 demonstrations, 10 teleoperated and 90 human. STRING uses one human demonstration and no training.</span></caption>
+            <thead><tr><th></th><th scope="col">FACT</th><th scope="col">T-Rex</th><th scope="col">&pi;<sub>0.5</sub></th><th scope="col" class="us">STRING</th></tr></thead>
+            <tbody><tr><th scope="row">Tie the shoelace</th><td>20</td><td>0</td><td>0</td><td class="us">25</td></tr><tr><th scope="row">Use the pipette</th><td>40</td><td>0</td><td>0</td><td class="us">40</td></tr><tr><th scope="row">Shuffle the cards</th><td>30</td><td>10</td><td>0</td><td class="us">80</td></tr><tr><th scope="row">Fly a plane by hair dryer</th><td>20</td><td>10</td><td>0</td><td class="us">30</td></tr></tbody>
+          </table>
+        </div>
+        <p class="body">Averaged over the four tasks, STRING reaches 43.8% and FACT, the best policy, 27.5%. STRING matches FACT on pipetting and exceeds every policy on the other three.</p>
+      </figure>
+    </div>
+    <p class="note">Time is the average execution time of STRING, from 52 s for the riffle to 15.8 min for the shoelace. Failures concentrate at one step per task, where a small force on a thin or soft part decides the outcome.</p>
+  </div>
+</section>
+
+<section class="sec cite" id="cite">
+  <div class="in">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="btn" type="button" id="copyBib">Copy BibTeX</button>
+<pre id="bibtex">@misc{cao2026string,
+  title={{STRING}: A Schema-Thinking Robot Agent That Learns from Embodied Experience in a Multiphysics World},
+  author={Cao, Zhi and Zhao, Zesen and Lu, Zixuan and Hong, Yining and Li, Peihao and Yang, Yin and Mao, Zhuoqing and Jiang, Chenfanfu and Fei-Fei, Li and Wu, Jiajun and Huang, Huang},
+  year={2026}
+}</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The file host answers byte-range requests with the whole file, and Safari and iOS browsers will not play an MP4
+  // served that way. So each clip is downloaded in full and played from a blob: URL as it comes near the screen.
+  function play(v) { if (reduce) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  function fetchSrc(v) {
+    if (v._ready) return v._ready;
+    var src = v.dataset.src;
+    v._ready = fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(function (b) { v.src = URL.createObjectURL(b.type ? b : new Blob([b], { type: src.slice(-4) === 'webm' ? 'video/webm' : 'video/mp4' })); })
+      .catch(function () { v.src = src; })
+      .then(function () {
+        return new Promise(function (res) {
+          if (v.readyState >= 2) return res();
+          v.addEventListener('loadeddata', res, { once: true }); v.addEventListener('error', res, { once: true });
+        });
+      });
+    return v._ready;
+  }
+  function loadOne(v) { fetchSrc(v).then(function () { play(v); }); }
+  // The three clips of a task row share one timeline, locked to the rehearsal clip.
+  function loadGroup(g) {
+    var vs = Array.prototype.slice.call(g.querySelectorAll('video[data-src]'));
+    Promise.all(vs.map(fetchSrc)).then(function () {
+      vs.forEach(function (v) { v.currentTime = 0; play(v); });
+      if (reduce) return;
+      var lead = vs[1] || vs[0];
+      setInterval(function () {
+        if (lead.paused) return;
+        vs.forEach(function (v) {
+          if (v === lead) return;
+          if (v.paused) play(v);
+          if (Math.abs(v.currentTime - lead.currentTime) > 0.1) v.currentTime = lead.currentTime;
+        });
+      }, 250);
+    });
+  }
+  var all = Array.prototype.slice.call(document.querySelectorAll('video[data-src]'));
+  if (reduce) all.forEach(function (v) { v.removeAttribute('autoplay'); v.controls = true; });
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.sync'));
+  var singles = all.filter(function (v) { return !v.closest('.sync'); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        e.target.matches('.sync') ? loadGroup(e.target) : loadOne(e.target);
+      });
+    }, { rootMargin: '600px 0px' });
+    groups.concat(singles).forEach(function (el) { io.observe(el); });
+  } else { groups.forEach(loadGroup); singles.forEach(loadOne); }
+
+  // Film: shows a play button when the file is published, a placeholder otherwise.
+  var screen = document.getElementById('screen'), btn = document.getElementById('filmPlay'), label = document.getElementById('filmLabel');
+  var src = screen.dataset.src;
+  function placeholder() {
+    screen.classList.add('empty');
+    screen.innerHTML = '<div class="msg"><b>Film</b><span>The STRING film will appear here.</span></div>';
+  }
+  fetch(src, { method: 'HEAD' }).then(function (r) { if (!r.ok) placeholder(); }).catch(placeholder);
+  document.getElementById('filmPoster').addEventListener('error', function () { this.remove(); });
+  btn.addEventListener('click', function () {
+    btn.disabled = true; label.textContent = 'Loading the film…';
+    fetch(src).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      var total = +r.headers.get('content-length') || 0, got = 0, chunks = [];
+      if (!r.body || !r.body.getReader) return r.blob();
+      var rd = r.body.getReader();
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) return new Blob(chunks, { type: 'video/mp4' });
+          chunks.push(x.value); got += x.value.length;
+          if (total) label.textContent = 'Loading the film… ' + Math.round(100 * got / total) + '%';
+          return pump();
+        });
+      })();
+    }).then(function (b) {
+      var v = document.createElement('video');
+      v.controls = true; v.playsInline = true; v.src = URL.createObjectURL(b);
+      v.setAttribute('aria-label', 'The STRING film');
+      screen.innerHTML = ''; screen.appendChild(v);
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    }).catch(placeholder);
+  });
+
+  var copy = document.getElementById('copyBib');
+  copy.addEventListener('click', function () {
+    var t = document.getElementById('bibtex').textContent;
+    function sel() { var r = document.createRange(); r.selectNodeContents(document.getElementById('bibtex')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); copy.textContent = 'Selected'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { copy.textContent = 'Copied'; }, sel); else sel();
+    setTimeout(function () { copy.textContent = 'Copy BibTeX'; }, 1800);
+  });
+})();
+</script>
+
+</body></html>
