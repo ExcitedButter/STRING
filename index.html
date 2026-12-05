@@ -532,6 +532,14 @@ h2,h3,h4{letter-spacing:-.015em}
 .cite .in{padding-bottom:96px}
 /* v126: the whole page a little smaller on desktop and tablet widths */
 @media (min-width:700px){html{zoom:.92}}
+/* v128: STRING Agent shows one task as three clips; Main Results = the ten task rows, then the tables */
+.rhead>.wrp{width:min(1000px,100%);margin:0 auto}
+.wrp figcaption{display:block;order:2;text-align:center;font-size:14px;line-height:1.4;color:var(--sub)}
+.wrp figcaption b{color:var(--ink);font-weight:600;margin-right:.45em}
+#results .sub{margin-top:52px}
+#results .sub:first-of-type{margin-top:28px}
+.rfig.abl{width:min(1000px,100%);margin:0 auto}
+#results .tbl caption b{font:600 16px/1.3 var(--sans);margin:0}
 </style>
 </head>
 <body>
@@ -539,7 +547,7 @@ h2,h3,h4{letter-spacing:-.015em}
   <div class="in">
     <a class="brand" href="#top" aria-label="STRING, back to top"><img src="media/brand/string-logo.svg" alt=""><span class="mark">STRING</span></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#abstract">Abstract</a><a href="#simulator">STRING World</a><a href="#agent">STRING Agent</a><a href="#real">Real Robot</a><a href="#results">Results</a><a href="#cite">BibTeX</a>
+      <a href="#abstract">Abstract</a><a href="#simulator">STRING World</a><a href="#agent">STRING Agent</a><a href="#results">Main Results</a><a href="#cite">BibTeX</a>
     </nav>
   </div>
 </header>
@@ -554,7 +562,7 @@ h2,h3,h4{letter-spacing:-.015em}
     <p class="contrib"><span><sup>*</sup>Equal contribution</span><span><sup>&dagger;</sup>Equal advising</span></p>
     <div class="links">
       <a class="btn" href="https://arxiv.org/pdf/2611.39251" target="_blank" rel="noopener">Paper</a>
-      <span class="btn off" aria-disabled="true">Code <small>soon</small></span>
+      <a class="btn" href="https://github.com/ExcitedButter/STRING" target="_blank" rel="noopener">Code</a>
       <a class="btn" href="#film">Video</a>
       <a class="btn" href="#cite">BibTeX</a>
     </div>
@@ -568,7 +576,6 @@ h2,h3,h4{letter-spacing:-.015em}
         <img src="media/film/string-pr-poster-1201b.jpg" alt="Title frame of the STRING film: STRING, Watch. Rehearse. Act." id="filmPoster">
         <button class="play" id="filmPlay" type="button"><b aria-hidden="true"></b><span id="filmLabel">Play the film · sound on</span></button>
       </div>
-      <figcaption class="cap">STRING World, the agent, and ten tasks on the real robot.</figcaption>
     </figure>
   </div>
 </section>
@@ -605,12 +612,12 @@ h2,h3,h4{letter-spacing:-.015em}
   </div>
 </article>
 <article class="chap">
-  <div class="shot"><video data-src="media/v12/04_bread_1201.mp4" poster="media/v12/04_bread_1201.jpg" aria-label="Damage MPM: The loaf tears where it is cut." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="shot"><video data-src="media/v12/04_bread_single.mp4" poster="media/v12/04_bread_single.jpg" aria-label="Damage MPM: The loaf tears where it is cut." muted loop playsinline preload="none" autoplay></video></div>
   <div class="ctext">
     
     <h4>The loaf tears where it is cut.</h4>
     
-    <p class="how">Stress fades where neighbours have come apart. The shot opens beside MuJoCo 4.0 replaying the same robot motion with an elastic loaf, which has no fracture model.</p>
+    <p class="how">Stress fades where neighbours have come apart.</p>
     <dl class="stats"><div><dt>particles</dt><dd>903k</dd></div><div class="ms"><dt>per step</dt><dd>7.61<small>ms</small></dd></div></dl>
   </div>
 </article>
@@ -655,7 +662,6 @@ h2,h3,h4{letter-spacing:-.015em}
   </div>
 </article>
       </div>
-      <p class="note">Time per step on one NVIDIA RTX 5090.</p>
     </div>
 
     <div class="sub">
@@ -670,8 +676,7 @@ h2,h3,h4{letter-spacing:-.015em}
           <tbody><tr class=""><th scope="row">MuJoCo 4.0</th><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td></tr><tr class="alt"><th scope="row">Isaac Sim</th><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td></tr><tr class=""><th scope="row">Genesis</th><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td></tr><tr class="alt"><th scope="row">Newton</th><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td></tr><tr class="ours"><th scope="row">STRING World</th><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s g2"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td></tr></tbody>
         </table>
       </div>
-      <ul class="legend t1l"><li><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span>native</li><li><span class="mk2 p" title="partial"><span class="vh">partial</span></span>partial</li><li><span class="mk2 n" title="none"><span class="vh">none</span></span>none</li><li class="doc">following each simulator&rsquo;s documentation as of November 2026</li></ul>
-      <p class="note" style="margin-top:12px">Solids and shells: native means FEM with guaranteed intersection-free contact; MuJoCo 4.0 has built-in FEM solids and shells and guarantees it for 2D cloth only. Strings with audio: MuJoCo simulates elastic rods, without audio. Air: a drag model for bodies under a uniform wind (MuJoCo), a smoke solver with no documented coupling to shells (Genesis). Fracturing solids: partial means MPM material separates without a damage model. Forces and solver state: partial means contact forces only.</p>
+      <ul class="legend t1l"><li><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span>native</li><li><span class="mk2 p" title="partial"><span class="vh">partial</span></span>partial</li><li><span class="mk2 n" title="none"><span class="vh">none</span></span>none</li></ul>
     </div>
 
   </div>
@@ -680,80 +685,31 @@ h2,h3,h4{letter-spacing:-.015em}
 <section class="sec" id="agent">
   <div class="in">
     
-    <div class="rhead">
+    <div class="rhead sync">
       <div class="shead">
         <h2><img src="media/brand/string-logo.svg" alt="">STRING Agent</h2>
         <p class="tag">Watch once, rehearse, perform.</p>
         <p class="lead">Robot agents built on language models usually collect skills, and each skill overfits to the task it was found on. STRING keeps physical schemas instead: roles, relations, phases and force ranges, written as predicates over what STRING World computes. It learns them by rehearsing a task in simulation, from one human demonstration.</p>
       </div>
-      <figure class="rfig"><div class="shot"><video data-src="media/v12/09_show_1201.mp4" poster="media/v12/09_show_1201.jpg" aria-label="A person knots the rope once; then the same knot three times side by side: the human demonstration, the agent's rehearsal in STRING World, and the real robot" muted loop playsinline preload="none" autoplay></video></div>
-        <figcaption>Camera 2 at real speed, then the same knot three times: the demonstration, the agent&rsquo;s rehearsal in STRING World, and the real robot (panels at 2&times;).</figcaption></figure>
-    </div>
-
-    <div class="sub fitrow">
-      <div class="ftxt">
-        <h3>The agent fits the T-shirt&rsquo;s material to the recording.</h3>
-        <p class="body">It cuts the shirt out of the three camera views, lifts it into a mesh, and replays the same motion in STRING World under different stretch stiffnesses. The cloth closest to the recording is kept.</p>
-        
-        <table class="props">
-          <thead><tr><th scope="col">Stretch stiffness</th><th scope="col">Mismatch</th><th scope="col"></th></tr></thead>
-          <tbody>
-            <tr><th scope="row">2.5 N/m</th><td>9.9 mm</td><td class="v">too soft</td></tr>
-            <tr><th scope="row">640 N/m</th><td>11.5 mm</td><td class="v">too stiff</td></tr>
-            <tr class="kept"><th scope="row">80 N/m</th><td>7.5 mm</td><td class="v">kept</td></tr>
-          </tbody>
-        </table>
-        <p class="note">Nine stiffnesses from 2.5 to 640 N/m. Mismatch is the distance from the cameras&rsquo; points to the simulated cloth, averaged over the motion.</p>
-      </div>
-      <div class="shot"><video data-src="media/v12/11_clothfit_1201.mp4" poster="media/v12/11_clothfit_1201.jpg" aria-label="A person folds a T-shirt once; the shirt is segmented, meshed and modelled as cloth in STRING World; three stretch stiffnesses replay the motion side by side and 80 N/m is kept" muted loop playsinline preload="none" autoplay></video></div>
-    </div>
-
-    <div class="sub">
-      <h3>What the agent can read</h3>
-      <div class="obs">
-        <div><b>Forces</b><p>Contact multipliers and forces of every typed contact pair, their friction and slip, and the air's impulse on a sheet.</p></div>
-        <div><b>State</b><p>Motion, kinetic energy and its reversals, FEM strain and hinge curvature, MPM damage and compaction.</p></div>
-        <div><b>Solver</b><p>Active-set changes, CCD hits, Newton and PCG iterations, air sweeps, residuals and leak.</p></div>
+      <div class="tclips wrp">
+        <figure><figcaption><b>Watch</b>Human demonstration</figcaption><video class="" data-src="media/refresh/calibrated_bread_human.mp4" poster="media/refresh/calibrated_bread_human.jpg" aria-label="Cut and serve the bread: human demonstration" muted loop playsinline preload="none" autoplay></video></figure>
+        <figure><figcaption><b>Rehearse</b>STRING World</figcaption><video class="" data-src="media/refresh/calibrated_bread_sim_rigfix_20261119_cloth_edge.mp4" poster="media/refresh/calibrated_bread_sim_rigfix_20261119_cloth_edge.jpg" aria-label="Cut and serve the bread: rehearsal in STRING World" muted loop playsinline preload="none" autoplay></video></figure>
+        <figure><figcaption><b>Perform</b>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_bread_real.mp4" poster="media/refresh/calibrated_bread_real.jpg" aria-label="Cut and serve the bread: real robot" muted loop playsinline preload="none" autoplay></video></figure>
       </div>
     </div>
 
-    <div class="sub">
-      <div class="schema">
-        <div class="txt">
-          <h3>A schema outlasts the task it was found on.</h3>
-          <p class="tuple">&sigma; = &lang; <em>R</em> roles, <em>&Phi;</em> relations, <em>P</em> predicates, <em>G</em> phase graph, <em>F</em> failure signatures, <em>&Theta;</em> parameters &rang;</p>
-          <p class="body"><b style="color:var(--ink)">Tension</b>, for example, binds a member between two anchors. It holds when both anchors carry opposing contact reactions with no slip, and it fails when the reaction drops at one anchor.</p>
-          <p class="body">The phases of the active schemas split a task into subgoals, such as crossing the rope, threading the loop and tightening the knot. A failure restarts from the last subgoal that still holds.</p>
-        </div>
-        <ol class="ladder" reversed>
-          <li class="top"><span class="lv">Level 3</span><div><b>Tasks</b><span>Assemblies of schemas. The closest stored one is retrieved by shared relations, so a rope matches a shoelace rather than a rod.</span></div></li>
-          <li><span class="lv">Level 2</span><div><b>Schemas</b><span>Relations among events, with roles, phases and force bands.</span></div></li>
-          <li><span class="lv">Level 1</span><div><b>Events</b><span>Detected in the quantities by threshold rules.</span></div></li>
-          <li><span class="lv">Level 0</span><div><b>Physical quantities</b><span>Computed by STRING World for every object and contact pair.</span></div></li>
-        </ol>
-      </div>
-    </div>
   </div>
 </section>
 
-<section class="sec" id="real">
+<section class="sec" id="results">
   <div class="in">
     
-    <div class="rhead">
-      <div class="shead">
-        <h2>Real Robot</h2>
-        <p class="tag">Ten dexterous tasks, one agent.</p>
-        <p class="lead">Two YAM arms with five-finger Sharpa hands, a head camera and two wrist cameras. Each task is demonstrated once by a person. A trial counts only if it reaches every subgoal, and each task is run 20 times.</p>
-      </div>
-      <figure class="rfig"><div class="shot"><video data-src="media/v12/15_poses_1201.mp4" poster="media/v12/15_poses_1201.jpg" aria-label="Two real-robot runs of the rope task from different initial poses, time-lapse" muted loop playsinline preload="none" autoplay></video></div>
-        <figcaption>The rope knot from two starting poses, with no new demonstration or rehearsal. Full runs, time-lapse: 13 min 43 s and 13 min 47 s.</figcaption></figure>
-    </div>
+    <div class="shead"><h2>Main Results</h2>
+        <p class="tag">50.0% from one demonstration, against 2.5%.</p></div>
 
     <div class="sub">
-      <div class="shd"><h3>Ten tasks, by success rate.</h3><div class="txt">
-      <p class="body">Each row shows the human demonstration, the rehearsal in STRING World and the real robot. The average is 50.0%.</p>
-      </div></div>
-    <div>
+      <h3>Sim-to-real. Success rate over 20 trials per task.</h3>
+      <div>
       <div class="colhead" aria-hidden="true"><span>Task and success</span><div><span>Human demonstration</span><span>Rehearsal in STRING World</span><span>Real robot</span></div></div>
       <div class="tasks">
 <article class="task sync">
@@ -906,45 +862,38 @@ h2,h3,h4{letter-spacing:-.015em}
     <figure><figcaption>Real robot</figcaption><video class="" data-src="media/refresh/calibrated_shoelace_real.mp4" poster="media/refresh/calibrated_shoelace_real.jpg" aria-label="Tie the shoelace: real robot" muted loop playsinline preload="none" autoplay></video></figure>
   </div>
 </article></div>
-    </div>
+      </div>
     </div>
 
-  </div>
-</section>
+    <div class="sub">
+      <h3>Comparison with baselines.</h3>
+      <div class="res">
+        <figure>
+          <div class="scroll">
+            <table class="tbl real">
+              <caption><b>Agent baselines, success rate (%)</b></caption>
+              <thead><tr><th></th><th scope="col">GPT-6 Astra [Max]</th><th scope="col">Opus 5.5 [High]</th><th scope="col">Fable 5.1 [High]</th><th scope="col" class="us">STRING</th><th scope="col">STRING time</th></tr></thead>
+              <tbody><tr><th scope="row">Knot the rope</th><td>0</td><td>0</td><td>0</td><td class="us">65</td><td class="tm">13.6 min</td></tr><tr><th scope="row">Tie the shoelace</th><td>0</td><td>0</td><td>0</td><td class="us">25</td><td class="tm">15.8 min</td></tr><tr><th scope="row">Fold the T-shirt</th><td>10</td><td>15</td><td>10</td><td class="us">60</td><td class="tm">9.1 min</td></tr><tr><th scope="row">Shuffle the cards</th><td>0</td><td>0</td><td>0</td><td class="us">80</td><td class="tm">52 s</td></tr><tr><th scope="row">Fold a paper plane</th><td>0</td><td>0</td><td>0</td><td class="us">30</td><td class="tm">10.3 min</td></tr><tr><th scope="row">Fold a paper box</th><td>0</td><td>0</td><td>0</td><td class="us">40</td><td class="tm">3.7 min</td></tr><tr><th scope="row">Use the pipette</th><td>5</td><td>0</td><td>0</td><td class="us">40</td><td class="tm">8.1 min</td></tr><tr><th scope="row">Cut and serve the bread</th><td>0</td><td>0</td><td>0</td><td class="us">65</td><td class="tm">4.0 min</td></tr><tr><th scope="row">Make a snowball</th><td>10</td><td>5</td><td>0</td><td class="us">65</td><td class="tm">3.2 min</td></tr><tr><th scope="row">Fly a plane by hair dryer</th><td>0</td><td>0</td><td>0</td><td class="us">30</td><td class="tm">5.9 min</td></tr></tbody>
+              <tfoot><tr><th scope="row">Mean</th><td>2.5</td><td>2.0</td><td>1.0</td><td class="us">50.0</td><td class="tm">7.5 min</td></tr></tfoot>
+            </table>
+          </div>
+        </figure>
+        <figure>
+          <div class="scroll">
+            <table class="tbl pol">
+              <caption><b>Learned policies on the four hardest tasks, success rate (%)</b></caption>
+              <thead><tr><th></th><th scope="col">FACT</th><th scope="col">T-Rex</th><th scope="col">&pi;<sub>0.5</sub></th><th scope="col" class="us">STRING</th></tr></thead>
+              <tbody><tr><th scope="row">Tie the shoelace</th><td>20</td><td>0</td><td>0</td><td class="us">25</td></tr><tr><th scope="row">Use the pipette</th><td>40</td><td>0</td><td>0</td><td class="us">40</td></tr><tr><th scope="row">Shuffle the cards</th><td>30</td><td>10</td><td>0</td><td class="us">80</td></tr><tr><th scope="row">Fly a plane by hair dryer</th><td>20</td><td>10</td><td>0</td><td class="us">30</td></tr></tbody>
+            </table>
+          </div>
+        </figure>
+      </div>
+    </div>
 
-<section class="sec" id="results">
-  <div class="in">
-    
-    <div class="shead"><h2>Results</h2>
-        <p class="tag">50.0% from one demonstration, against 2.5%.</p></div>
-    <div class="nums">
-      <div class="num"><p class="v hot">50.0<small>%</small></p><p class="d">average real-robot success over ten tasks, 20 trials each, from one human demonstration per task</p></div>
-      <div class="num"><p class="v">2.5<small>%</small></p><p class="d">for the best general-purpose agent, given the same demonstration and STRING World</p></div>
-      <div class="num"><p class="v">43.8<span class="vs">vs</span>27.5</p><p class="d">percent success on the four hardest tasks, against the best fine-tuned policy, trained on 100 demonstrations per task</p></div>
+    <div class="sub">
+      <h3>Ablation. Same agent, different initial poses.</h3>
+      <figure class="rfig abl"><div class="shot"><video data-src="media/v12/15_poses_1201.mp4" poster="media/v12/15_poses_1201.jpg" aria-label="Two real-robot runs of the rope task from different initial poses, time-lapse" muted loop playsinline preload="none" autoplay></video></div></figure>
     </div>
-    <div class="res">
-      <figure>
-        <div class="scroll">
-          <table class="tbl real">
-            <caption><b>Agents, same demonstration</b><span>Real-robot success (%) over 20 trials per task. The baselines get the same demonstration, robot interface and STRING World, without the harness. Reasoning effort in brackets.</span></caption>
-            <thead><tr><th></th><th scope="col">GPT-6 Astra [Max]</th><th scope="col">Opus 5.5 [High]</th><th scope="col">Fable 5.1 [High]</th><th scope="col" class="us">STRING</th><th scope="col">Time</th></tr></thead>
-            <tbody><tr><th scope="row">Knot the rope</th><td>0</td><td>0</td><td>0</td><td class="us">65</td><td class="tm">13.6 min</td></tr><tr><th scope="row">Tie the shoelace</th><td>0</td><td>0</td><td>0</td><td class="us">25</td><td class="tm">15.8 min</td></tr><tr><th scope="row">Fold the T-shirt</th><td>10</td><td>15</td><td>10</td><td class="us">60</td><td class="tm">9.1 min</td></tr><tr><th scope="row">Shuffle the cards</th><td>0</td><td>0</td><td>0</td><td class="us">80</td><td class="tm">52 s</td></tr><tr><th scope="row">Fold a paper plane</th><td>0</td><td>0</td><td>0</td><td class="us">30</td><td class="tm">10.3 min</td></tr><tr><th scope="row">Fold a paper box</th><td>0</td><td>0</td><td>0</td><td class="us">40</td><td class="tm">3.7 min</td></tr><tr><th scope="row">Use the pipette</th><td>5</td><td>0</td><td>0</td><td class="us">40</td><td class="tm">8.1 min</td></tr><tr><th scope="row">Cut and serve the bread</th><td>0</td><td>0</td><td>0</td><td class="us">65</td><td class="tm">4.0 min</td></tr><tr><th scope="row">Make a snowball</th><td>10</td><td>5</td><td>0</td><td class="us">65</td><td class="tm">3.2 min</td></tr><tr><th scope="row">Fly a plane by hair dryer</th><td>0</td><td>0</td><td>0</td><td class="us">30</td><td class="tm">5.9 min</td></tr></tbody>
-            <tfoot><tr><th scope="row">Mean</th><td>2.5</td><td>2.0</td><td>1.0</td><td class="us">50.0</td><td class="tm">7.5 min</td></tr></tfoot>
-          </table>
-        </div>
-      </figure>
-      <figure>
-        <div class="scroll">
-          <table class="tbl pol">
-            <caption><b>Learned policies, four hardest tasks</b><span>Success (%). Each policy is fine-tuned per task on 100 demonstrations, 10 teleoperated and 90 human. STRING uses one human demonstration and no training.</span></caption>
-            <thead><tr><th></th><th scope="col">FACT</th><th scope="col">T-Rex</th><th scope="col">&pi;<sub>0.5</sub></th><th scope="col" class="us">STRING</th></tr></thead>
-            <tbody><tr><th scope="row">Tie the shoelace</th><td>20</td><td>0</td><td>0</td><td class="us">25</td></tr><tr><th scope="row">Use the pipette</th><td>40</td><td>0</td><td>0</td><td class="us">40</td></tr><tr><th scope="row">Shuffle the cards</th><td>30</td><td>10</td><td>0</td><td class="us">80</td></tr><tr><th scope="row">Fly a plane by hair dryer</th><td>20</td><td>10</td><td>0</td><td class="us">30</td></tr></tbody>
-          </table>
-        </div>
-        <p class="body">Averaged over the four tasks, STRING reaches 43.8% and FACT, the best policy, 27.5%. STRING matches FACT on pipetting and exceeds every policy on the other three.</p>
-      </figure>
-    </div>
-    <p class="note">Time is the average execution time of STRING, from 52 s for the riffle to 15.8 min for the shoelace. Failures concentrate at one step per task, where a small force on a thin or soft part decides the outcome.</p>
   </div>
 </section>
 
