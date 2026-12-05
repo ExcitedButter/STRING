@@ -653,12 +653,69 @@ h2,h3,h4{letter-spacing:-.015em}
 .cut.c2{left:var(--b)}
 @media (max-width:700px){.tri figcaption{font-size:12.5px;padding-bottom:10px}.tri figcaption span{display:none}.tri[data-on] figure:not(.on) figcaption{opacity:0}}
 @media (prefers-reduced-motion:reduce){.tri figure,.tri figcaption,.cut{transition:none}}
+/* v135: the light counterpart of the FACT site. FACT's typeface; cool white grounds, rope red accent. */
+@font-face{font-family:Chillax;src:url('media/fonts/Chillax-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Chillax;src:url('media/fonts/Chillax-Medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Chillax;src:url('media/fonts/Chillax-SemiBold.ttf') format('truetype');font-weight:600 900;font-style:normal;font-display:swap}
+:root{
+  --paper:#FFFFFF;
+  --band:#F2F4FB;    /* alternate ground: a cool tint, never cream */
+  --panel:#FFFFFF;
+  --ink:#0F1424;
+  --sub:#586178;
+  --rule:#DDE2EE;
+  --wash:#EEF1F8;
+  --accent:#D6282C;  /* the logo's rope red */
+  --grid:rgba(15,20,36,.08);
+  --sans:Chillax,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+body{font-weight:400}
+.top{background:rgba(255,255,255,.86)}
+.brand img,.hlogo,.sec .in h2 img{mix-blend-mode:multiply}
+.logos img{filter:none;opacity:1}
+.btn,.bib .btn{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn:hover,.bib .btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.bib{background:#fff}
+/* type after FACT: medium and semibold weights, tight tracking */
+h2,h3,h4,.shead .tag,.chart figcaption{font-weight:600}
+.sec .in h2,#results h2,.abs h2,.cite h2{font-weight:600;letter-spacing:-.04em}
+.hero h1 .nm{font-weight:600;letter-spacing:-.03em;background:linear-gradient(100deg,#D6282C 22%,#B5317F 60%,#4457D8 98%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero h1 .tl{font-weight:500;letter-spacing:-.028em}
+.mark{font-weight:600;letter-spacing:-.02em}
+.nav a{font-weight:500}
+.abs p{line-height:1.9}
+/* hero: air simulation behind the title */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:
+  radial-gradient(60% 92% at 6% -12%,rgba(214,40,44,.13),transparent 62%),
+  radial-gradient(56% 88% at 96% -6%,rgba(68,87,216,.15),transparent 64%),
+  linear-gradient(180deg,#F3F5FC 0%,#FFFFFF 100%)}
+.air{position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%}
+.hero .alist a{border-bottom-color:rgba(15,20,36,.22)}
+/* engine table on the light ground */
+.t1 td.s,.t1 thead tr.ic th.s,.t1 thead tr.hd th.s{background:rgba(15,20,36,.035)}
+.t1 td.s.g2,.t1 thead tr.ic th.s.g2,.t1 thead tr.hd th.s.g2{background:linear-gradient(to right,transparent 22px,rgba(15,20,36,.035) 22px)}
+.t1 tbody tr.alt{background:rgba(15,20,36,.028)}
+.t1 tbody tr.ours{background:linear-gradient(90deg,rgba(214,40,44,.17),rgba(214,40,44,.05))}
+.t1 tbody tr.ours td.s{background:rgba(15,20,36,.03)}
+.ichip{background:color-mix(in srgb,var(--c) 12%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 26%,transparent)}
+.mk2 svg{stroke:#12806A}
+.mk2.n::before{border-top-color:#B4BBCB}
+/* charts as white cards */
+.chart{background:#fff;box-shadow:0 1px 2px rgba(15,20,36,.04),0 18px 40px -22px rgba(15,20,36,.18);padding:32px 28px 26px}
+.chart figcaption{font-size:21px;letter-spacing:-.03em}
+.ckey{font-size:14px;color:var(--ink)}
+.ckey i{border-radius:50%}
+.b:hover{filter:brightness(.9)}
+.b b{font-weight:500}
+.b.us b{font-weight:600}
+.tri{box-shadow:0 0 0 1px var(--rule),0 18px 40px -22px rgba(15,20,36,.25)}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="in">
-    <a class="brand" href="#top" aria-label="STRING, back to top"><img src="media/brand/string-logo-dark.svg" alt=""><span class="mark">STRING</span></a>
+    <a class="brand" href="#top" aria-label="STRING, back to top"><img src="media/brand/string-logo.svg" alt=""><span class="mark">STRING</span></a>
     <nav class="nav" aria-label="Sections">
       <a href="#abstract">Abstract</a><a href="#simulator">STRING World</a><a href="#agent">STRING Agent</a><a href="#results">Main Results</a><a href="#cite">BibTeX</a>
     </nav>
@@ -667,8 +724,9 @@ h2,h3,h4{letter-spacing:-.015em}
 
 <main id="top">
 <section class="hero">
+  <canvas class="air" id="air" aria-hidden="true"></canvas>
   <div class="in">
-    <h1><span class="nm"><img class="hlogo" src="media/brand/string-logo-dark.svg" alt="STRING logo: a rope tied in a trefoil knot">STRING</span><span class="vh">: </span><span class="tl">A Schema-Thinking Robot Agent That Learns<br class="tlbr"> from Embodied Experience in a Multiphysics World</span></h1>
+    <h1><span class="nm"><img class="hlogo" src="media/brand/string-logo.svg" alt="STRING logo: a rope tied in a trefoil knot">STRING</span><span class="vh">: </span><span class="tl">A Schema-Thinking Robot Agent That Learns<br class="tlbr"> from Embodied Experience in a Multiphysics World</span></h1>
     <p class="alist"><span><a href="https://excitedbutter.github.io/" target="_blank" rel="noopener">Zhi Cao</a><sup>1,*</sup></span><span>Zesen Zhao<sup>1,*</sup></span><span><a href="https://zixuanvickylu.github.io/" target="_blank" rel="noopener">Zixuan Lu</a><sup>2,*</sup></span><span><a href="https://yininghong.com/" target="_blank" rel="noopener">Yining Hong</a><sup>3,*</sup></span><span><a href="https://peihao.li/" target="_blank" rel="noopener">Peihao Li</a><sup>4</sup></span><span><a href="https://yangzzzy.github.io/" target="_blank" rel="noopener">Yin Yang</a><sup>2</sup></span><span><a href="https://web.eecs.umich.edu/~zmao/" target="_blank" rel="noopener">Zhuoqing Mao</a><sup>5</sup></span><span><a href="https://www.math.ucla.edu/~cffjiang/" target="_blank" rel="noopener">Chenfanfu Jiang</a><sup>6</sup></span><span><a href="https://profiles.stanford.edu/fei-fei-li" target="_blank" rel="noopener">Li Fei-Fei</a><sup>3</sup></span><span><a href="https://jiajunwu.com/" target="_blank" rel="noopener">Jiajun Wu</a><sup>3,&dagger;</sup></span><span><a href="https://qingh097.github.io/" target="_blank" rel="noopener">Huang Huang</a><sup>3,&dagger;</sup></span></p>
     <p class="aff"><span><sup>1</sup>University of Michigan</span><span><sup>2</sup>University of Utah</span><span><sup>3</sup>Stanford University</span><span><sup>4</sup>University of California, Berkeley</span><span><sup>5</sup>University of Southern California</span><span><sup>6</sup>University of California, Los Angeles</span></p>
     <div class="logos"><img src="media/affil/umich.svg" alt="University of Michigan" class="lg-umich"><img src="media/affil/utah.svg" alt="University of Utah" class="lg-utah"><img src="media/affil/stanford.svg" alt="Stanford University" class="lg-stanford"><img src="media/affil/berkeley.svg" alt="University of California, Berkeley" class="lg-berkeley"><img src="media/affil/usc.svg" alt="University of Southern California" class="lg-usc"><img src="media/affil/ucla.svg" alt="University of California, Los Angeles" class="lg-ucla"></div>
@@ -704,7 +762,7 @@ h2,h3,h4{letter-spacing:-.015em}
     
     <div class="rhead">
       <div class="shead">
-        <h2><img src="media/brand/string-world-logo-dark.svg" alt="">STRING World</h2>
+        <h2><img src="media/brand/string-world-logo.svg" alt="">STRING World</h2>
         <p class="tag">A multiphysics engine built from scratch: one solver for each kind of matter, in one scene with the robot.</p>
       </div>
     </div>
@@ -781,7 +839,7 @@ h2,h3,h4{letter-spacing:-.015em}
         <table class="cov t1">
           <thead>
             <tr class="grp"><th></th><th colspan="6" scope="colgroup"><span>Matter, one solver each</span></th><th colspan="2" scope="colgroup" class="g2"><span>Coupling and observables</span></th></tr>
-            <tr class="ic"><th></th><th class="s" aria-hidden="true"><span class="ichip" style="--c:#7C8CF8"><img src="media/icons/c/tshirt.png" alt="" style="height:20.2px"></span></th><th aria-hidden="true"><span class="ichip" style="--c:#E86AA6"><img src="media/icons/c/hammer.png" alt="" style="height:20.2px"></span></th><th class="s" aria-hidden="true"><span class="ichip" style="--c:#78C4F2"><img src="media/icons/c/snowflake.png" alt="" style="height:20.2px"></span></th><th aria-hidden="true"><span class="ichip" style="--c:#3E8BEA"><img src="media/icons/c/tint.png" alt="" style="height:20.2px"></span></th><th class="s" aria-hidden="true"><span class="ichip" style="--c:#A98BF0"><img src="media/icons/c/guitar.png" alt="" style="height:20.2px"></span></th><th aria-hidden="true"><span class="ichip" style="--c:#3CCBA6"><img src="media/icons/c/wind.png" alt="" style="height:17.9px"></span></th><th class="s g2" aria-hidden="true"><span class="ichip" style="--c:#D5DAE4"><img src="media/icons/c/arrows.png" alt="" style="height:9.7px"></span></th><th aria-hidden="true"><span class="ichip" style="--c:#D5DAE4"><img src="media/icons/c/stethoscope.png" alt="" style="height:20.2px"></span></th></tr>
+            <tr class="ic"><th></th><th class="s" aria-hidden="true"><span class="ichip" style="--c:#5B6CF0"><img src="media/icons/c/tshirt.png" alt="" style="height:20.2px"></span></th><th aria-hidden="true"><span class="ichip" style="--c:#D9468F"><img src="media/icons/c/hammer.png" alt="" style="height:20.2px"></span></th><th class="s" aria-hidden="true"><span class="ichip" style="--c:#2F9BDB"><img src="media/icons/c/snowflake.png" alt="" style="height:20.2px"></span></th><th aria-hidden="true"><span class="ichip" style="--c:#2B6FD6"><img src="media/icons/c/tint.png" alt="" style="height:20.2px"></span></th><th class="s" aria-hidden="true"><span class="ichip" style="--c:#8A5CE6"><img src="media/icons/c/guitar.png" alt="" style="height:20.2px"></span></th><th aria-hidden="true"><span class="ichip" style="--c:#0E9F8A"><img src="media/icons/c/wind.png" alt="" style="height:17.9px"></span></th><th class="s g2" aria-hidden="true"><span class="ichip" style="--c:#5E6878"><img src="media/icons/c/arrows.png" alt="" style="height:9.7px"></span></th><th aria-hidden="true"><span class="ichip" style="--c:#5E6878"><img src="media/icons/c/stethoscope.png" alt="" style="height:20.2px"></span></th></tr>
             <tr class="hd"><th></th><th class="s" scope="col" aria-label="Solids and shells">Solids and<br>shells</th><th scope="col" aria-label="Fracturing solids">Fracturing<br>solids</th><th class="s" scope="col" aria-label="Granular">Granular</th><th scope="col" aria-label="Liquid">Liquid</th><th class="s" scope="col" aria-label="Strings with audio">Strings<br>with audio</th><th scope="col" aria-label="Air">Air</th><th class="s g2" scope="col" aria-label="Two-way shell–air">Two-way<br>shell&ndash;air</th><th scope="col" aria-label="Forces and solver state">Forces and<br>solver state</th></tr>
           </thead>
           <tbody><tr class=""><th scope="row">MuJoCo 4.0</th><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td></tr><tr class="alt"><th scope="row">Isaac Sim</th><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td></tr><tr class=""><th scope="row">Genesis</th><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td></tr><tr class="alt"><th scope="row">Newton</th><td class="s"><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td class="s g2"><span class="mk2 n" title="none"><span class="vh">none</span></span></td><td><span class="mk2 p" title="partial"><span class="vh">partial</span></span></td></tr><tr class="ours"><th scope="row">STRING World</th><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td class="s g2"><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td><td><span class="mk2 y" title="native"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.3L16.5 4.8"/></svg><span class="vh">native</span></span></td></tr></tbody>
@@ -798,7 +856,7 @@ h2,h3,h4{letter-spacing:-.015em}
     
     <div class="rhead sync">
       <div class="shead">
-        <h2><img src="media/brand/string-logo-dark.svg" alt="">STRING Agent</h2>
+        <h2><img src="media/brand/string-logo.svg" alt="">STRING Agent</h2>
         <p class="tag">Watch once, rehearse, perform.</p>
         <p class="lead">Robot agents built on language models usually collect skills, and each skill overfits to the task it was found on. STRING keeps physical schemas instead: roles, relations, phases and force ranges, written as predicates over what STRING World computes. It learns them by rehearsing a task in simulation, from one human demonstration.</p>
       </div>
@@ -981,10 +1039,10 @@ h2,h3,h4{letter-spacing:-.015em}
       <div class="charts">
         <figure class="chart agents">
           <figcaption>Agent baselines, success rate (%)</figcaption>
-          <ul class="ckey"><li><i style="--c:#338CED"></i><span>GPT-6 Astra [Max]</span></li><li><i style="--c:#00A888"></i><span>Opus 5.5 [High]</span></li><li><i style="--c:#9887EF"></i><span>Fable 5.1 [High]</span></li><li><i style="--c:#F0484C"></i><span>STRING</span></li></ul>
+          <ul class="ckey"><li><i style="--c:#257DE0"></i><span>GPT-6 Astra [Max]</span></li><li><i style="--c:#00A383"></i><span>Opus 5.5 [High]</span></li><li><i style="--c:#6A4CE2"></i><span>Fable 5.1 [High]</span></li><li><i style="--c:#D6282C"></i><span>STRING</span></li></ul>
           <div class="scroll"><div class="plot" style="--n:11" aria-hidden="true">
             <div class="yax"><span style="--y:0">0</span><span style="--y:20">20</span><span style="--y:40">40</span><span style="--y:60">60</span><span style="--y:80">80</span><span style="--y:100">100</span></div>
-            <div class="cols"><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:65;--c:#F0484C" data-v="65" data-tip="STRING 65%"><b>65</b></i></div><span class="xl">Knot the rope</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:25;--c:#F0484C" data-v="25" data-tip="STRING 25%"><b>25</b></i></div><span class="xl">Tie the shoelace</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:10;--c:#338CED" data-v="10" data-tip="GPT-6 Astra [Max] 10%"><b>10</b></i><i class="b" style="--v:15;--c:#00A888" data-v="15" data-tip="Opus 5.5 [High] 15%"><b>15</b></i><i class="b" style="--v:10;--c:#9887EF" data-v="10" data-tip="Fable 5.1 [High] 10%"><b>10</b></i><i class="b us" style="--v:60;--c:#F0484C" data-v="60" data-tip="STRING 60%"><b>60</b></i></div><span class="xl">Fold the T-shirt</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:80;--c:#F0484C" data-v="80" data-tip="STRING 80%"><b>80</b></i></div><span class="xl">Shuffle the cards</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:30;--c:#F0484C" data-v="30" data-tip="STRING 30%"><b>30</b></i></div><span class="xl">Fold a paper plane</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:40;--c:#F0484C" data-v="40" data-tip="STRING 40%"><b>40</b></i></div><span class="xl">Fold a paper box</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:5;--c:#338CED" data-v="5" data-tip="GPT-6 Astra [Max] 5%"><b>5</b></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:40;--c:#F0484C" data-v="40" data-tip="STRING 40%"><b>40</b></i></div><span class="xl">Use the pipette</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:65;--c:#F0484C" data-v="65" data-tip="STRING 65%"><b>65</b></i></div><span class="xl">Cut and serve the bread</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:10;--c:#338CED" data-v="10" data-tip="GPT-6 Astra [Max] 10%"><b>10</b></i><i class="b" style="--v:5;--c:#00A888" data-v="5" data-tip="Opus 5.5 [High] 5%"><b>5</b></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:65;--c:#F0484C" data-v="65" data-tip="STRING 65%"><b>65</b></i></div><span class="xl">Make a snowball</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:30;--c:#F0484C" data-v="30" data-tip="STRING 30%"><b>30</b></i></div><span class="xl">Fly a plane by hair dryer</span></div><div class="cgrp mean"><div class="bars"><i class="b" style="--v:2.5;--c:#338CED" data-v="2.5" data-tip="GPT-6 Astra [Max] 2.5%"><b>2.5</b></i><i class="b" style="--v:2.0;--c:#00A888" data-v="2.0" data-tip="Opus 5.5 [High] 2.0%"><b>2.0</b></i><i class="b" style="--v:1.0;--c:#9887EF" data-v="1.0" data-tip="Fable 5.1 [High] 1.0%"><b>1.0</b></i><i class="b us" style="--v:50.0;--c:#F0484C" data-v="50.0" data-tip="STRING 50.0%"><b>50.0</b></i></div><span class="xl">Mean</span></div></div>
+            <div class="cols"><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#257DE0" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#6A4CE2" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:65;--c:#D6282C" data-v="65" data-tip="STRING 65%"><b>65</b></i></div><span class="xl">Knot the rope</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#257DE0" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#6A4CE2" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:25;--c:#D6282C" data-v="25" data-tip="STRING 25%"><b>25</b></i></div><span class="xl">Tie the shoelace</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:10;--c:#257DE0" data-v="10" data-tip="GPT-6 Astra [Max] 10%"><b>10</b></i><i class="b" style="--v:15;--c:#00A383" data-v="15" data-tip="Opus 5.5 [High] 15%"><b>15</b></i><i class="b" style="--v:10;--c:#6A4CE2" data-v="10" data-tip="Fable 5.1 [High] 10%"><b>10</b></i><i class="b us" style="--v:60;--c:#D6282C" data-v="60" data-tip="STRING 60%"><b>60</b></i></div><span class="xl">Fold the T-shirt</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#257DE0" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#6A4CE2" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:80;--c:#D6282C" data-v="80" data-tip="STRING 80%"><b>80</b></i></div><span class="xl">Shuffle the cards</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#257DE0" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#6A4CE2" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:30;--c:#D6282C" data-v="30" data-tip="STRING 30%"><b>30</b></i></div><span class="xl">Fold a paper plane</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#257DE0" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#6A4CE2" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:40;--c:#D6282C" data-v="40" data-tip="STRING 40%"><b>40</b></i></div><span class="xl">Fold a paper box</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:5;--c:#257DE0" data-v="5" data-tip="GPT-6 Astra [Max] 5%"><b>5</b></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#6A4CE2" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:40;--c:#D6282C" data-v="40" data-tip="STRING 40%"><b>40</b></i></div><span class="xl">Use the pipette</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#257DE0" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#6A4CE2" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:65;--c:#D6282C" data-v="65" data-tip="STRING 65%"><b>65</b></i></div><span class="xl">Cut and serve the bread</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:10;--c:#257DE0" data-v="10" data-tip="GPT-6 Astra [Max] 10%"><b>10</b></i><i class="b" style="--v:5;--c:#00A383" data-v="5" data-tip="Opus 5.5 [High] 5%"><b>5</b></i><i class="b" style="--v:0;--c:#6A4CE2" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:65;--c:#D6282C" data-v="65" data-tip="STRING 65%"><b>65</b></i></div><span class="xl">Make a snowball</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#257DE0" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#6A4CE2" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:30;--c:#D6282C" data-v="30" data-tip="STRING 30%"><b>30</b></i></div><span class="xl">Fly a plane by hair dryer</span></div><div class="cgrp mean"><div class="bars"><i class="b" style="--v:2.5;--c:#257DE0" data-v="2.5" data-tip="GPT-6 Astra [Max] 2.5%"><b>2.5</b></i><i class="b" style="--v:2.0;--c:#00A383" data-v="2.0" data-tip="Opus 5.5 [High] 2.0%"><b>2.0</b></i><i class="b" style="--v:1.0;--c:#6A4CE2" data-v="1.0" data-tip="Fable 5.1 [High] 1.0%"><b>1.0</b></i><i class="b us" style="--v:50.0;--c:#D6282C" data-v="50.0" data-tip="STRING 50.0%"><b>50.0</b></i></div><span class="xl">Mean</span></div></div>
           </div></div>
           <div class="vh"><table class="tbl real">
               <caption><b>Agent baselines, success rate (%)</b></caption>
@@ -995,10 +1053,10 @@ h2,h3,h4{letter-spacing:-.015em}
         </figure>
         <figure class="chart few">
           <figcaption>Learned policies on the four hardest tasks, success rate (%)</figcaption>
-          <ul class="ckey"><li><i style="--c:#E24D8B"></i><span>FACT</span></li><li><i style="--c:#0AAC23"></i><span>T-Rex</span></li><li><i style="--c:#6B7FD6"></i><span>&pi;<sub>0.5</sub></span></li><li><i style="--c:#F0484C"></i><span>STRING</span></li></ul>
+          <ul class="ckey"><li><i style="--c:#D9468F"></i><span>FACT</span></li><li><i style="--c:#2F8FDD"></i><span>T-Rex</span></li><li><i style="--c:#00A383"></i><span>&pi;<sub>0.5</sub></span></li><li><i style="--c:#D6282C"></i><span>STRING</span></li></ul>
           <div class="scroll"><div class="plot" style="--n:4" aria-hidden="true">
             <div class="yax"><span style="--y:0">0</span><span style="--y:20">20</span><span style="--y:40">40</span><span style="--y:60">60</span><span style="--y:80">80</span><span style="--y:100">100</span></div>
-            <div class="cols"><div class="cgrp"><div class="bars"><i class="b" style="--v:20;--c:#E24D8B" data-v="20" data-tip="FACT 20%"><b>20</b></i><i class="b" style="--v:0;--c:#0AAC23" data-v="0" data-tip="T-Rex 0%"></i><i class="b" style="--v:0;--c:#6B7FD6" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:25;--c:#F0484C" data-v="25" data-tip="STRING 25%"><b>25</b></i></div><span class="xl">Tie the shoelace</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:40;--c:#E24D8B" data-v="40" data-tip="FACT 40%"><b>40</b></i><i class="b" style="--v:0;--c:#0AAC23" data-v="0" data-tip="T-Rex 0%"></i><i class="b" style="--v:0;--c:#6B7FD6" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:40;--c:#F0484C" data-v="40" data-tip="STRING 40%"><b>40</b></i></div><span class="xl">Use the pipette</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:30;--c:#E24D8B" data-v="30" data-tip="FACT 30%"><b>30</b></i><i class="b" style="--v:10;--c:#0AAC23" data-v="10" data-tip="T-Rex 10%"><b>10</b></i><i class="b" style="--v:0;--c:#6B7FD6" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:80;--c:#F0484C" data-v="80" data-tip="STRING 80%"><b>80</b></i></div><span class="xl">Shuffle the cards</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:20;--c:#E24D8B" data-v="20" data-tip="FACT 20%"><b>20</b></i><i class="b" style="--v:10;--c:#0AAC23" data-v="10" data-tip="T-Rex 10%"><b>10</b></i><i class="b" style="--v:0;--c:#6B7FD6" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:30;--c:#F0484C" data-v="30" data-tip="STRING 30%"><b>30</b></i></div><span class="xl">Fly a plane by hair dryer</span></div></div>
+            <div class="cols"><div class="cgrp"><div class="bars"><i class="b" style="--v:20;--c:#D9468F" data-v="20" data-tip="FACT 20%"><b>20</b></i><i class="b" style="--v:0;--c:#2F8FDD" data-v="0" data-tip="T-Rex 0%"></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:25;--c:#D6282C" data-v="25" data-tip="STRING 25%"><b>25</b></i></div><span class="xl">Tie the shoelace</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:40;--c:#D9468F" data-v="40" data-tip="FACT 40%"><b>40</b></i><i class="b" style="--v:0;--c:#2F8FDD" data-v="0" data-tip="T-Rex 0%"></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:40;--c:#D6282C" data-v="40" data-tip="STRING 40%"><b>40</b></i></div><span class="xl">Use the pipette</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:30;--c:#D9468F" data-v="30" data-tip="FACT 30%"><b>30</b></i><i class="b" style="--v:10;--c:#2F8FDD" data-v="10" data-tip="T-Rex 10%"><b>10</b></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:80;--c:#D6282C" data-v="80" data-tip="STRING 80%"><b>80</b></i></div><span class="xl">Shuffle the cards</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:20;--c:#D9468F" data-v="20" data-tip="FACT 20%"><b>20</b></i><i class="b" style="--v:10;--c:#2F8FDD" data-v="10" data-tip="T-Rex 10%"><b>10</b></i><i class="b" style="--v:0;--c:#00A383" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:30;--c:#D6282C" data-v="30" data-tip="STRING 30%"><b>30</b></i></div><span class="xl">Fly a plane by hair dryer</span></div></div>
           </div></div>
           <div class="vh"><table class="tbl pol">
               <caption><b>Learned policies on the four hardest tasks, success rate (%)</b></caption>
@@ -1129,13 +1187,42 @@ h2,h3,h4{letter-spacing:-.015em}
 })();
 </script>
 <script>
+/* charts: bars rise group by group and the labels count up; replayed whenever a chart comes back into view */
 (function () {
-  var charts = document.querySelectorAll('.chart');
+  var charts = Array.prototype.slice.call(document.querySelectorAll('.chart'));
   if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  charts.forEach(function (c) {
+    Array.prototype.forEach.call(c.querySelectorAll('.cgrp'), function (g, gi) {
+      Array.prototype.forEach.call(g.querySelectorAll('.b'), function (bar, bi) {
+        var d = gi * 80 + bi * 40, l = bar.querySelector('b');
+        bar.style.transitionDelay = d + 'ms'; bar.dataset.d = d;
+        if (l) { l.dataset.to = l.textContent; l.style.transitionDelay = (d + 350) + 'ms'; }
+      });
+    });
+    c.classList.add('pre');
+  });
+  function count(c) {
+    var ls = Array.prototype.slice.call(c.querySelectorAll('.b b')), t0 = performance.now();
+    function tick(now) {
+      var busy = false;
+      ls.forEach(function (l) {
+        var to = +l.dataset.to, k = Math.max(0, Math.min(1, (now - t0 - (+l.parentNode.dataset.d)) / 900));
+        if (k < 1) busy = true;
+        l.textContent = (to * (1 - Math.pow(1 - k, 3))).toFixed(l.dataset.to.indexOf('.') >= 0 ? 1 : 0);
+      });
+      if (busy && !c.classList.contains('pre')) requestAnimationFrame(tick);
+      else ls.forEach(function (l) { l.textContent = l.dataset.to; });
+    }
+    requestAnimationFrame(tick);
+  }
   var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove('pre'); io.unobserve(e.target); } });
-  }, { threshold: 0.25 });
-  charts.forEach(function (c) { c.classList.add('pre'); io.observe(c); });
+    es.forEach(function (e) {
+      var c = e.target;
+      if (e.isIntersecting && e.intersectionRatio >= 0.3) { if (c.classList.contains('pre')) { c.classList.remove('pre'); count(c); } }
+      else if (!e.isIntersecting) c.classList.add('pre');
+    });
+  }, { threshold: [0, 0.3] });
+  charts.forEach(function (c) { io.observe(c); });
 })();
 </script>
 <script>
@@ -1160,6 +1247,224 @@ h2,h3,h4{letter-spacing:-.015em}
   if ((window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || !('IntersectionObserver' in window)) return;
   new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: 0.5 }).observe(tri);
   setInterval(function () { if (hold || !seen || document.hidden) return; step = (step + 1) % 4; set(step); }, 2600);
+})();
+</script>
+<script>
+/* hero: air on a grid and a paper plane flying in it. The pointer is a hair-dryer nozzle: it blows along the way it
+   moves, and at the plane when it rests. Canvas 2D, no library.
+   Air: 2-D incompressible flow on a grid (semi-Lagrangian advection, pressure projection), periodic left-right, walls
+   above and below, with a red tracer dye. Plane: a flat-plate glider (lift ~ sin 2a, drag ~ cd0 + 2 sin^2 a, pitch
+   restoring to its trim angle) that reads the air velocity where it is and pushes back on the air. */
+(function () {
+  var hero = document.querySelector('.hero'), cv = document.getElementById('air');
+  if (!hero || !cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d'), reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 1, H = 1, dpr = 1, h = 12, N = 2, M = 2, u, v, u0, v0, dye, dye0, p, div, cur, dcv, dctx, dimg;
+  var U0 = 26;                                   /* ambient drift, px/s */
+  var P = [], NP = 0;
+  function fit() {
+    var r = cv.getBoundingClientRect(), w = Math.max(320, cv.clientWidth || r.width), hh = Math.max(200, cv.clientHeight || r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = w; H = hh; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    h = Math.max(11, W / 128); N = Math.ceil(W / h); M = Math.max(8, Math.ceil(H / h));
+    var n = N * M; u = new Float32Array(n).fill(U0); v = new Float32Array(n); u0 = new Float32Array(n); v0 = new Float32Array(n);
+    dye = new Float32Array(n); dye0 = new Float32Array(n); p = new Float32Array(n); div = new Float32Array(n); cur = new Float32Array(n);
+    dcv = document.createElement('canvas'); dcv.width = N; dcv.height = M; dctx = dcv.getContext('2d'); dimg = dctx.createImageData(N, M);
+    NP = Math.round(Math.min(2600, W * H / 260)); P = [];
+    for (var i = 0; i < NP; i++) P.push({ x: Math.random() * W, y: Math.random() * H, l: Math.random() * 3 });
+    if (!plane.init) launch(true);
+  }
+  function wrap(i) { return i < 0 ? i + N : i >= N ? i - N : i; }
+  function sample(f, x, y) {                     /* bilinear, x in px (periodic), y in px (clamped) */
+    var gx = x / h - .5, gy = Math.max(0, Math.min(M - 1.001, y / h - .5));
+    var i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j, i0 = wrap(((i % N) + N) % N), i1 = wrap(i0 + 1), r0 = j * N, r1 = r0 + N;
+    return (f[i0 + r0] * (1 - fx) + f[i1 + r0] * fx) * (1 - fy) + (f[i0 + r1] * (1 - fx) + f[i1 + r1] * fx) * fy;
+  }
+  function advect(dst, src, dt) {
+    for (var j = 0; j < M; j++) for (var i = 0; i < N; i++) {
+      var k = i + j * N;
+      dst[k] = sample(src, (i + .5) * h - dt * u0[k], (j + .5) * h - dt * v0[k]);
+    }
+  }
+  function project() {
+    var i, j, k, it;
+    for (i = 0; i < N; i++) { v[i] = 0; v[i + (M - 1) * N] = 0; }
+    for (j = 0; j < M; j++) for (i = 0; i < N; i++) {
+      k = i + j * N;
+      var vu = j < M - 1 ? v[k + N] : 0, vd = j > 0 ? v[k - N] : 0;
+      div[k] = -.5 * (u[wrap(i + 1) + j * N] - u[wrap(i - 1) + j * N] + vu - vd); p[k] = 0;
+    }
+    for (it = 0; it < 16; it++) for (j = 0; j < M; j++) for (i = 0; i < N; i++) {
+      k = i + j * N;
+      p[k] = (div[k] + p[wrap(i - 1) + j * N] + p[wrap(i + 1) + j * N] + p[j > 0 ? k - N : k] + p[j < M - 1 ? k + N : k]) * .25;
+    }
+    for (j = 0; j < M; j++) for (i = 0; i < N; i++) {
+      k = i + j * N;
+      u[k] -= .5 * (p[wrap(i + 1) + j * N] - p[wrap(i - 1) + j * N]);
+      v[k] -= .5 * (p[j < M - 1 ? k + N : k] - p[j > 0 ? k - N : k]);
+    }
+    for (i = 0; i < N; i++) { v[i] = 0; v[i + (M - 1) * N] = 0; }
+  }
+  function swirl(dt) {                           /* vorticity confinement keeps the eddies from smearing out */
+    var i, j, k;
+    for (j = 1; j < M - 1; j++) for (i = 0; i < N; i++) {
+      k = i + j * N; cur[k] = .5 * (v[wrap(i + 1) + j * N] - v[wrap(i - 1) + j * N] - u[k + N] + u[k - N]);
+    }
+    for (j = 2; j < M - 2; j++) for (i = 0; i < N; i++) {
+      k = i + j * N;
+      var gx = Math.abs(cur[wrap(i + 1) + j * N]) - Math.abs(cur[wrap(i - 1) + j * N]), gy = Math.abs(cur[k + N]) - Math.abs(cur[k - N]);
+      var l = Math.hypot(gx, gy) + 1e-5, e = 2.6 * dt;
+      u[k] += e * (gy / l) * cur[k]; v[k] -= e * (gx / l) * cur[k];
+    }
+  }
+  function blow(x, y, jx, jy, rad, mix, ink) {    /* pull the air near (x,y) toward velocity (jx,jy); add dye */
+    var ci = Math.floor(x / h), cj = Math.floor(y / h), R = Math.ceil(rad / h * 2);
+    for (var dj = -R; dj <= R; dj++) for (var di = -R; di <= R; di++) {
+      var j = cj + dj; if (j < 1 || j > M - 2) continue;
+      var i = wrap(((ci + di) % N + N) % N), k = i + j * N;
+      var dx = (ci + di + .5) * h - x, dy = (j + .5) * h - y, w = Math.exp(-(dx * dx + dy * dy) / (rad * rad));
+      u[k] += (jx - u[k]) * w * mix; v[k] += (jy - v[k]) * w * mix; dye[k] = Math.min(1.6, dye[k] + ink * w);
+    }
+  }
+  function push(x, y, ax, ay) {                   /* an impulse on the air (the plane's reaction) */
+    var ci = Math.floor(x / h), cj = Math.floor(y / h);
+    for (var dj = -1; dj <= 1; dj++) for (var di = -1; di <= 1; di++) {
+      var j = cj + dj; if (j < 1 || j > M - 2) continue;
+      var k = wrap(((ci + di) % N + N) % N) + j * N, w = (di || dj) ? .08 : .36;
+      u[k] += ax * w; v[k] += ay * w;
+    }
+  }
+
+  /* plane: screen px, y down; th = nose angle, counter-clockwise positive on screen */
+  var plane = { x: 0, y: 0, vx: 0, vy: 0, th: 0, om: 0, rest: 0, init: false, trail: [] };
+  var G = 400, V0 = 250, A0 = .075, KL = G / (V0 * V0 * Math.sin(2 * A0)), CD0 = .009, KM = .0011, CW = .034;
+  function launch(first) {
+    plane.x = first ? W * .16 : -30; plane.y = H * (first ? .42 : .38 + Math.random() * .2);
+    plane.vx = V0 * 1.08; plane.vy = -20; plane.th = .12; plane.om = 0; plane.rest = 0; plane.init = true; plane.trail = [];
+  }
+  function fly(dt) {
+    var wx = sample(u, plane.x, plane.y), wy = sample(v, plane.x, plane.y);
+    var ax = plane.vx - wx, ay = -(plane.vy - wy), V = Math.hypot(ax, ay) + 1e-4;     /* air-relative velocity, y up */
+    var ga = Math.atan2(ay, ax), al = plane.th - ga; al = Math.atan2(Math.sin(al), Math.cos(al));
+    var q = KL * V * V, L = q * Math.sin(2 * al), D = q * (CD0 + 2 * Math.sin(al) * Math.sin(al));
+    var fx = (-D * ax - L * ay) / V, fy = (-D * ay + L * ax) / V;                      /* y up */
+    plane.vx += fx * dt; plane.vy += (-fy + G) * dt;
+    plane.om += (-KM * V * V * Math.sin(al - A0) - CW * V * plane.om) * dt; plane.om = Math.max(-9, Math.min(9, plane.om));
+    plane.th += plane.om * dt; plane.x += plane.vx * dt; plane.y += plane.vy * dt;
+    push(plane.x, plane.y, -fx * dt * 1.4, fy * dt * 1.4);
+    if (plane.x > W + 40) { plane.x -= W + 80; plane.trail = []; } else if (plane.x < -40) { plane.x += W + 80; plane.trail = []; }
+    var top = 16, floor = H - 14;
+    if (plane.y < top) { plane.y = top; if (plane.vy < 0) plane.vy *= -.25; }
+    if (plane.y > floor) {
+      plane.y = floor; if (plane.vy > 0) plane.vy *= -.18; plane.vx *= Math.exp(-3.2 * dt); plane.om *= .8;
+      plane.th += (0 - Math.atan2(Math.sin(plane.th), Math.cos(plane.th))) * Math.min(1, 6 * dt);
+      plane.rest += dt; if (plane.rest > .9) launch(false);
+    } else if (plane.rest > 0) plane.rest = Math.max(0, plane.rest - dt * .5);
+    plane.trail.push(plane.x, plane.y); if (plane.trail.length > 110) plane.trail.splice(0, 2);
+  }
+
+  /* nozzle: the pointer, or (when nobody is pointing) a dryer that keeps the plane up by itself */
+  var noz = { x: 0, y: 0, dx: 1, dy: 0, on: false, auto: true, a: 0 }, ptr = { x: 0, y: 0, vx: 0, vy: 0, t: -1e9, in: false }, clock = 0;
+  function at(e) {
+    var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, now = performance.now();
+    var dt = Math.max(8, now - ptr.t) / 1000;
+    if (ptr.in && dt < .25) { ptr.vx += ((x - ptr.x) / dt - ptr.vx) * .45; ptr.vy += ((y - ptr.y) / dt - ptr.vy) * .45; } else { ptr.vx = ptr.vy = 0; }
+    ptr.x = x; ptr.y = y; ptr.t = now; ptr.in = true;
+  }
+  hero.addEventListener('pointermove', at);
+  hero.addEventListener('pointerdown', at);
+  hero.addEventListener('pointerleave', function () { ptr.in = false; });
+  function aim(dt) {
+    var live = ptr.in && (performance.now() - ptr.t) < 4000, tx, ty, dx, dy, l;
+    ptr.vx *= Math.exp(-5 * dt); ptr.vy *= Math.exp(-5 * dt);
+    if (live) {
+      tx = ptr.x; ty = ptr.y; var sp = Math.hypot(ptr.vx, ptr.vy);
+      if (sp > 90) { dx = ptr.vx / sp; dy = ptr.vy / sp; }
+      else { dx = plane.x - tx; dy = plane.y - ty; l = Math.hypot(dx, dy) + 1e-3; dx /= l; dy /= l; }
+      noz.on = true;
+    } else {
+      /* a dryer held ahead of and below the plane, blowing up and back at it: head-on air is what lifts a glider */
+      var low = plane.y > H * .40 || plane.vy > 45;
+      tx = plane.x + 118 + 22 * Math.sin(clock * 1.3); ty = Math.min(H - 22, plane.y + 92 + 12 * Math.sin(clock * .9));
+      dx = plane.x + 24 - tx; dy = plane.y - ty; l = Math.hypot(dx, dy) + 1e-3; dx /= l; dy /= l;
+      noz.on = low && plane.rest === 0 && plane.x > 10 && plane.x < W - 130;
+    }
+    if (noz.auto !== !live) { noz.auto = !live; if (!live) { noz.x = tx; noz.y = ty; } }
+    var s = live ? 1 : Math.min(1, 5 * dt);
+    noz.x += (tx - noz.x) * s; noz.y += (ty - noz.y) * s;
+    var ndx = noz.dx + (dx - noz.dx) * Math.min(1, 10 * dt), ndy = noz.dy + (dy - noz.dy) * Math.min(1, 10 * dt); l = Math.hypot(ndx, ndy) + 1e-3;
+    noz.dx = ndx / l; noz.dy = ndy / l; noz.a += ((noz.on ? 1 : 0) - noz.a) * Math.min(1, 6 * dt);
+    if (noz.a > .02) {
+      var S = 620 * noz.a;
+      blow(noz.x + noz.dx * 16, noz.y + noz.dy * 16, noz.dx * S, noz.dy * S, 30, Math.min(1, 30 * dt), 5 * dt * noz.a);
+    }
+  }
+  function step(dt) {
+    clock += dt; aim(dt); swirl(dt);
+    u0.set(u); v0.set(v); advect(u, u0, dt); advect(v, v0, dt); project();
+    u0.set(u); v0.set(v); dye0.set(dye); advect(dye, dye0, dt);
+    var kv = Math.exp(-.55 * dt), kd = Math.exp(-.42 * dt);
+    for (var k = 0, n = N * M; k < n; k++) { u[k] = U0 + (u[k] - U0) * kv; v[k] *= kv; dye[k] *= kd; }
+    fly(dt);
+  }
+  function draw(dt) {
+    var i, k, d = dimg.data;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    for (k = 0, i = 0; k < N * M; k++, i += 4) { var c = Math.min(1, dye[k]); d[i] = 222; d[i + 1] = 44 + 40 * (1 - c); d[i + 2] = 52 + 44 * (1 - c); d[i + 3] = 190 * c * (2 - c) * .5; }
+    dctx.putImageData(dimg, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(dcv, 0, 0, N, M, 0, 0, N * h, M * h);
+    /* tracers: short streaks along the flow */
+    ctx.lineCap = 'round'; ctx.lineWidth = 1.1;
+    for (var b = 0; b < 3; b++) {
+      ctx.strokeStyle = ['rgba(54,84,150,.13)', 'rgba(54,84,150,.26)', 'rgba(176,30,48,.42)'][b]; ctx.beginPath();
+      for (i = b; i < NP; i++) {
+        var q = P[i]; if (q.b !== b) continue;
+        ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.sx, q.y - q.sy);
+      }
+      ctx.stroke();
+    }
+    for (i = 0; i < NP; i++) {
+      var t = P[i], wx = sample(u, t.x, t.y), wy = sample(v, t.x, t.y), sp = Math.hypot(wx, wy);
+      t.x += wx * dt; t.y += wy * dt; t.l -= dt; t.sx = wx * .055; t.sy = wy * .055; t.b = sp > 230 ? 2 : sp > 80 ? 1 : 0;
+      if (t.x > W) t.x -= W; else if (t.x < 0) t.x += W;
+      if (t.l < 0 || t.y < 0 || t.y > H) { t.x = Math.random() * W; t.y = Math.random() * H; t.l = 1.5 + Math.random() * 3; t.sx = t.sy = 0; }
+    }
+    /* the plane's path */
+    var tr = plane.trail, n = tr.length / 2;
+    for (i = 1; i < n; i++) {
+      ctx.strokeStyle = 'rgba(22,30,56,' + (.42 * i / n).toFixed(3) + ')'; ctx.lineWidth = 1.2; ctx.beginPath();
+      ctx.moveTo(tr[2 * i - 2], tr[2 * i - 1]); ctx.lineTo(tr[2 * i], tr[2 * i + 1]); if (i % 3) ctx.stroke();
+    }
+    /* nozzle */
+    if (noz.a > .03) {
+      ctx.save(); ctx.translate(noz.x, noz.y); ctx.rotate(Math.atan2(noz.dy, noz.dx)); ctx.globalAlpha = (noz.auto ? .55 : .9) * noz.a;
+      ctx.strokeStyle = '#161E38'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 9, .55, Math.PI * 2 - .55); ctx.stroke();
+      ctx.beginPath(); for (i = -1; i <= 1; i++) { ctx.moveTo(15, i * 5); ctx.lineTo(27 + (i ? 0 : 6), i * 9); } ctx.stroke(); ctx.restore();
+    }
+    /* paper plane */
+    var Lp = Math.max(22, Math.min(34, W / 36));
+    ctx.save(); ctx.translate(plane.x, plane.y); ctx.rotate(-plane.th); ctx.scale(Lp, Lp);
+    ctx.lineJoin = 'round'; ctx.lineWidth = 1.1 / Lp; ctx.strokeStyle = 'rgba(22,30,56,.5)';
+    ctx.shadowColor = 'rgba(22,30,56,.30)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5 * dpr;
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(1, 0); ctx.lineTo(-1, -.5); ctx.lineTo(-.56, -.03); ctx.closePath(); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.stroke();
+    ctx.fillStyle = '#B9C3DA'; ctx.beginPath(); ctx.moveTo(1, 0); ctx.lineTo(-.56, -.03); ctx.lineTo(-.78, .34); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#E4E9F5'; ctx.beginPath(); ctx.moveTo(1, 0); ctx.lineTo(-.56, -.03); ctx.lineTo(-.92, .1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  var running = false, raf = 0, last = 0, seen = true;
+  function frame(t) {
+    raf = 0; if (!running) return;
+    var dt = Math.min(.033, Math.max(.001, (t - last) / 1000)); last = t;
+    step(dt); draw(dt); raf = requestAnimationFrame(frame);
+  }
+  function go() { var want = seen && !document.hidden && !reduce; if (want && !running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } else if (!want) running = false; }
+  fit();
+  var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { plane.init = false; fit(); }, 120); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; go(); }).observe(hero);
+  document.addEventListener('visibilitychange', go);
+  if (reduce) { for (var w = 0; w < 90; w++) step(1 / 60); draw(1 / 60); } else go();
 })();
 </script>
 </body></html>
