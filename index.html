@@ -549,12 +549,83 @@ h2,h3,h4{letter-spacing:-.015em}
   linear-gradient(180deg,#F6F6FA 0%,#FFFFFF 100%)}
 .hero .in{padding-block:56px 36px}
 #results .tbl caption b{font:600 16px/1.3 var(--sans);margin:0}
+/* v131: night theme. Ink-blue ground, the rope's red and the planet's blue as the two lights; sections are
+   full-width bands on two alternating grounds; every section title one size; baselines as column charts. */
+:root{
+  --paper:#0A0D14;   /* ground */
+  --band:#10141F;    /* alternate ground */
+  --panel:#141925;   /* chart and citation panels */
+  --ink:#F1F3F7;
+  --sub:#9AA3B5;
+  --rule:#232A39;
+  --wash:#121722;
+  --accent:#F0484C;  /* rope red, stepped for the dark ground */
+  --grid:rgba(255,255,255,.08);
+  color-scheme:dark;
+}
+.top{background:rgba(10,13,20,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.brand img,.hlogo,.sec .in h2 img{mix-blend-mode:screen}
+.hero{background:
+  radial-gradient(60% 92% at 6% -12%,rgba(240,72,76,.30),transparent 62%),
+  radial-gradient(56% 88% at 96% -6%,rgba(64,124,255,.30),transparent 64%),
+  var(--paper)}
+.logos img{filter:brightness(0) invert(1);opacity:.86}
+.btn:hover{color:#fff}
+.bib .btn:hover{color:var(--paper)}
+.screen,.screen video,.shot,.tclips video,.poses video{background:#000}
+.bib{background:var(--panel)}
+/* sections */
+.sec{border-top:1px solid var(--rule)}
+.sec:not(.abs) .in{border-top:0}
+#abstract,#agent,#cite{background:var(--band)}
+.sec .in h2,#results h2,.abs h2,.cite h2{font-size:clamp(2rem,3.7vw,2.75rem);line-height:1.15;letter-spacing:-.03em}
+.sub h3:not(.task h3){font-size:clamp(1.15rem,1.7vw,1.4rem);line-height:1.25}
+.task h3,.chapters .ctext h4{font-size:22px;line-height:1.15}
+/* coverage table on the dark ground */
+.t1 td.s,.t1 thead tr.ic th.s,.t1 thead tr.hd th.s{background:rgba(255,255,255,.04)}
+.t1 td.s.g2,.t1 thead tr.ic th.s.g2,.t1 thead tr.hd th.s.g2{background:linear-gradient(to right,transparent 22px,rgba(255,255,255,.04) 22px)}
+.t1 tbody tr.alt{background:rgba(255,255,255,.03)}
+.t1 tbody tr.ours{background:rgba(240,72,76,.17)}
+.t1 thead tr.ic img{filter:brightness(0) invert(1);opacity:.72}
+.mk2 svg{stroke:#35C9A5}
+.mk2.n::before{border-top-color:#4A5265}
+/* column charts */
+.charts{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.chart{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;padding:28px 28px 24px;background:var(--panel);border:1px solid var(--rule);border-radius:14px}
+.chart figcaption{text-align:center;font:600 18px/1.3 var(--sans);letter-spacing:-.01em;color:var(--ink)}
+.ckey{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;font-size:13.5px;line-height:1.2;color:var(--sub)}
+.ckey li{display:flex;align-items:center;gap:8px}
+.ckey i{width:11px;height:11px;border-radius:3px;background:var(--c);flex:none}
+.plot{--h:250px;--bw:16px;display:grid;grid-template-columns:36px minmax(0,1fr);margin:0 auto;min-width:calc(var(--n)*80px + 36px);max-width:calc(var(--n)*104px + 36px);padding-top:26px}
+.few .plot{--bw:22px;min-width:calc(var(--n)*112px + 36px);max-width:calc(var(--n)*150px + 36px)}
+.yax{position:relative;height:var(--h)}
+.yax span{position:absolute;right:10px;bottom:calc(var(--y)*1%);transform:translateY(50%);font-size:11.5px;line-height:1;color:var(--sub);font-variant-numeric:tabular-nums}
+.cols{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.cols::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--h);border-top:1px solid var(--grid);border-bottom:1px solid var(--sub);
+  background:repeating-linear-gradient(to top,transparent 0,transparent calc(20% - 1px),var(--grid) calc(20% - 1px),var(--grid) 20%)}
+.cgrp{position:relative;display:grid;grid-template-rows:var(--h) auto;gap:10px;justify-items:center;align-content:start;min-width:0}
+.bars{display:flex;align-items:flex-end;gap:3px;height:var(--h)}
+.b{position:relative;display:block;flex:none;width:var(--bw);height:max(2px,calc(var(--v)*1%));background:var(--c);border-radius:4px 4px 0 0;transition:height .9s cubic-bezier(.2,.7,.2,1)}
+.b[data-v="0"]{border-radius:1px 1px 0 0}
+.b b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding-bottom:5px;font:500 11px/1 var(--sans);color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity .35s .55s}
+.b.us b{font:700 13px/1 var(--sans);color:var(--ink)}
+.xl{padding:0 4px;font-size:12.5px;line-height:1.3;color:var(--sub);text-align:center;text-wrap:balance}
+.cgrp.mean::before{content:"";position:absolute;left:0;top:0;height:var(--h);border-left:1px dashed var(--rule)}
+.cgrp.mean .xl{color:var(--ink);font-weight:600}
+.chart.pre .b{height:2px}
+.chart.pre .b b{opacity:0}
+.b::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 22px);transform:translateX(-50%);z-index:2;padding:6px 9px;border-radius:6px;background:var(--ink);color:var(--paper);font:500 12px/1 var(--sans);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
+.b:hover::after{opacity:1}
+.b:hover{filter:brightness(1.15)}
+.cgrp:first-child .b::after{left:0;transform:none}
+.cgrp:last-child .b::after{left:auto;right:0;transform:none}
+@media (prefers-reduced-motion:reduce){.b,.b b{transition:none}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="in">
-    <a class="brand" href="#top" aria-label="STRING, back to top"><img src="media/brand/string-logo.svg" alt=""><span class="mark">STRING</span></a>
+    <a class="brand" href="#top" aria-label="STRING, back to top"><img src="media/brand/string-logo-dark.svg" alt=""><span class="mark">STRING</span></a>
     <nav class="nav" aria-label="Sections">
       <a href="#abstract">Abstract</a><a href="#simulator">STRING World</a><a href="#agent">STRING Agent</a><a href="#results">Main Results</a><a href="#cite">BibTeX</a>
     </nav>
@@ -564,7 +635,7 @@ h2,h3,h4{letter-spacing:-.015em}
 <main id="top">
 <section class="hero">
   <div class="in">
-    <h1><span class="nm"><img class="hlogo" src="media/brand/string-logo.svg" alt="STRING logo: a rope tied in a trefoil knot">STRING</span><span class="vh">: </span><span class="tl">A Schema-Thinking Robot Agent That Learns<br class="tlbr"> from Embodied Experience in a Multiphysics World</span></h1>
+    <h1><span class="nm"><img class="hlogo" src="media/brand/string-logo-dark.svg" alt="STRING logo: a rope tied in a trefoil knot">STRING</span><span class="vh">: </span><span class="tl">A Schema-Thinking Robot Agent That Learns<br class="tlbr"> from Embodied Experience in a Multiphysics World</span></h1>
     <p class="alist"><span><a href="https://excitedbutter.github.io/" target="_blank" rel="noopener">Zhi Cao</a><sup>1,*</sup></span><span>Zesen Zhao<sup>1,*</sup></span><span><a href="https://zixuanvickylu.github.io/" target="_blank" rel="noopener">Zixuan Lu</a><sup>2,*</sup></span><span><a href="https://yininghong.com/" target="_blank" rel="noopener">Yining Hong</a><sup>3,*</sup></span><span><a href="https://peihao.li/" target="_blank" rel="noopener">Peihao Li</a><sup>4</sup></span><span><a href="https://yangzzzy.github.io/" target="_blank" rel="noopener">Yin Yang</a><sup>2</sup></span><span><a href="https://web.eecs.umich.edu/~zmao/" target="_blank" rel="noopener">Zhuoqing Mao</a><sup>5</sup></span><span><a href="https://www.math.ucla.edu/~cffjiang/" target="_blank" rel="noopener">Chenfanfu Jiang</a><sup>6</sup></span><span><a href="https://profiles.stanford.edu/fei-fei-li" target="_blank" rel="noopener">Li Fei-Fei</a><sup>3</sup></span><span><a href="https://jiajunwu.com/" target="_blank" rel="noopener">Jiajun Wu</a><sup>3,&dagger;</sup></span><span><a href="https://qingh097.github.io/" target="_blank" rel="noopener">Huang Huang</a><sup>3,&dagger;</sup></span></p>
     <p class="aff"><span><sup>1</sup>University of Michigan</span><span><sup>2</sup>University of Utah</span><span><sup>3</sup>Stanford University</span><span><sup>4</sup>University of California, Berkeley</span><span><sup>5</sup>University of Southern California</span><span><sup>6</sup>University of California, Los Angeles</span></p>
     <div class="logos"><img src="media/affil/umich.svg" alt="University of Michigan" class="lg-umich"><img src="media/affil/utah.svg" alt="University of Utah" class="lg-utah"><img src="media/affil/stanford.svg" alt="Stanford University" class="lg-stanford"><img src="media/affil/berkeley.svg" alt="University of California, Berkeley" class="lg-berkeley"><img src="media/affil/usc.svg" alt="University of Southern California" class="lg-usc"><img src="media/affil/ucla.svg" alt="University of California, Los Angeles" class="lg-ucla"></div>
@@ -601,7 +672,7 @@ h2,h3,h4{letter-spacing:-.015em}
     
     <div class="rhead">
       <div class="shead">
-        <h2><img src="media/brand/string-world-logo.svg" alt="">STRING World</h2>
+        <h2><img src="media/brand/string-world-logo-dark.svg" alt="">STRING World</h2>
         <p class="tag">One solver for each kind of matter, in one scene with the robot.</p>
         <p class="lead">A multiphysics engine built from scratch: each material gets its own solver, all running with the robot on one clock, and what they compute goes back to the agent.</p>
       </div>
@@ -696,7 +767,7 @@ h2,h3,h4{letter-spacing:-.015em}
     
     <div class="rhead sync">
       <div class="shead">
-        <h2><img src="media/brand/string-logo.svg" alt="">STRING Agent</h2>
+        <h2><img src="media/brand/string-logo-dark.svg" alt="">STRING Agent</h2>
         <p class="tag">Watch once, rehearse, perform.</p>
         <p class="lead">Robot agents built on language models usually collect skills, and each skill overfits to the task it was found on. STRING keeps physical schemas instead: roles, relations, phases and force ranges, written as predicates over what STRING World computes. It learns them by rehearsing a task in simulation, from one human demonstration.</p>
       </div>
@@ -713,8 +784,7 @@ h2,h3,h4{letter-spacing:-.015em}
 <section class="sec" id="results">
   <div class="in">
     
-    <div class="shead"><h2>Main Results</h2>
-        <p class="tag">50.0% from one demonstration, against 2.5%.</p></div>
+    <div class="shead"><h2>Main Results</h2></div>
 
     <div class="sub">
       <h3>Sim-to-real. Success rate over 20 trials per task.</h3>
@@ -876,25 +946,33 @@ h2,h3,h4{letter-spacing:-.015em}
 
     <div class="sub">
       <h3>Comparison with baselines.</h3>
-      <div class="res">
-        <figure>
-          <div class="scroll">
-            <table class="tbl real">
+      <div class="charts">
+        <figure class="chart agents">
+          <figcaption>Agent baselines, success rate (%)</figcaption>
+          <ul class="ckey"><li><i style="--c:#D28E05"></i><span>GPT-6 Astra [Max]</span></li><li><i style="--c:#338CED"></i><span>Opus 5.5 [High]</span></li><li><i style="--c:#00A888"></i><span>Fable 5.1 [High]</span></li><li><i style="--c:#F0484C"></i><span>STRING</span></li></ul>
+          <div class="scroll"><div class="plot" style="--n:11" aria-hidden="true">
+            <div class="yax"><span style="--y:0">0</span><span style="--y:20">20</span><span style="--y:40">40</span><span style="--y:60">60</span><span style="--y:80">80</span><span style="--y:100">100</span></div>
+            <div class="cols"><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#D28E05" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:65;--c:#F0484C" data-v="65" data-tip="STRING 65%"><b>65</b></i></div><span class="xl">Knot the rope</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#D28E05" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:25;--c:#F0484C" data-v="25" data-tip="STRING 25%"><b>25</b></i></div><span class="xl">Tie the shoelace</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:10;--c:#D28E05" data-v="10" data-tip="GPT-6 Astra [Max] 10%"><b>10</b></i><i class="b" style="--v:15;--c:#338CED" data-v="15" data-tip="Opus 5.5 [High] 15%"><b>15</b></i><i class="b" style="--v:10;--c:#00A888" data-v="10" data-tip="Fable 5.1 [High] 10%"><b>10</b></i><i class="b us" style="--v:60;--c:#F0484C" data-v="60" data-tip="STRING 60%"><b>60</b></i></div><span class="xl">Fold the T-shirt</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#D28E05" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:80;--c:#F0484C" data-v="80" data-tip="STRING 80%"><b>80</b></i></div><span class="xl">Shuffle the cards</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#D28E05" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:30;--c:#F0484C" data-v="30" data-tip="STRING 30%"><b>30</b></i></div><span class="xl">Fold a paper plane</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#D28E05" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:40;--c:#F0484C" data-v="40" data-tip="STRING 40%"><b>40</b></i></div><span class="xl">Fold a paper box</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:5;--c:#D28E05" data-v="5" data-tip="GPT-6 Astra [Max] 5%"><b>5</b></i><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:40;--c:#F0484C" data-v="40" data-tip="STRING 40%"><b>40</b></i></div><span class="xl">Use the pipette</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#D28E05" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:65;--c:#F0484C" data-v="65" data-tip="STRING 65%"><b>65</b></i></div><span class="xl">Cut and serve the bread</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:10;--c:#D28E05" data-v="10" data-tip="GPT-6 Astra [Max] 10%"><b>10</b></i><i class="b" style="--v:5;--c:#338CED" data-v="5" data-tip="Opus 5.5 [High] 5%"><b>5</b></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:65;--c:#F0484C" data-v="65" data-tip="STRING 65%"><b>65</b></i></div><span class="xl">Make a snowball</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:0;--c:#D28E05" data-v="0" data-tip="GPT-6 Astra [Max] 0%"></i><i class="b" style="--v:0;--c:#338CED" data-v="0" data-tip="Opus 5.5 [High] 0%"></i><i class="b" style="--v:0;--c:#00A888" data-v="0" data-tip="Fable 5.1 [High] 0%"></i><i class="b us" style="--v:30;--c:#F0484C" data-v="30" data-tip="STRING 30%"><b>30</b></i></div><span class="xl">Fly a plane by hair dryer</span></div><div class="cgrp mean"><div class="bars"><i class="b" style="--v:2.5;--c:#D28E05" data-v="2.5" data-tip="GPT-6 Astra [Max] 2.5%"><b>2.5</b></i><i class="b" style="--v:2.0;--c:#338CED" data-v="2.0" data-tip="Opus 5.5 [High] 2.0%"><b>2.0</b></i><i class="b" style="--v:1.0;--c:#00A888" data-v="1.0" data-tip="Fable 5.1 [High] 1.0%"><b>1.0</b></i><i class="b us" style="--v:50.0;--c:#F0484C" data-v="50.0" data-tip="STRING 50.0%"><b>50.0</b></i></div><span class="xl">Mean</span></div></div>
+          </div></div>
+          <div class="vh"><table class="tbl real">
               <caption><b>Agent baselines, success rate (%)</b></caption>
               <thead><tr><th></th><th scope="col">GPT-6 Astra [Max]</th><th scope="col">Opus 5.5 [High]</th><th scope="col">Fable 5.1 [High]</th><th scope="col" class="us">STRING</th><th scope="col">STRING time</th></tr></thead>
               <tbody><tr><th scope="row">Knot the rope</th><td>0</td><td>0</td><td>0</td><td class="us">65</td><td class="tm">13.6 min</td></tr><tr><th scope="row">Tie the shoelace</th><td>0</td><td>0</td><td>0</td><td class="us">25</td><td class="tm">15.8 min</td></tr><tr><th scope="row">Fold the T-shirt</th><td>10</td><td>15</td><td>10</td><td class="us">60</td><td class="tm">9.1 min</td></tr><tr><th scope="row">Shuffle the cards</th><td>0</td><td>0</td><td>0</td><td class="us">80</td><td class="tm">52 s</td></tr><tr><th scope="row">Fold a paper plane</th><td>0</td><td>0</td><td>0</td><td class="us">30</td><td class="tm">10.3 min</td></tr><tr><th scope="row">Fold a paper box</th><td>0</td><td>0</td><td>0</td><td class="us">40</td><td class="tm">3.7 min</td></tr><tr><th scope="row">Use the pipette</th><td>5</td><td>0</td><td>0</td><td class="us">40</td><td class="tm">8.1 min</td></tr><tr><th scope="row">Cut and serve the bread</th><td>0</td><td>0</td><td>0</td><td class="us">65</td><td class="tm">4.0 min</td></tr><tr><th scope="row">Make a snowball</th><td>10</td><td>5</td><td>0</td><td class="us">65</td><td class="tm">3.2 min</td></tr><tr><th scope="row">Fly a plane by hair dryer</th><td>0</td><td>0</td><td>0</td><td class="us">30</td><td class="tm">5.9 min</td></tr></tbody>
               <tfoot><tr><th scope="row">Mean</th><td>2.5</td><td>2.0</td><td>1.0</td><td class="us">50.0</td><td class="tm">7.5 min</td></tr></tfoot>
-            </table>
-          </div>
+            </table></div>
         </figure>
-        <figure>
-          <div class="scroll">
-            <table class="tbl pol">
+        <figure class="chart few">
+          <figcaption>Learned policies on the four hardest tasks, success rate (%)</figcaption>
+          <ul class="ckey"><li><i style="--c:#E24D8B"></i><span>FACT</span></li><li><i style="--c:#0AAC23"></i><span>T-Rex</span></li><li><i style="--c:#9887EF"></i><span>&pi;<sub>0.5</sub></span></li><li><i style="--c:#F0484C"></i><span>STRING</span></li></ul>
+          <div class="scroll"><div class="plot" style="--n:4" aria-hidden="true">
+            <div class="yax"><span style="--y:0">0</span><span style="--y:20">20</span><span style="--y:40">40</span><span style="--y:60">60</span><span style="--y:80">80</span><span style="--y:100">100</span></div>
+            <div class="cols"><div class="cgrp"><div class="bars"><i class="b" style="--v:20;--c:#E24D8B" data-v="20" data-tip="FACT 20%"><b>20</b></i><i class="b" style="--v:0;--c:#0AAC23" data-v="0" data-tip="T-Rex 0%"></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:25;--c:#F0484C" data-v="25" data-tip="STRING 25%"><b>25</b></i></div><span class="xl">Tie the shoelace</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:40;--c:#E24D8B" data-v="40" data-tip="FACT 40%"><b>40</b></i><i class="b" style="--v:0;--c:#0AAC23" data-v="0" data-tip="T-Rex 0%"></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:40;--c:#F0484C" data-v="40" data-tip="STRING 40%"><b>40</b></i></div><span class="xl">Use the pipette</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:30;--c:#E24D8B" data-v="30" data-tip="FACT 30%"><b>30</b></i><i class="b" style="--v:10;--c:#0AAC23" data-v="10" data-tip="T-Rex 10%"><b>10</b></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:80;--c:#F0484C" data-v="80" data-tip="STRING 80%"><b>80</b></i></div><span class="xl">Shuffle the cards</span></div><div class="cgrp"><div class="bars"><i class="b" style="--v:20;--c:#E24D8B" data-v="20" data-tip="FACT 20%"><b>20</b></i><i class="b" style="--v:10;--c:#0AAC23" data-v="10" data-tip="T-Rex 10%"><b>10</b></i><i class="b" style="--v:0;--c:#9887EF" data-v="0" data-tip="π0.5 0%"></i><i class="b us" style="--v:30;--c:#F0484C" data-v="30" data-tip="STRING 30%"><b>30</b></i></div><span class="xl">Fly a plane by hair dryer</span></div></div>
+          </div></div>
+          <div class="vh"><table class="tbl pol">
               <caption><b>Learned policies on the four hardest tasks, success rate (%)</b></caption>
               <thead><tr><th></th><th scope="col">FACT</th><th scope="col">T-Rex</th><th scope="col">&pi;<sub>0.5</sub></th><th scope="col" class="us">STRING</th></tr></thead>
               <tbody><tr><th scope="row">Tie the shoelace</th><td>20</td><td>0</td><td>0</td><td class="us">25</td></tr><tr><th scope="row">Use the pipette</th><td>40</td><td>0</td><td>0</td><td class="us">40</td></tr><tr><th scope="row">Shuffle the cards</th><td>30</td><td>10</td><td>0</td><td class="us">80</td></tr><tr><th scope="row">Fly a plane by hair dryer</th><td>20</td><td>10</td><td>0</td><td class="us">30</td></tr></tbody>
-            </table>
-          </div>
+            </table></div>
         </figure>
       </div>
     </div>
@@ -1018,5 +1096,14 @@ h2,h3,h4{letter-spacing:-.015em}
   });
 })();
 </script>
-
+<script>
+(function () {
+  var charts = document.querySelectorAll('.chart');
+  if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove('pre'); io.unobserve(e.target); } });
+  }, { threshold: 0.25 });
+  charts.forEach(function (c) { c.classList.add('pre'); io.observe(c); });
+})();
+</script>
 </body></html>
