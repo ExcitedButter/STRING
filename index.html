@@ -717,10 +717,14 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
 .b b{font-weight:600}
 .b.us b{font-weight:700}
 .hero{display:grid;align-items:center;min-height:100vh;min-height:100svh;touch-action:pan-y}
-.hero .in{width:100%;padding-block:40px 168px}
-@media (max-width:699px){.hero .in{padding-block:28px 132px}}
+.hero .in{width:100%;padding-block:40px 196px}
+@media (max-width:699px){.hero .in{padding-block:28px 150px}}
 /* hidden text inside the wide table must not widen the page on a phone */
 .scroll{position:relative}
+/* edges: the water thins out into the page below it, and the film stands clear of both of its neighbours */
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:96px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.72) 62%,#fff)}
+#film .in{padding-block:44px 84px}
+@media (max-width:699px){#film .in{padding-block:28px 56px}}
 /* the pointer is a hair dryer over the hero */
 .dryer{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none;opacity:0;will-change:transform;filter:drop-shadow(0 5px 7px rgba(22,30,56,.28))}
 .dryer svg{position:absolute;left:-45px;top:-45px;overflow:visible}
@@ -1370,7 +1374,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
   /* ---------- water: a height field, pressed on by the air; drops leave it and fall back ---------- */
   var NW = 2, wdx = 6, eta, ev, wf, sy, Y0 = 0, depth = 90, D = [], WB = [];
   function waterFit() {
-    depth = Math.max(60, Math.min(124, H * .15)); Y0 = H - depth;
+    depth = Math.max(84, Math.min(150, H * .18)); Y0 = H - depth;
     NW = Math.max(32, Math.round(W / 6)); wdx = W / NW;
     eta = new Float32Array(NW); ev = new Float32Array(NW); wf = new Float32Array(NW); sy = new Float32Array(NW + 1); D = []; WB = [];
     for (var b = 0, nb = Math.round(W / 26); b < nb; b++) WB.push({ x: Math.random() * W, d: 6 + Math.random() * (depth - 8), r: .9 + Math.random() * 2.1, s: 9 + Math.random() * 22, ph: Math.random() * 6.28 });
@@ -1705,7 +1709,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     ctx.fill();
     /* the hair dryer: an element above the page, so it also works as the pointer */
     if (dryer) {
-      var live = !noz.auto, ang = Math.atan2(noz.dy, noz.dx), ds = W < 700 ? 1 : 1.25;
+      var live = !noz.auto, ang = Math.atan2(noz.dy, noz.dx), ds = W < 700 ? 1.3 : 1.7;
       dryer.style.opacity = live ? 1 : (.85 * Math.min(1, noz.a * 1.5)).toFixed(2);
       dryer.style.transform = 'translate(' + noz.x.toFixed(1) + 'px,' + noz.y.toFixed(1) + 'px) rotate(' + ang.toFixed(3) + 'rad) scale(' + ds + ',' + (noz.dx < 0 ? -ds : ds) + ')';
     }
