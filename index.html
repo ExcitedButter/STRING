@@ -1380,6 +1380,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     for (var b = 0, nb = Math.round(W / 26); b < nb; b++) WB.push({ x: Math.random() * W, d: 6 + Math.random() * (depth - 8), r: .9 + Math.random() * 2.1, s: 9 + Math.random() * 22, ph: Math.random() * 6.28 });
   }
   function swell(x) { return 2.4 * Math.sin(x * .011 + clock * .9) + 1.5 * Math.sin(x * .023 - clock * 1.35); }
+  function surfY() { for (var i = 0; i < NW; i++) sy[i] = Y0 - eta[i] - swell(i * wdx); sy[NW] = Y0 - eta[0] - swell(W); }
   function surf(x) {                              /* y of the water surface at x */
     var g = ((x % W) + W) % W / wdx, i = Math.floor(g), f = g - i, i1 = i + 1 >= NW ? 0 : i + 1; if (i >= NW) i = NW - 1;
     return Y0 - (eta[i] * (1 - f) + eta[i1] * f) - swell(x);
@@ -1393,7 +1394,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     var n = Math.round(Math.min(60, 14 + power * .11));
     for (var i = 0; i < n; i++) {
       var a = -Math.PI / 2 + (Math.random() - .5) * 1.9, s = (.35 + Math.random() * .75) * Math.min(520, 150 + power * .9);
-      drop(x + (Math.random() - .5) * 26, surf(x) - 2, Math.cos(a) * s, Math.sin(a) * s, 1.6 + Math.random() * 2);
+      drop(x + (Math.random() - .5) * 26, surf(x) - 2, Math.cos(a) * s, Math.sin(a) * s, 1.5 + Math.pow(Math.random(), 2.2) * 3.4);
     }
     poke(x, -Math.min(420, 120 + power * .8), 16); poke(x - 34, 90, 14); poke(x + 34, 90, 14);
     mist(x, surf(x) - 8, 26, .5);
@@ -1517,7 +1518,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     if (dye) { u0.set(u); v0.set(v); dye0.set(dye); advect(dye, dye0, dt); }
     var kv = Math.exp(-.55 * dt), kd = Math.exp(-.42 * dt);
     for (var k = 0, n = N * M; k < n; k++) { u[k] = U0 + (u[k] - U0) * kv; v[k] *= kv; if (dye) dye[k] *= kd; }
-    waterStep(dt); fly(dt);
+    waterStep(dt); fly(dt); surfY();
     if (plane.tips && !plane.wet) {                /* the wing tips leave a thin wake in the dye */
       var sp = Math.min(1.4, Math.hypot(plane.vx, plane.vy) / 260);
       mist(plane.tips[0], plane.tips[1], 5, 5 * dt * sp); mist(plane.tips[2], plane.tips[3], 5, 5 * dt * sp);
@@ -1525,7 +1526,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
   }
 
   /* ---------- GPU dye ---------- */
-  var gl = null, gcv = null, GL = { cur: 0 }, DW = 2, DH = 2, velBuf;
+  var gl = null, gcv = null, GL = { cur: 0 }, DW = 2, DH = 2, FW = 2, FH = 2, velBuf, ptBuf, surfBuf;
   var VS = '#version 300 es\nin vec2 a;out vec2 vUv;void main(){vUv=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
   var FS_ADV = '#version 300 es\nprecision highp float;in vec2 vUv;out vec4 o;uniform sampler2D uDye,uVel;uniform vec2 uRes;uniform float uGH,uDt,uT,uSub;uniform vec4 uDecay;uniform vec4 uS[8];uniform vec4 uC[8];' +
     'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}' +
@@ -1544,9 +1545,22 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     'float ar=(1.-exp(-1.7*r))*.88;vec3 cr=mix(vec3(.96,.47,.49),vec3(.79,.09,.14),smoothstep(.08,1.25,r));cr*=1.+.2*lit;cr+=vec3(.12)*max(lit,0.)*smoothstep(.2,1.,r);' +
     'float am=(1.-exp(-1.3*m))*.5;vec3 cm=vec3(.34,.57,.95)*(1.+.2*lit);' +
     'o=vec4(cr*ar+cm*am*(1.-ar),ar+am*(1.-ar));}';
-  function prog(fs) {
+  /* liquid: the water body and every drop are one field, cut at a threshold, so drops stretch, neck and merge with the surface */
+  var VS_DOT = '#version 300 es\nin vec3 a;uniform vec2 uRes;uniform float uK;void main(){gl_Position=vec4(a.x/uRes.x*2.-1.,1.-a.y/uRes.y*2.,0.,1.);gl_PointSize=a.z*2.*uK;}';
+  var FS_DOT = '#version 300 es\nprecision highp float;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float f=1.-dot(q,q);if(f<=0.)discard;o=vec4(f*f);}';
+  var FS_LIQ = '#version 300 es\nprecision highp float;in vec2 vUv;out vec4 o;uniform sampler2D uField,uSurf;uniform vec2 uRes;uniform float uY0,uNW,uGd;' +
+    'void main(){vec2 s=vec2(vUv.x,1.-vUv.y)*uRes;float ys=uY0+texture(uSurf,vec2((s.x/uRes.x*uNW+.5)/(uNW+1.),.5)).r;float d=s.y-ys;' +
+    'float F=clamp(.5+d/22.,0.,1.)+texture(uField,vUv).r;vec2 g=vec2(dFdx(F),dFdy(F));float gn=max(length(g),1e-5);' +
+    'float dist=(F-.5)/gn;float a=clamp(dist+.5,0.,1.);if(a<=0.){o=vec4(0.);return;}' +
+    'float dc=dist/uGd;vec2 n=-g/gn;float dep=clamp(d/(uRes.y-uY0),0.,1.);' +
+    'vec3 col=mix(vec3(.62,.81,.99),vec3(.44,.67,.96),smoothstep(0.,.22,dep));col=mix(col,vec3(.28,.51,.90),smoothstep(.22,.6,dep));col=mix(col,vec3(.165,.37,.825),smoothstep(.6,1.,dep));' +
+    'float al=mix(.60,.86,dep);float fr=smoothstep(3.,-9.,d);col=mix(col,vec3(.31,.56,.95),fr*.9);al=mix(al,.88,fr);' +
+    'float lit=dot(n,normalize(vec2(-.5,.86)));float spec=smoothstep(.7,1.9,dc)*(1.-smoothstep(2.4,4.6,dc))*smoothstep(.2,.85,lit);' +
+    'col=mix(col,vec3(1.),spec*.9);col*=1.-.24*(1.-smoothstep(0.,1.8,dc))*smoothstep(.15,-.6,lit);al=max(al,spec*.95);' +
+    'o=vec4(col*al*a,al*a);}';
+  function prog(fs, vs) {
     function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
-    var a = sh(gl.VERTEX_SHADER, VS), b = sh(gl.FRAGMENT_SHADER, fs); if (!a || !b) return null;
+    var a = sh(gl.VERTEX_SHADER, vs || VS), b = sh(gl.FRAGMENT_SHADER, fs); if (!a || !b) return null;
     var pr = gl.createProgram(); gl.attachShader(pr, a); gl.attachShader(pr, b); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
     var un = {}, n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
@@ -1559,7 +1573,9 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     if (!gl) return;
     GL.adv = prog(FS_ADV); GL.show = prog(FS_SHOW);
     if (!GL.adv || !GL.show) { gl = null; return; }
-    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    GL.dot = prog(FS_DOT, VS_DOT); GL.liq = prog(FS_LIQ); if (!GL.dot) GL.liq = null;
+    ptBuf = new Float32Array(520 * 9); GL.pts = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, GL.pts); gl.bufferData(gl.ARRAY_BUFFER, ptBuf.byteLength, gl.DYNAMIC_DRAW);
+    GL.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, GL.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     GL.half = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
     hero.insertBefore(gcv, cv);
@@ -1590,6 +1606,42 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     GL.vel = tex(N, M, gl.RG16F, gl.RG, gl.FLOAT, gl.REPEAT); velBuf = new Float32Array(N * M * 2); GL.cur = 0;
     GL.S = new Float32Array(32); GL.C = new Float32Array(32);
+    if (GL.liq) {
+      if (GL.fld) { gl.deleteTexture(GL.fld); gl.deleteFramebuffer(GL.ffb); gl.deleteTexture(GL.srf); }
+      FW = Math.round(Math.min(W, 1600)); FH = Math.max(2, Math.round(FW * H / W));
+      GL.fld = GL.half ? tex(FW, FH, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.CLAMP_TO_EDGE) : tex(FW, FH, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.CLAMP_TO_EDGE);
+      GL.ffb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, GL.ffb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, GL.fld, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { GL.liq = null; }
+      GL.srf = tex(NW + 1, 1, gl.R16F, gl.RED, gl.FLOAT, gl.CLAMP_TO_EDGE); surfBuf = new Float32Array(NW + 1);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+  }
+  function glLiquid() {                           /* drops into the field, then field + surface cut into liquid over the dye */
+    var i, n = 0, U, k = FW / W;
+    for (i = 0; i < D.length && n < ptBuf.length - 9; i++) {
+      var d = D[i], R = d.r * 3.4, sp = Math.hypot(d.vx, d.vy), st = Math.min(.03, 9 / (sp + 1));   /* a tail along its path, at most 9 px long */
+      ptBuf[n++] = d.x; ptBuf[n++] = d.y; ptBuf[n++] = R;
+      ptBuf[n++] = d.x - d.vx * st * .5; ptBuf[n++] = d.y - d.vy * st * .5; ptBuf[n++] = R * .78;
+      ptBuf[n++] = d.x - d.vx * st; ptBuf[n++] = d.y - d.vy * st; ptBuf[n++] = R * .56;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, GL.ffb); gl.viewport(0, 0, FW, FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (n) {
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(GL.dot.p); U = GL.dot.u; gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uK, k);
+      gl.bindBuffer(gl.ARRAY_BUFFER, GL.pts); gl.bufferSubData(gl.ARRAY_BUFFER, 0, ptBuf.subarray(0, n)); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.POINTS, 0, n / 3);
+      gl.bindBuffer(gl.ARRAY_BUFFER, GL.quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disable(gl.BLEND);
+    }
+    for (i = 0; i <= NW; i++) surfBuf[i] = sy[i] - Y0;
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, GL.srf); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NW + 1, 1, gl.RED, gl.FLOAT, surfBuf);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+  function glWater() {
+    var U = GL.liq.u, top = Math.max(0, Math.min(H, Y0 - 360));          /* nothing liquid gets higher than this */
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, GL.fld); gl.activeTexture(gl.TEXTURE0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, gcv.width, Math.ceil((H - top) / H * gcv.height));
+    gl.useProgram(GL.liq.p); gl.uniform1i(U.uField, 2); gl.uniform1i(U.uSurf, 3); gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uY0, Y0); gl.uniform1f(U.uNW, NW); gl.uniform1f(U.uGd, gcv.width / W);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
   }
   function glStep(dt) {
     if (GL.lost) return;
@@ -1607,9 +1659,11 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     gl.uniform1f(U.uSub, GL.half ? .012 * dt : Math.max(.3 * dt, .004));
     gl.uniform4f(U.uDecay, Math.exp(-.34 * dt), Math.exp(-.8 * dt), 1, 1); gl.uniform4fv(U.uS, GL.S); gl.uniform4fv(U.uC, GL.C);
     gl.drawArrays(gl.TRIANGLES, 0, 3); GL.cur = 1 - GL.cur;
+    if (GL.liq) glLiquid();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gcv.width, gcv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.bindTexture(gl.TEXTURE_2D, GL.dye[GL.cur]); gl.useProgram(GL.show.p); U = GL.show.u;
     gl.uniform1i(U.uDye, 0); gl.uniform2f(U.uPx, 1 / DW, 1 / DH); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (GL.liq) glWater();
   }
 
   /* ---------- drawing ---------- */
@@ -1673,12 +1727,12 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
       ctx.moveTo(tr[2 * i - 2], tr[2 * i - 1]); ctx.lineTo(tr[2 * i], tr[2 * i + 1]); ctx.stroke();
     }
     /* water */
-    for (i = 0; i < NW; i++) sy[i] = Y0 - eta[i] - swell(i * wdx); sy[NW] = Y0 - eta[0] - swell(W);
     var Lp = Math.max(30, Math.min(54, W / 24)), ps = surf(plane.x), gap = ps - plane.y;
     /* a clear blue body with light falling through it, a bright rim, a few bubbles */
-    ctx.fillStyle = 'rgba(150,196,250,.22)'; waterPath(-7, .55); ctx.fill();
+    var soft = !(gl && GL.liq && !GL.lost);
+    if (soft) { ctx.fillStyle = 'rgba(150,196,250,.22)'; waterPath(-7, .55); ctx.fill(); }
     var gr = ctx.createLinearGradient(0, Y0 - 20, 0, H); gr.addColorStop(0, 'rgba(164,208,252,.58)'); gr.addColorStop(.22, 'rgba(114,172,244,.60)'); gr.addColorStop(.6, 'rgba(72,130,230,.70)'); gr.addColorStop(1, 'rgba(42,94,210,.84)');
-    ctx.fillStyle = gr; waterPath(0, 1); ctx.fill();
+    if (soft) { ctx.fillStyle = gr; waterPath(0, 1); ctx.fill(); }
     ctx.save(); waterPath(0, 1); ctx.clip();
     for (k = 0; k < 7; k++) {                     /* shafts of light */
       var cx = (((k * .153 + clock * .011 * (k % 2 ? 1 : -.7)) % 1) + 1) % 1 * (W + 320) - 160, cw = 34 + 9 * ((k * 37) % 5), al = .11 + .04 * Math.sin(clock * .8 + k * 1.7);
@@ -1699,14 +1753,16 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     ctx.stroke();
     if (gap < 300 && gap > -6) { ctx.globalAlpha = .42 * (1 - gap / 300); ctx.translate(0, 2 * ps); ctx.scale(1, -1); planeAt(plane.x, plane.y, plane.th, plane.roll, Lp, 1, false); }
     ctx.restore(); ctx.globalAlpha = 1;
-    ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(46,104,214,.28)'; ctx.lineWidth = 3; surfLine(3); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2; surfLine(.3); ctx.stroke();
-    /* drops */
-    ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(72,128,232,.86)';
-    for (i = 0; i < D.length; i++) { t = D[i]; ctx.lineWidth = t.r * 2; ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(t.x - t.vx * .012, t.y - t.vy * .012); ctx.stroke(); }
-    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath();
-    for (i = 0; i < D.length; i++) { t = D[i]; if (t.r < 1.7) continue; ctx.moveTo(t.x - t.r * .2, t.y - t.r * .4); ctx.arc(t.x - t.r * .35, t.y - t.r * .4, t.r * .32, 0, 6.2832); }
-    ctx.fill();
+    if (soft) {
+      ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(46,104,214,.28)'; ctx.lineWidth = 3; surfLine(3); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2; surfLine(.3); ctx.stroke();
+      /* drops */
+      ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(72,128,232,.86)';
+      for (i = 0; i < D.length; i++) { t = D[i]; ctx.lineWidth = t.r * 2; ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(t.x - t.vx * .012, t.y - t.vy * .012); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath();
+      for (i = 0; i < D.length; i++) { t = D[i]; if (t.r < 1.7) continue; ctx.moveTo(t.x - t.r * .2, t.y - t.r * .4); ctx.arc(t.x - t.r * .35, t.y - t.r * .4, t.r * .32, 0, 6.2832); }
+      ctx.fill();
+    }
     /* the hair dryer: an element above the page, so it also works as the pointer */
     if (dryer) {
       var live = !noz.auto, ang = Math.atan2(noz.dy, noz.dx), ds = W < 700 ? 1.3 : 1.7;
@@ -1737,7 +1793,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; go(); }).observe(hero);
   document.addEventListener('visibilitychange', go);
   if (reduce) { for (var w = 0; w < 120; w++) { step(1 / 60); if (gl) glStep(1 / 60); spl.length = 0; } draw(1 / 60); } else go();
-  window.__air = { plane: plane, step: step, bench: function (n) { var t = performance.now(); for (var i = 0; i < n; i++) { step(1 / 60); if (gl) glStep(1 / 60); spl.length = 0; draw(1 / 60); } if (gl) gl.finish(); return (performance.now() - t) / n; }, state: function () { return { W: W, H: H, N: N, M: M, gl: !!gl, half: GL.half, drops: D.length, DW: DW, DH: DH }; } };
+  window.__air = { plane: plane, step: step, bench: function (n) { var t = performance.now(); for (var i = 0; i < n; i++) { step(1 / 60); if (gl) glStep(1 / 60); spl.length = 0; draw(1 / 60); } if (gl) gl.finish(); return (performance.now() - t) / n; }, state: function () { return { W: W, H: H, N: N, M: M, gl: !!gl, half: GL.half, drops: D.length, DW: DW, DH: DH, liquid: !!GL.liq, err: gl ? gl.getError() : -1 }; } };
 })();
 </script>
 </body></html>
