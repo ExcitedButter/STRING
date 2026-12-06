@@ -837,6 +837,28 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
 #simulator .chap .stats dt{font-size:12px}
 @media (max-width:860px){#simulator .chapters{gap:18px;width:auto;left:auto;transform:none}#simulator .chapters .chap{padding:12px 12px 22px;gap:16px;border-radius:22px}#simulator .chap .ctext{padding:0 12px;grid-template-columns:minmax(0,1fr)}#simulator .chap .ctext .stats{grid-column:1;grid-row:auto;margin:10px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);flex-wrap:wrap;gap:12px 26px}#simulator .chap .ctext .how{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){#simulator .chapters .chap{transition:none}}
+
+/* v144 (user, 2026-12-06: the same larger type as FACT): bar and title block. The page is zoomed .92 from 700px up,
+   so each value is FACT's divided by .92 and the two title blocks measure the same on screen; phones were already equal. */
+@media (min-width:700px){
+.brand img{height:31.5px}.mark{font-size:19px}
+.nav a{font-size:15.2px}
+.hero .in{gap:14px}
+.hero h1{gap:12px}
+.hero h1 .nm{font-size:clamp(52px,7.72vw,calc(69.6px + 1.576vw))}
+.hero h1 .tl{font-size:clamp(20.7px,2.61vw,calc(26.1px + .674vw))}
+.alist{font-size:clamp(17.4px,1.63vw,calc(16.85px + .304vw));max-width:72rem;gap:5px 24px}
+.aff{font-size:clamp(15.8px,1.3vw,calc(14.1px + .217vw));max-width:72rem}
+.contrib{font-size:clamp(14.1px,1.14vw,calc(12.6px + .185vw))}
+.hero .logos{gap:16px 34px;max-width:74rem}
+.hero .logos img{height:39px}.hero .logos .lg-ucla{height:30px}.hero .logos .lg-umich{height:34.5px}.hero .logos .lg-usc{height:35.5px}.hero .logos .lg-stanford{height:29px}
+.hero .btn{font-size:15.8px;padding:11.4px 22.8px}
+}
+@media (min-width:1700px){
+.brand img{height:33.7px}.mark{font-size:20.65px}
+.nav a{font-size:16.3px}
+.hero .btn{font-size:16.85px;padding:12.5px 25px}
+}
 </style>
 </head>
 <body>
