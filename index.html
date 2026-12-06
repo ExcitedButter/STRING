@@ -803,28 +803,29 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
 @media (prefers-reduced-motion:reduce){.t1,.t1 .ichip,.t1 tr.ours .mk2.y{animation:none}.t1{transition:none}}
 @media (max-width:699px){#simulator .scroll{perspective:none;padding-bottom:30px;margin-bottom:0}.t1{border-radius:18px}}
 
-/* v145 (user: two clips per row again, filling more of the width; the navy frame was not pretty):
-   light cards tinted with the hue each kind of matter has in the table, a two-hue rim, ink text */
-#simulator .chapters{border-top:0;margin-top:2px;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;width:min(1880px,calc(100vw / .92 - 76px));position:relative;left:50%;transform:translateX(-50%)}
-#simulator .chapters .chap{--h:#5B6CF0;--h2:#8A5CE6;border:1.5px solid transparent!important;padding:12px 12px 22px;gap:18px;border-radius:24px;color:#0E1330;
-  background:linear-gradient(160deg,color-mix(in oklab,var(--h) 21%,#fff),color-mix(in oklab,var(--h2) 9%,#fff)) padding-box,linear-gradient(135deg,color-mix(in oklab,var(--h) 62%,#fff),color-mix(in oklab,var(--h2) 46%,#fff)) border-box;
-  box-shadow:0 30px 54px -34px color-mix(in srgb,var(--h) 55%,#8A93B8);transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+/* v147 (user, 2026-12-06: v145's full-width rows were "填的太满", its pale cards "还是很难看，还是稍微深色一点"):
+   two clips per row at 86% of the window, the heading on the grid's left edge; each card a deep tone of the hue its
+   kind of matter has in the table (lighter than the first navy, no glows), white text */
+#simulator .sub:has(>.chapters){width:min(1700px,calc(100vw / .92 * .86));max-width:none;position:relative;left:50%;transform:translateX(-50%)}
+#simulator .chapters{border-top:0;margin-top:2px;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+#simulator .chapters .chap{--h:#5B6CF0;--h2:#8A5CE6;border:1px solid transparent!important;padding:12px 12px 22px;gap:18px;border-radius:24px;color:#fff;align-content:start;
+  background:linear-gradient(165deg,color-mix(in oklab,var(--h) 46%,#1B2038),color-mix(in oklab,var(--h2) 26%,#161A2E)) padding-box,linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05)) border-box;
+  box-shadow:0 26px 48px -30px rgba(15,20,36,.55);transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
 #simulator .chapters .chap:nth-child(2){--h:#D9468F;--h2:#A54BD6}
 #simulator .chapters .chap:nth-child(3){--h:#2F9BDB;--h2:#37C3C9}
 #simulator .chapters .chap:nth-child(4){--h:#2B6FD6;--h2:#5B6CF0}
 #simulator .chapters .chap:nth-child(5){--h:#8A5CE6;--h2:#D9468F}
 #simulator .chapters .chap:nth-child(6){--h:#0E9F8A;--h2:#2F9BDB}
-@media (hover:hover){#simulator .chapters .chap:hover{transform:translateY(-5px);box-shadow:0 40px 60px -32px color-mix(in srgb,var(--h) 72%,#8A93B8)}}
-#simulator .chap .shot{border:0;border-radius:13px;background:#000;box-shadow:0 0 0 1px rgba(14,19,48,.14),0 16px 30px -16px color-mix(in srgb,var(--h) 60%,#0E1330)}
+@media (hover:hover){#simulator .chapters .chap:hover{transform:translateY(-5px);box-shadow:0 36px 56px -30px rgba(15,20,36,.7)}}
+#simulator .chap .shot{border:0;border-radius:13px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 14px 28px -16px rgba(0,0,0,.6)}
 #simulator .chap .ctext{padding:0 14px;gap:8px}
-#simulator .chap .ctext h4{color:#0E1330;font-weight:700;letter-spacing:-.015em;font-size:clamp(22px,1.75vw,28px)}
-#simulator .chap .ctext .how{color:#3D4763;font-size:15.5px}
-#simulator .chap .stats{border-top-color:color-mix(in oklab,var(--h) 26%,transparent);gap:12px 34px}
-#simulator .chap .stats dt{color:#5C6686;font-size:12px}
-#simulator .chap .stats dd{color:#0E1330;font-size:clamp(24px,2vw,30px)}
-#simulator .chap .stats .ms dd{color:color-mix(in oklab,var(--h) 80%,#0E1330)}
+#simulator .chap .ctext h4{color:#fff;font-weight:700;letter-spacing:-.015em;font-size:clamp(22px,1.75vw,28px)}
+#simulator .chap .ctext .how{color:rgba(255,255,255,.82);font-size:15.5px}
+#simulator .chap .stats{border-top-color:rgba(255,255,255,.14);gap:12px 34px}
+#simulator .chap .stats dt{color:rgba(255,255,255,.66);font-size:12px}
+#simulator .chap .stats dd,#simulator .chap .stats .ms dd{color:#fff;font-size:clamp(24px,2vw,30px)}
 #simulator .chap .stats dd small{color:inherit;opacity:.75;font-size:.5em}
-@media (max-width:860px){#simulator .chapters{grid-template-columns:minmax(0,1fr);gap:18px;width:auto;left:auto;transform:none}#simulator .chapters .chap{padding:10px 10px 20px;gap:16px;border-radius:22px}#simulator .chap .ctext{padding:0 10px}#simulator .chap .ctext .how{font-size:14.5px}}
+@media (max-width:860px){#simulator .sub:has(>.chapters){width:auto;left:auto;transform:none}#simulator .chapters{grid-template-columns:minmax(0,1fr);gap:18px}#simulator .chapters .chap{padding:10px 10px 20px;gap:16px;border-radius:22px}#simulator .chap .ctext{padding:0 10px}#simulator .chap .ctext .how{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){#simulator .chapters .chap{transition:none}}
 
 /* v144, v146 (user, 2026-12-06: the same type as FACT, twice): bar and title block. The page is zoomed .92 from 700px up,
@@ -1003,7 +1004,7 @@ footer p{font-size:12.28px}
 #simulator .chap .ctext h4{font-size:clamp(24.55px,1.95vw,31.25px)}
 #simulator .chap .ctext .how{font-size:17.3px}
 #simulator .chap .stats dt{font-size:13.39px}
-#simulator .chap .stats dd{font-size:clamp(26.78px,2.23vw,33.48px)}
+#simulator .chap .stats dd,#simulator .chap .stats .ms dd{font-size:clamp(26.78px,2.23vw,33.48px)}
 @media (max-width:860px){#simulator .chap .ctext .how{font-size:16.18px}}
 }
 </style>
