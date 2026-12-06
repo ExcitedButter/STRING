@@ -142,6 +142,7 @@ before its first landing on in every run.
 - Solver behaviour that shaped the scenes: a stiff body sliding on a triangle collider is braked even with friction off,
   and triangle colliders return almost no bounce, while analytic planes do. Hence the hold-then-release drops and the
   planar ramp in scene 3.
-- The scripts use absolute paths from the machine they were written on (`/home/ubuntu/av_eval/string_world_audio/...`
-  for outputs, `/home/ubuntu/String_World/...` for the solver). Change them before running elsewhere.
+- Integrated scripts resolve paths from this checkout. Source `String_World_Solver/extensions_env.sh`
+  from the repository root and set `SW_OUT` and any solver/environment overrides before running.
+  Imported result records retain the original machine paths as provenance.
 - Intermediate assets (meshes, keyframes) and solver logs are not included; the generator scripts recreate them.

@@ -16,7 +16,8 @@ is described in the paper but not released, so this is an independent implementa
     source env.sh                          # headless EGL rendering, thread limits, $PY
     $PY -I scenes.py all                   # or one scene name; about 8 min for all ten on a busy node
     $PY -I ../../../String_World_Solver/Tactile/mujoco/tests/verify.py                 # registration, press test, mj_ray cross-check, negative controls (about 3 min)
-    $PY -I report.py                       # the results table below, from out/*/summary.json
+    $PY -I report.py                       # new results under $SW_OUT/tactile/mujoco/out/
+    $PY -I report.py --archived            # committed results shown below
 
 Own virtualenv in `.venv` (mujoco 4.0.1, numpy, scipy, matplotlib, imageio). Physics and rays run on the CPU; the GPU is
 used only for off-screen rendering through EGL.
@@ -25,13 +26,13 @@ used only for off-screen rendering through EGL.
 
 | Path | Content |
 | --- | --- |
-| `tm.py` | the hand model, the Tacmap sensor for MuJoCo, contact-force readout, the recorder |
-| `tacmap.py` | Sharpa's sensor maps, quantisation and blur (copied from the String_World tactile work) |
-| `pinch.py` | thumb-index pinch poses by inverse kinematics |
+| `String_World_Solver/Tactile/mujoco/tm.py` | the hand model, the Tacmap sensor for MuJoCo, contact-force readout, the recorder |
+| `String_World_Solver/Tactile/mujoco/tacmap.py` | Sharpa's sensor maps, quantisation and blur (copied from the String_World tactile work) |
+| `String_World_Solver/Tactile/mujoco/pinch.py` | thumb-index pinch poses by inverse kinematics |
 | `scenes.py` | the ten scenes |
 | `viz.py` | the clip compositor |
-| `tests/verify.py` | the checks reported below |
-| `assets/sharpa/` | Sharpa's sensor maps (Apache 2.0, licence included); `assets/thumb_pad_from_map.obj` is generated |
+| `String_World_Solver/Tactile/mujoco/tests/verify.py` | the checks reported below; new validation output goes under `$SW_OUT/validation/tactile_mujoco/` |
+| `String_World_Solver/Tactile/mujoco/assets/sharpa/` | Sharpa's sensor maps (Apache 2.0, licence included) |
 | `out/<scene>/` | `<scene>.mp4`, `tacmap.npz`, `<scene>.xml` (the compiled scene), `summary.json` |
 | `out/verify.log`, `out/verify.json`, `out/results_table.md` | test output and the table |
 
@@ -75,6 +76,9 @@ Hand motions are scripted keyframes, not a learned policy.
 | `pinch_slip` | A 100 g plate is pinched and lifted 28 mm, then the grip opens slowly until the plate slides out. |
 
 ## Results
+
+These are the imported branch's historical measurements; the directory migration
+did not rerun the ten scenes or their physical checks.
 
 | Scene | Fingertip | Peak normal force, N | Peak tangential, N | Peak Tacmap depth, mm | Peak level | Corr(depth, normal force) | Max abs(depth - MuJoCo penetration), mm | Frames: map without contact / contact without map |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
