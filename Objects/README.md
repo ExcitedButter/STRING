@@ -1,4 +1,17 @@
-# Final object assets
+# Objects: tasks and curated object assets
+
+All maintained tasks are managed here. Reusable physics and sensors belong in
+`String_World_Solver/`; shared rendering belongs in `Rendering/`. Follow the root
+[README](../README.md) and [AGENTS.md](AGENTS.md) for task documentation and commits.
+
+| Task family | Contents |
+| --- | --- |
+| [bimanual](bimanual/README.md) | 15 dual-arm tasks, policies, evaluation and 33 archived videos |
+| [audio_signal](audio_signal/README.md) | Audio manipulation tasks, scenarios and curated results |
+| [tactile](tactile/README.md) | FEM probe and MuJoCo force-dependent scenarios |
+
+The seven existing object libraries below keep their original records and replay
+semantics. They are separate from the newly integrated task suites.
 
 Each object owns its replay manifest and `experience/` records. Geometry, saved states, full Lab materials and lighting are installed in the same object folder from the versioned release. Generation uses the integrated `event-input`, `event-log`, `schema-input`, and `schema-save` commands; these candidate lessons do not automatically enter new tasks or scientific adoption.
 
