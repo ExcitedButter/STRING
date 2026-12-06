@@ -8,6 +8,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 AREAS = (
@@ -67,10 +68,18 @@ class RepositoryLayoutTests(unittest.TestCase):
         self.assertEqual(resolved['gravity'], values['gravity'])
         self.assertTrue(Path(resolved['file']).is_file())
         self.assertFalse(Path(paths.task_output(Path(paths.AUDIO)/'shakebox', create=False)).is_relative_to(ROOT))
-        env = dict(os.environ, SW_OUT='/tmp/string world output override')
-        command = 'source "$1"; printf "%s\\n" "$SW_REPO" "$SW_BT" "$SW_RENDERING" "$SW_OUT"'
+        env = dict(os.environ, SW_OUT='/tmp/string world output override', STRING_WORLD_FEM='/tmp/custom FEM build', SW_PY='/tmp/custom Python/bin/python')
+        env.pop('SW_CS_RUN', None)
+        command = 'source "$1"; printf "%s\\n" "$SW_REPO" "$SW_BT" "$SW_RENDERING" "$SW_OUT" "$SW_FEM" "$SW_CS_RUN" "$SW_PY"'
         output = subprocess.check_output(['bash', '-c', command, 'paths', str(ROOT/'Objects/bimanual/common/env.sh')], cwd='/tmp', env=env, text=True).splitlines()
-        self.assertEqual(output, [str(ROOT), str(ROOT/'Objects/bimanual'), str(ROOT/'Rendering/bimanual'), env['SW_OUT']])
+        self.assertEqual(output, [str(ROOT), str(ROOT/'Objects/bimanual'), str(ROOT/'Rendering/bimanual'), env['SW_OUT'], env['STRING_WORLD_FEM'], env['STRING_WORLD_FEM']+'/build/release/cs_run', env['SW_PY']])
+        with patch.dict(os.environ, env, clear=True):
+            spec = importlib.util.spec_from_file_location('bimanual_paths', ROOT/'Objects/bimanual/common/swpaths.py')
+            bimanual_paths = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(bimanual_paths)
+            self.assertEqual(bimanual_paths.FEM, env['STRING_WORLD_FEM'])
+            self.assertEqual(bimanual_paths.CS_RUN, env['STRING_WORLD_FEM']+'/build/release/cs_run')
+            self.assertEqual(bimanual_paths.PY, env['SW_PY'])
 
     def test_imported_binary_and_result_artifacts_unchanged(self):
         migration = json.loads((ROOT/'Objects/layout-migration.json').read_text())

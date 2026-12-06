@@ -68,8 +68,9 @@ All 33 videos of the "Bimanual Tactile Tasks" page are in [`videos/`](videos/) (
 
 - **`common/`**
   - `swpaths.py` and `env.sh` hold all paths.
-  - `compliant_hand.py` (with `COMPLIANT_HAND.md`) implements the force-controlled fingertips.
   - The interpenetration and drawing helpers are `fcdraw.py`, `fixdraw.py`, `pen.py`, `pencheck.py`, `audit_core.py` and `fc_util.py`.
+- **`String_World_Solver/FEM/extensions/bimanual/`** contains `compliant_hand.py`
+  and `COMPLIANT_HAND.md`, the reusable force-controlled fingertip implementation.
 - **Code shared between tasks** is kept in the task that owns it and imported through `swpaths.task_dir()`:
   - `onesheet/tactile_loop.py` is the segmented closed-loop runner;
   - `childcap/` holds the cap and robot helpers;
@@ -81,7 +82,7 @@ All 33 videos of the "Bimanual Tactile Tasks" page are in [`videos/`](videos/) (
   - Both extra diffs stack on `springs.diff`. Each one was checked to reproduce the source tree of the binary that the page runs used.
 - **`Rendering/bimanual/`:** the Blender/Cycles "Lab look" pipeline that made every page video.
   - `capture.py` records a task renderer's geometry; `lab_render.py` renders it.
-  - `tasks/` holds the camera and material files for every page view.
+  - `Objects/bimanual/render_presets/` holds the task-owned camera and material files for every page view.
   - The lighting rig comes from `Objects/bread/replay` (`python Objects/fetch_assets.py bread`).
 
 ## Building the solver
@@ -103,8 +104,9 @@ Every script reads its locations from `common/swpaths.py` (Python) or `common/en
 | Variable | Meaning | Default |
 |---|---|---|
 | `SW_SOLVER` | String_World_Solver checkout with its built env | `<repo>/String_World_Solver` |
-| `SW_PY` | Python of the solver env | `$SW_SOLVER/env/bin/python` |
-| `SW_CS_RUN` | stock FEM solver binary | `$SW_SOLVER/FEM/build/release/cs_run` |
+| `STRING_WORLD_FEM` | FEM source/build override | `$SW_SOLVER/FEM` |
+| `SW_PY` | Python for the task environment | `$SW_SOLVER/env/bin/python` when present, otherwise active `python3` |
+| `SW_CS_RUN` | stock FEM solver binary | `$SW_FEM/build/release/cs_run` |
 | `SW_SPRING_SRC` | spring-build source tree (the solver's working directory) | `$SW_OUT/fem_spring/src` |
 | `SW_CS_RUN_SPRING` | spring-build binary | `$SW_SPRING_SRC/build/release/cs_run` |
 | `SW_CS_RUN_PATCHED` | spring + `buckle_patched` binary (buckle, battery) | `$SW_OUT/<task>/cs_run_patched` |
