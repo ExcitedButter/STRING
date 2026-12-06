@@ -824,6 +824,18 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
 #simulator .chap .stats .ms dd{color:color-mix(in srgb,var(--h) 42%,#fff)}
 #simulator .chap .stats dd small{color:inherit;opacity:.75}
 @media (max-width:760px){#simulator .chapters{gap:18px}}
+/* v143 (user: the clips looked too small): one clip per row, wider than the text column, words and numbers in one line under it */
+#simulator .chapters{grid-template-columns:minmax(0,1fr);gap:30px;width:min(1200px,calc(100vw - 40px));position:relative;left:50%;transform:translateX(-50%)}
+#simulator .chapters .chap{padding:14px 14px 26px;gap:22px;border-radius:26px}
+#simulator .chap .shot{border-radius:14px}
+#simulator .chap .ctext{padding:0 18px;grid-template-columns:minmax(0,1fr) auto;column-gap:56px;row-gap:8px;align-items:start}
+#simulator .chap .ctext h4{grid-column:1;font-size:clamp(24px,2.3vw,30px)}
+#simulator .chap .ctext .how{grid-column:1;font-size:16px;max-width:62ch}
+#simulator .chap .ctext .stats{grid-column:2;grid-row:1/span 2;align-self:center;margin:0;padding:0;border-top:0;gap:12px 34px;flex-wrap:nowrap}
+#simulator .chap .stats dd{font-size:clamp(26px,2.6vw,34px)}
+#simulator .chap .stats dd small{font-size:.5em}
+#simulator .chap .stats dt{font-size:12px}
+@media (max-width:860px){#simulator .chapters{gap:18px;width:auto;left:auto;transform:none}#simulator .chapters .chap{padding:12px 12px 22px;gap:16px;border-radius:22px}#simulator .chap .ctext{padding:0 12px;grid-template-columns:minmax(0,1fr)}#simulator .chap .ctext .stats{grid-column:1;grid-row:auto;margin:10px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);flex-wrap:wrap;gap:12px 26px}#simulator .chap .ctext .how{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){#simulator .chapters .chap{transition:none}}
 </style>
 </head>
