@@ -1683,6 +1683,11 @@ void main(){
   if(s.y>uY0){ vec2 rp=vec2(s.x+N.x*70.,2.*uY0-s.y+N.z*110.); float dr=texture(uDye,vec2(rp.x/uRes.x,1.-rp.y/uRes.y)).r;
     refl=mix(refl,mix(vec3(.96,.47,.49),vec3(.79,.09,.14),smoothstep(.08,1.25,dr)),(1.-exp(-1.7*dr))*.8); }
   vec3 col=mix(body,refl,F)+spec;
+  { // the wordmark hangs over this sea: its red-to-blue lies on the water as one path of glitter
+    float rz=max(R.z,.05), tx=R.x/rz, ty=R.y/rz;
+    float gg=exp(-pow((ty-.24)/.065,2.))*smoothstep(.64,.36,abs(tx));
+    vec3 wc=mix(mix(vec3(.95,.33,.36),vec3(.84,.34,.70),smoothstep(-.44,0.,tx)),vec3(.40,.46,.98),smoothstep(0.,.44,tx));
+    col=mix(col,wc,gg*.44); }
   col=mix(col,vec3(1.),smoothstep(5.,13.,h)*.55);
   float haze=exp(-dy/(uBand*.10)); col=mix(col,vec3(.945,.96,.99),haze*.9);
   float a=smoothstep(.5,4.,dy)*(1.-.94*haze*haze)*(1.-smoothstep(uRes.y-uBand*.16,uRes.y,s.y));
