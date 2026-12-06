@@ -730,71 +730,67 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
 .dryer svg{position:absolute;left:-45px;top:-45px;overflow:visible}
 @media (hover:hover) and (pointer:fine){.hero{cursor:none}.hero a{cursor:pointer}}
 
-/* v140: the engine table is a card that answers the pointer: columns light up in their own colour, marks draw
-   themselves in as it comes into view, the STRING World row is one band of the wordmark's red-to-violet */
+/* v141: the engine table. No bands: colour lives in the things themselves. Every column has a hue, worn by its
+   icon, its name and its marks; the type is heavy; STRING World is set in the wordmark's gradient */
 #simulator .scroll{padding:12px 8px 40px;margin:-12px -8px -22px;perspective:1500px}
-.t1{border:1.5px solid transparent;border-collapse:separate;border-spacing:0;padding:4px 12px 12px;border-radius:22px;
-  background:radial-gradient(520px circle at var(--mx,50%) var(--my,-40%),rgba(92,124,250,.10),transparent 62%) padding-box,linear-gradient(180deg,#fff,#FAFBFE) padding-box,
-    conic-gradient(from var(--t1a,0deg),rgba(22,30,56,.09) 0 58%,rgba(214,40,44,.75) 70%,rgba(181,49,127,.8) 78%,rgba(68,87,216,.8) 88%,rgba(22,30,56,.09) 98%) border-box;
-  box-shadow:0 2px 6px rgba(22,30,56,.04),0 30px 60px -34px rgba(34,54,120,.42);animation:t1edge 9s linear infinite;
+.t1{isolation:isolate;border:1.5px solid transparent;border-collapse:separate;border-spacing:0;padding:12px 16px 14px;border-radius:26px;
+  background:radial-gradient(520px circle at var(--mx,50%) var(--my,-40%),rgba(92,124,250,.10),transparent 62%) padding-box,
+    radial-gradient(40% 62% at 10% -4%,rgba(91,108,240,.15),transparent 70%) padding-box,radial-gradient(36% 58% at 50% 110%,rgba(217,70,143,.11),transparent 70%) padding-box,
+    radial-gradient(38% 62% at 98% 4%,rgba(14,159,138,.13),transparent 70%) padding-box,linear-gradient(180deg,#fff,#FAFBFE) padding-box,
+    conic-gradient(from var(--t1a,0deg),rgba(22,30,56,.09) 0 52%,rgba(214,40,44,.8) 64%,rgba(181,49,127,.85) 72%,rgba(68,87,216,.85) 82%,rgba(14,159,138,.7) 90%,rgba(22,30,56,.09) 98%) border-box;
+  box-shadow:0 2px 6px rgba(22,30,56,.04),0 34px 64px -34px rgba(60,54,160,.45);animation:t1edge 9s linear infinite;
   transition:transform .6s cubic-bezier(.2,.7,.2,1);will-change:transform}
 .t1 th,.t1 td{transition:background-color .25s ease}
-.t1 td.s,.t1 thead tr.ic th.s,.t1 thead tr.hd th.s{background:rgba(44,72,150,.035)}
-.t1 td.s.g2,.t1 thead tr.ic th.s.g2,.t1 thead tr.hd th.s.g2{background:linear-gradient(to right,transparent 22px,rgba(44,72,150,.035) 22px)}
-.t1 thead tr.ic th.s{border-radius:14px 14px 0 0}
-.t1 thead tr.hd th{border-bottom:1px solid rgba(22,30,56,.16)}
-.t1 thead tr.grp th span{border-bottom-color:rgba(22,30,56,.28)}
-.t1 tbody tr.alt{background:none}
-.t1 tbody tr.alt>th{background:rgba(44,72,150,.03);border-radius:12px 0 0 12px}
-.t1 tbody tr.alt>td:not(.s){background:rgba(44,72,150,.03)}
-.t1 tbody tr.alt>td:last-child{border-radius:0 12px 12px 0}
-.t1 tbody tr:not(.ours):hover>*{background-color:rgba(72,104,230,.07)}
-.t1 tbody th{transition:background-color .25s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
+.t1 td.s,.t1 thead tr.ic th.s,.t1 thead tr.hd th.s,.t1 td.s.g2,.t1 thead tr.ic th.s.g2,.t1 thead tr.hd th.s.g2{background:none}
+.t1 tbody tr.alt,.t1 tbody tr.alt>th,.t1 tbody tr.alt>td{background:none}
+.t1 tbody tr>*{border-bottom:1px solid rgba(22,30,56,.075)}
+.t1 tbody tr:last-child>*{border-bottom:0}
+.t1 thead tr.grp th span{font-weight:700;letter-spacing:-.005em;color:#14161C;border-bottom-color:rgba(22,30,56,.22)}
+.t1 thead tr.hd th{border-bottom:1.5px solid rgba(22,30,56,.16);font-weight:700;font-size:14.5px;line-height:1.22;letter-spacing:-.012em;color:color-mix(in srgb,var(--cc,#14161C) 70%,#14161C)}
+.t1 tbody th{font:700 17.5px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.018em;color:#14161C;transition:background-color .25s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
+.t1 tbody tr:hover>*{background-color:rgba(72,104,230,.055)}
 .t1 tbody tr:hover>th{transform:translateX(4px)}
+.t1 tbody tr>th{border-radius:12px 0 0 12px}
+.t1 tbody tr>td:last-child{border-radius:0 12px 12px 0}
 /* a column under the pointer */
-.t1 .hc{background:color-mix(in srgb,var(--cc,#5B6CF0) 11%,#fff)!important}
-.t1 thead tr.ic th.hc{border-radius:14px 14px 0 0}
-.t1.thov td:not(.hc) .mk2,.t1.thov thead tr.ic th:not(.hc) .ichip{opacity:.38}
+.t1 .hc{background:color-mix(in srgb,var(--cc,#5B6CF0) 10%,transparent)!important}
+.t1 thead tr.ic th.hc{border-radius:16px 16px 0 0}
+.t1.thov td:not(.hc) .mk2,.t1.thov thead tr.ic th:not(.hc) .ichip{opacity:.34}
 .t1 .mk2,.t1 .ichip{transition:opacity .25s ease,transform .35s cubic-bezier(.3,1.5,.4,1),box-shadow .3s ease}
-.t1 td.hc .mk2{transform:scale(1.16)}
-/* icons: small glass beads in the colour of their matter */
-.t1 .ichip{width:46px;height:46px;background:radial-gradient(circle at 32% 24%,#fff 0,color-mix(in srgb,var(--c) 10%,#fff) 46%,color-mix(in srgb,var(--c) 26%,#fff) 100%);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent),inset 0 -6px 10px -6px color-mix(in srgb,var(--c) 40%,transparent),0 8px 16px -9px color-mix(in srgb,var(--c) 70%,transparent);
+.t1 td.hc .mk2{transform:scale(1.18)}
+/* icons: glossy beads filled with the colour of their matter, the glyph in white */
+.t1 .ichip{width:54px;height:54px;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--c) 48%,#fff) 0,var(--c) 56%,color-mix(in srgb,var(--c) 76%,#000) 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -9px 12px -7px rgba(0,0,20,.3),0 0 0 5px color-mix(in srgb,var(--c) 13%,transparent),0 14px 22px -9px color-mix(in srgb,var(--c) 80%,transparent);
   animation:t1bob 6s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.75s)}
-.t1 th.hc .ichip{transform:translateY(-5px) scale(1.14);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 42%,transparent),inset 0 -6px 10px -6px color-mix(in srgb,var(--c) 45%,transparent),0 16px 22px -10px color-mix(in srgb,var(--c) 80%,transparent)}
+.t1 thead tr.ic .ichip img{filter:brightness(0) invert(1) drop-shadow(0 1px 1px rgba(0,0,30,.25))!important;opacity:1!important;width:25px;height:25px}
+.t1 th.hc .ichip{transform:translateY(-6px) scale(1.14);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -9px 12px -7px rgba(0,0,20,.3),0 0 0 7px color-mix(in srgb,var(--c) 18%,transparent),0 20px 26px -10px color-mix(in srgb,var(--c) 90%,transparent)}
 .t1 th.hc .ichip img{animation:t1wig .7s ease}
 @property --t1a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes t1edge{to{--t1a:360deg}}
 @keyframes t1bob{0%,100%{translate:0 0}50%{translate:0 -3px}}
 @keyframes t1wig{0%,100%{rotate:0deg}25%{rotate:-14deg}60%{rotate:10deg}}
-/* marks: native is a filled bead, partial a half-filled one, none a hairline */
-.mk2{width:26px;height:26px}
-.mk2.y{border-radius:50%;background:linear-gradient(145deg,#2CB094,#17705F);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 12px -6px rgba(23,112,95,.7)}
-.mk2.y svg{width:14px;height:14px;stroke:#fff;stroke-width:3.6}
+/* marks: native is a bead in its column's colour, partial a half-filled ring of it, none a faint dot */
+.mk2{width:28px;height:28px}
+.mk2.y{border-radius:50%;background:radial-gradient(circle at 30% 22%,color-mix(in srgb,var(--cc,#5B6CF0) 52%,#fff) 0,var(--cc,#5B6CF0) 58%,color-mix(in srgb,var(--cc,#5B6CF0) 78%,#000) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 13px -6px color-mix(in srgb,var(--cc,#5B6CF0) 88%,transparent)}
+.mk2.y svg{width:15px;height:15px;stroke:#fff;stroke-width:3.8}
 .mk2.y svg path{stroke-dasharray:22;stroke-dashoffset:0}
-.mk2.p::before{width:15px;height:15px;border:1.6px solid #8A94AA;background:linear-gradient(90deg,#A7B0C4 50%,transparent 50%)}
-.mk2.n::before{width:11px;border-top:1.6px solid #C5CAD6;border-radius:2px}
-.legend.t1l{margin-top:6px;gap:10px 26px}
+.mk2.p::before{width:17px;height:17px;border:2px solid color-mix(in srgb,var(--cc,#5B6CF0) 58%,#B4BBCB);background:linear-gradient(90deg,color-mix(in srgb,var(--cc,#5B6CF0) 46%,#D3D8E4) 50%,transparent 50%)}
+.mk2.n::before{width:6px;height:6px;border:0;border-radius:50%;background:#D3D7E1}
+.legend.t1l{margin-top:6px;gap:10px 26px;font-weight:600;color:#14161C}
 .legend.t1l .mk2{width:22px;height:22px}
 .legend.t1l .mk2.y svg{width:12px;height:12px}
-/* STRING World: one capsule in the wordmark's gradient lying across the row; light passes over it, and each tick
-   takes the colour of its column's matter */
-.t1{isolation:isolate}
-.t1 tbody tr.ours,.t1 tbody tr.ours>th,.t1 tbody tr.ours>td,.t1 tbody tr.ours>td.s,.t1 tbody tr.ours>.hc{background:none!important}
-.t1 tbody tr.ours>*{padding-top:17px;padding-bottom:17px}
-.t1 tbody tr.ours>th{position:relative;color:#fff;text-shadow:0 1px 10px rgba(90,10,40,.35)}
-.t1 tbody tr:hover>th{transform:none}
-.t1 tbody tr:not(.ours):hover>th{transform:translateX(4px)}
-.t1 tbody tr.ours>th::before{content:"";position:absolute;z-index:-1;left:0;top:5px;bottom:5px;width:var(--rw,100%);border-radius:18px;
-  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.42) 50%,transparent 60%) no-repeat,linear-gradient(180deg,rgba(255,255,255,.22),transparent 46%),linear-gradient(95deg,#D6282C 4%,#B5317F 46%,#4457D8 98%);
-  background-size:60% 100%,100% 100%,100% 100%;background-position:-160% 0,0 0,0 0;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 18px -10px rgba(40,20,120,.5),0 18px 30px -16px rgba(150,44,150,.75),0 4px 10px -4px rgba(68,87,216,.4);
-  transform-origin:0 50%;animation:t1sheen 6s cubic-bezier(.4,0,.2,1) 2.2s infinite}
-@keyframes t1sheen{0%{background-position:-160% 0,0 0,0 0}45%,100%{background-position:260% 0,0 0,0 0}}
-.t1 tr.ours .mk2.y{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.2),0 8px 14px -6px rgba(40,10,90,.7);animation:t1beat 6s ease-in-out infinite;animation-delay:calc(var(--k,0)*.12s + 2.3s)}
-.t1 tr.ours .mk2.y svg{stroke:var(--cc,#7B45E0)}
-.t1.thov tr.ours td:not(.hc) .mk2{opacity:.55}
-@keyframes t1beat{0%,9%,100%{scale:1}4.5%{scale:1.22}}
+.legend.t1l .mk2.p::before{width:14px;height:14px}
+/* STRING World: no band. Its name is set in the wordmark's gradient, and its row is the only one fully lit */
+.t1 tbody tr.ours,.t1 tbody tr.ours>td,.t1 tbody tr.ours>td.s{background:none!important}
+.t1 tbody tr.ours>td.hc{background:color-mix(in srgb,var(--cc,#5B6CF0) 10%,transparent)!important}
+.t1 tbody tr.ours>*{padding-top:18px;padding-bottom:18px}
+.t1 tbody tr.ours>th{font:800 22px/1.15 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.03em;
+  background:linear-gradient(100deg,#D6282C 0,#B5317F 3.9em,#4457D8 7.2em)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent;color:transparent}
+.t1 tr.ours .mk2{width:33px;height:33px}
+.t1 tr.ours .mk2.y{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 5px color-mix(in srgb,var(--cc,#5B6CF0) 17%,transparent),0 12px 18px -7px color-mix(in srgb,var(--cc,#5B6CF0) 92%,transparent);animation:t1beat 5.4s ease-in-out infinite;animation-delay:calc(var(--k,0)*.14s + 2.2s)}
+.t1 tr.ours .mk2.y svg{width:18px;height:18px}
+@keyframes t1beat{0%,10%,100%{scale:1}5%{scale:1.2}}
 /* arriving: rows rise in turn, each bead pops and its tick is drawn */
 .t1.tpre tbody tr>*{opacity:0;transform:translateY(10px)}
 .t1.tpre.tin tbody tr>*{opacity:1;transform:none;transition:opacity .5s ease var(--d,0s),transform .65s cubic-bezier(.2,.8,.2,1) var(--d,0s),background-color .25s ease}
@@ -802,12 +798,33 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
 .t1.tpre.tin tbody .mk2{transform:none;opacity:1;transition:transform .6s cubic-bezier(.3,1.7,.4,1) calc(var(--d,0s) + .14s),opacity .3s ease calc(var(--d,0s) + .14s)}
 .t1.tpre tbody .mk2.y svg path{stroke-dashoffset:22}
 .t1.tpre.tin tbody .mk2.y svg path{stroke-dashoffset:0;transition:stroke-dashoffset .5s ease calc(var(--d,0s) + .34s)}
-.t1.tpre tbody tr.ours>th::before{transform:scaleX(0);opacity:0}
-.t1.tpre.tin tbody tr.ours>th::before{transform:none;opacity:1;transition:transform 1s cubic-bezier(.2,.8,.2,1) .5s,opacity .4s ease .5s}
 .t1.tpre thead .ichip{scale:.4;opacity:0}
 .t1.tpre.tin thead .ichip{scale:1;opacity:1;transition:scale .7s cubic-bezier(.3,1.6,.4,1) calc(var(--k,0)*.06s),opacity .4s ease calc(var(--k,0)*.06s),transform .35s cubic-bezier(.3,1.5,.4,1),box-shadow .3s ease}
-@media (prefers-reduced-motion:reduce){.t1,.t1 .ichip,.t1 tr.ours .mk2.y,.t1 tbody tr.ours>th::before{animation:none}.t1{transition:none}}
-@media (max-width:699px){#simulator .scroll{perspective:none;padding-bottom:30px;margin-bottom:0}.t1{border-radius:16px}}
+@media (prefers-reduced-motion:reduce){.t1,.t1 .ichip,.t1 tr.ours .mk2.y{animation:none}.t1{transition:none}}
+@media (max-width:699px){#simulator .scroll{perspective:none;padding-bottom:30px;margin-bottom:0}.t1{border-radius:18px}}
+
+/* v142: STRING World clips sit in ink cards, each lit by the hue its kind of matter has in the table */
+#simulator .chapters{border-top:0;gap:24px;margin-top:2px}
+#simulator .chapters .chap{--h:#5B6CF0;border:0!important;padding:12px 12px 22px;gap:16px;border-radius:22px;color:#fff;
+  background:radial-gradient(95% 75% at 100% 100%,color-mix(in srgb,var(--h) 36%,transparent),transparent 62%),radial-gradient(70% 50% at 0 0,color-mix(in srgb,var(--h) 15%,transparent),transparent 70%),linear-gradient(180deg,#151B30,#0A0E1B);
+  box-shadow:0 0 0 1px #0A0E1B,0 30px 54px -30px color-mix(in srgb,var(--h) 62%,#0F1424);transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+#simulator .chapters .chap:nth-child(2){--h:#D9468F}
+#simulator .chapters .chap:nth-child(3){--h:#2F9BDB}
+#simulator .chapters .chap:nth-child(4){--h:#2B6FD6}
+#simulator .chapters .chap:nth-child(5){--h:#8A5CE6}
+#simulator .chapters .chap:nth-child(6){--h:#0E9F8A}
+@media (hover:hover){#simulator .chapters .chap:hover{transform:translateY(-5px);box-shadow:0 0 0 1px #0A0E1B,0 40px 60px -30px color-mix(in srgb,var(--h) 80%,#0F1424)}}
+#simulator .chap .shot{border:0;border-radius:12px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+#simulator .chap .ctext{padding:0 12px;gap:8px}
+#simulator .chap .ctext h4{color:#fff;font-weight:700;letter-spacing:-.015em}
+#simulator .chap .ctext .how{color:#B4BDD3}
+#simulator .chap .stats{border-top-color:rgba(255,255,255,.14)}
+#simulator .chap .stats dt{color:#8F9AB6}
+#simulator .chap .stats dd,#simulator .chap .stats .ms dd{color:#fff}
+#simulator .chap .stats .ms dd{color:color-mix(in srgb,var(--h) 42%,#fff)}
+#simulator .chap .stats dd small{color:inherit;opacity:.75}
+@media (max-width:760px){#simulator .chapters{gap:18px}}
+@media (prefers-reduced-motion:reduce){#simulator .chapters .chap{transition:none}}
 </style>
 </head>
 <body>
@@ -815,7 +832,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
   <div class="in">
     <a class="brand" href="#top" aria-label="STRING, back to top"><img src="media/brand/string-logo.svg" alt=""><span class="mark">STRING</span></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#abstract">Abstract</a><a href="#simulator">STRING World</a><a href="#agent">STRING Agent</a><a href="#results">Main Results</a><a href="#cite">BibTeX</a>
+      <a href="#abstract">Abstract</a><a href="#simulator">STRING World</a><a href="#agent">STRING Agent</a><a href="#results">Results</a><a href="#cite">BibTeX</a>
     </nav>
   </div>
 </header>
@@ -866,63 +883,63 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     </div>
 
     <div class="sub">
-      <h3>Six kinds of matter. Each studio render, then the same run seen from inside.</h3>
+      <h3>Simulations</h3>
       <div class="chapters">
 <article class="chap">
-  <div class="shot"><video data-src="media/v12/03_cards_1201.mp4" poster="media/v12/03_cards_1201.jpg" aria-label="Thin-shell FEM: Fifty-four cards. Every contact solved." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="shot"><video data-src="media/v12/03_cards_1203.mp4" poster="media/v12/03_cards_1203.jpg" aria-label="Thin-shell FEM: Solids and shells" muted loop playsinline preload="none" autoplay></video></div>
   <div class="ctext">
     
-    <h4>Fifty-four cards. Every contact solved.</h4>
+    <h4>Solids and shells</h4>
     
     <p class="how">Least inertia plus elastic energy, and no card passes through another. The shot switches from the studio render to the contact force on every card in the same run.</p>
     <dl class="stats"><div><dt>cards</dt><dd>54</dd></div><div><dt>vertices</dt><dd>5,670</dd></div><div class="ms"><dt>per step</dt><dd>355<small>ms</small></dd></div></dl>
   </div>
 </article>
 <article class="chap">
-  <div class="shot"><video data-src="media/v12/04_bread_single.mp4" poster="media/v12/04_bread_single.jpg" aria-label="Damage MPM: The loaf tears where it is cut." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="shot"><video data-src="media/v12/04_bread_single.mp4" poster="media/v12/04_bread_single.jpg" aria-label="Damage MPM: Fracturing solids" muted loop playsinline preload="none" autoplay></video></div>
   <div class="ctext">
     
-    <h4>The loaf tears where it is cut.</h4>
+    <h4>Fracturing solids</h4>
     
     <p class="how">Stress fades where neighbours have come apart.</p>
     <dl class="stats"><div><dt>particles</dt><dd>903k</dd></div><div class="ms"><dt>per step</dt><dd>7.61<small>ms</small></dd></div></dl>
   </div>
 </article>
 <article class="chap">
-  <div class="shot"><video data-src="media/v12/05_snow_1201.mp4" poster="media/v12/05_snow_1201.jpg" aria-label="Granular MPM: Loose snow, packed into a ball." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="shot"><video data-src="media/v12/05_snow_1201.mp4" poster="media/v12/05_snow_1201.jpg" aria-label="Granular MPM: Granular" muted loop playsinline preload="none" autoplay></video></div>
   <div class="ctext">
     
-    <h4>Loose snow, packed into a ball.</h4>
+    <h4>Granular</h4>
     
     <p class="how">Squeezed past a limit, snow stays squeezed, and hardens. The field view shows how tightly the snow is packed, from the same run.</p>
     <dl class="stats"><div><dt>particles</dt><dd>570k</dd></div><div class="ms"><dt>per step</dt><dd>1.53<small>ms</small></dd></div></dl>
   </div>
 </article>
 <article class="chap">
-  <div class="shot"><video data-src="media/v12/06_liquid_1201.mp4" poster="media/v12/06_liquid_1201.jpg" aria-label="Weakly compressible MPM: Poured, particle by particle." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="shot"><video data-src="media/v12/06_liquid_1203.mp4" poster="media/v12/06_liquid_1203.jpg" aria-label="Weakly compressible MPM: Liquid" muted loop playsinline preload="none" autoplay></video></div>
   <div class="ctext">
     
-    <h4>Poured, particle by particle.</h4>
+    <h4>Liquid</h4>
     
     <p class="how">Squeeze it and pressure pushes back: the liquid barely compresses.</p>
     <dl class="stats"><div><dt>particles</dt><dd>161k</dd></div><div class="ms"><dt>per step</dt><dd>1.25<small>ms</small></dd></div></dl>
   </div>
 </article>
 <article class="chap">
-  <div class="shot"><video data-src="media/v12/07_harp_1201.mp4" poster="media/v12/07_harp_1201.jpg" aria-label="Prestressed strings: What you hear is the simulation." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="shot"><video data-src="media/v12/07_harp_1203.mp4" poster="media/v12/07_harp_1203.jpg" aria-label="Prestressed strings: Strings with audio" muted loop playsinline preload="none" autoplay></video></div>
   <div class="ctext">
     
-    <h4>What you hear is the simulation.</h4>
+    <h4>Strings with audio</h4>
     
     <p class="how">Each string pulls on the soundboard; the board moves the air. The clip here is silent; the film plays the simulated sound. Wavefronts are slowed for display.</p>
     <dl class="stats"><div><dt>string nodes</dt><dd>7,401</dd></div><div class="ms"><dt>per step</dt><dd>38.5<small>ms</small></dd></div></dl>
   </div>
 </article>
 <article class="chap">
-  <div class="shot"><video data-src="media/v12/08_air_1201.mp4" poster="media/v12/08_air_1201.jpg" aria-label="Air on a grid + thin-shell FEM: Paper and air, solved in one step." muted loop playsinline preload="none" autoplay></video></div>
+  <div class="shot"><video data-src="media/v12/08_air_1203.mp4" poster="media/v12/08_air_1203.jpg" aria-label="Air on a grid + thin-shell FEM: Air" muted loop playsinline preload="none" autoplay></video></div>
   <div class="ctext">
     
-    <h4>Paper and air, solved in one step.</h4>
+    <h4>Air</h4>
     
     <p class="how">The sheet moves the air, the air moves the sheet. Red is tracer dye in the air.</p>
     <dl class="stats"><div><dt>air DOF</dt><dd>1.10M</dd></div><div><dt>shell vertices</dt><dd>2,963</dd></div><div class="ms"><dt>per coupled step</dt><dd>102.7<small>ms</small></dd></div></dl>
@@ -932,7 +949,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     </div>
 
     <div class="sub">
-      <h3>One engine, every kind of matter.</h3>
+      <h3>Comparison</h3>
       <div class="scroll">
         <table class="cov t1">
           <thead>
@@ -972,12 +989,12 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
 <section class="sec" id="results">
   <div class="in">
     
-    <div class="shead"><h2>Main Results</h2></div>
+    <div class="shead"><h2>Results</h2></div>
 
     <div class="sub">
-      <h3>Sim-to-real. Success rate over 20 trials per task.</h3>
+      <h3>Sim-to-Real</h3>
       <div>
-      <div class="colhead" aria-hidden="true"><span>Task and success</span><div><span>Human demonstration</span><span>Rehearsal in STRING World</span><span>Real robot</span></div></div>
+      <div class="colhead" aria-hidden="true"><span>Task and success over 20 trials</span><div><span>Human demonstration</span><span>Rehearsal in STRING World</span><span>Real robot</span></div></div>
       <div class="tasks">
 <article class="task sync">
   <div class="tmeta">
@@ -1133,7 +1150,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     </div>
 
     <div class="sub">
-      <h3>Comparison with baselines.</h3>
+      <h3>Baselines</h3>
       <div class="charts">
         <figure class="chart agents">
           <figcaption>Agent baselines, success rate (%)</figcaption>
@@ -1166,7 +1183,7 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     </div>
 
     <div class="sub">
-      <h3>Robustness. Same agent, different initial poses.</h3>
+      <h3>Robustness</h3>
       <figure class="rfig abl"><div class="shot"><video data-src="media/v12/15_poses_1201.mp4" poster="media/v12/15_poses_1201.jpg" aria-label="Two real-robot runs of the rope task from different initial poses, time-lapse" muted loop playsinline preload="none" autoplay></video></div></figure>
     </div>
   </div>
@@ -1472,7 +1489,8 @@ h2,h3,h4,.shead .tag,.chart figcaption{font-weight:700}
     var c = Math.round(x / wdx), R = Math.ceil(rad / wdx * 2);
     for (var d = -R; d <= R; d++) { var i = ((c + d) % NW + NW) % NW, q = d * wdx / rad; ev[i] += amt * Math.exp(-q * q); }
   }
-  function drop(x, y, vx, vy, r, s) { if (D.length < 520) D.push({ x: x, y: y, vx: vx, vy: vy, r: r, t: 0, s: s || (.84 + Math.random() * .42) }); }
+  var SPRAY = false;                              /* drops thrown into the air read as fake at this size: the water only ripples */
+  function drop(x, y, vx, vy, r, s) { if (SPRAY && D.length < 520) D.push({ x: x, y: y, vx: vx, vy: vy, r: r, t: 0, s: s || (.84 + Math.random() * .42) }); }
   function splash(x, power) {
     var n = Math.round(Math.min(34, 9 + power * .07));
     for (var i = 0; i < n; i++) {
@@ -1831,6 +1849,125 @@ void main(){ vec2 q=gl_PointCoord*2.-1.; float r2=dot(q,q); if(r2>1.) discard; f
   }
 
   /* ---------- drawing ---------- */
+  /* ---------- the dryer and the plane as lit 3-D objects ----------
+     One small WebGL canvas inside the dryer element. Each frame it draws the plane, which is copied into the page's
+     2-D canvas, then the dryer, which stays on it. Screen space: x right, y down, z toward the eye. */
+  var OB = null;
+  function obSetup(host) {
+    try {
+      var S = 196, od = Math.min(window.devicePixelRatio || 1, 2), c = document.createElement('canvas'); c.width = c.height = Math.round(S * od);
+      c.style.cssText = 'position:absolute;left:' + (-S / 2) + 'px;top:' + (-S / 2) + 'px;width:' + S + 'px;height:' + S + 'px';
+      var g = c.getContext('webgl2', { alpha: true, antialias: true, depth: true, premultipliedAlpha: true }); if (!g) return;
+      var VS = `#version 300 es
+in vec3 aP; in vec3 aN; in vec3 aC; in vec3 aM; uniform mat3 uR; uniform vec2 uS; out vec3 vN,vC,vM,vP;
+void main(){ vec3 p=uR*aP; vN=uR*aN; vC=aC; vM=aM; vP=aP; gl_Position=vec4(p.x*uS.x,-p.y*uS.x,-p.z*uS.y,1.); }`;
+      var FS = `#version 300 es
+precision highp float; in vec3 vN,vC,vM,vP; out vec4 o; uniform vec3 uBack; uniform float uBackK,uT,uA,uIr;
+vec3 env(vec3 d,float r){                              // a bright overcast studio above, the sea below
+  float up=-d.y, w=mix(.03,.5,r);
+  vec3 c=mix(vec3(.38,.56,.93),vec3(.93,.95,1.),smoothstep(-.4,.2,up));
+  c=mix(c,vec3(.66,.78,.99),smoothstep(.35,1.,up)*.55);
+  c+=vec3(1.)*2.8*smoothstep(cos(.44+w),cos(.14),dot(d,normalize(vec3(-.45,-.62,.64))))/(1.+w*4.);
+  c+=vec3(1.,.95,.98)*1.3*smoothstep(cos(.36+w),cos(.16),dot(d,normalize(vec3(.78,-.22,.58))))/(1.+w*4.);
+  c+=vec3(1.)*1.5*smoothstep(.05+w*.25,0.,abs(up-.36))*smoothstep(-.2,.5,d.z)/(1.+w*3.);
+  return c; }
+void main(){
+  vec3 N=normalize(vN), V=vec3(0.,0.,1.), base=pow(vC,vec3(2.2)); float metal=vM.x, rough=vM.y, emis=vM.z;
+  if(N.z<0.){ N=-N; base=mix(base,uBack,uBackK); metal*=1.-uBackK; rough=mix(rough,.7,uBackK); emis*=1.-uBackK; }
+  float nv=max(N.z,.001);
+  vec3 F0=mix(vec3(.04),base,metal), dif=base*(1.-metal);
+  vec3 L=normalize(vec3(-.45,-.62,.64)), Hh=normalize(L+V); float nl=max(dot(N,L),0.), nh=max(dot(N,Hh),0.);
+  float a=max(rough*rough,.02), a2=a*a, dd=nh*nh*(a2-1.)+1.;
+  vec3 F=F0+(1.-F0)*pow(1.-max(dot(V,Hh),0.),5.);
+  vec3 c=(dif/3.1416+F*min(a2/(3.1416*dd*dd),30.)*.25)*vec3(1.,.98,.95)*2.7*nl;
+  vec3 R=reflect(-V,N);
+  c+=env(R,rough)*(F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-nv,5.));
+  c+=env(N,1.)*dif*.95;
+  c+=env(R,.05)*(.04+.96*pow(1.-nv,5.))*clamp(1.-rough*2.2,0.,1.)*(1.-metal);          // clear coat
+  vec3 ir=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+nv*1.25+vP.x*.014+uT*.035));               // a thin film: colour that turns with the view
+  c+=ir*pow(1.-nv,2.)*uIr*(1.-emis);
+  c+=base*emis*(3.2+1.2*sin(uT*5.+vP.y*.9));
+  c=c/(1.+c*.34); c=pow(c,vec3(1./2.2));
+  o=vec4(c,1.)*uA; }`;
+      var mk = function (t, src) { var x = g.createShader(t); g.shaderSource(x, src); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(x)); return x; };
+      var pr = g.createProgram(); g.attachShader(pr, mk(g.VERTEX_SHADER, VS)); g.attachShader(pr, mk(g.FRAGMENT_SHADER, FS));
+      ['aP', 'aN', 'aC', 'aM'].forEach(function (n, i) { g.bindAttribLocation(pr, i, n); }); g.linkProgram(pr);
+      if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(pr));
+      var U = {}; ['uR', 'uS', 'uBack', 'uBackK', 'uT', 'uA', 'uIr'].forEach(function (n) { U[n] = g.getUniformLocation(pr, n); });
+      var out = [];
+      var put = function (P, Nn, C, M) { out.push(P[0], P[1], P[2], Nn[0], Nn[1], Nn[2], C[0], C[1], C[2], M[0], M[1], M[2]); };
+      /* a surface of revolution about the axis A through O; B1, B2 span its section, e1, e2 squash it. pts: [t, r, colour, metal, rough, glow] */
+      var lathe = function (O, A, B1, B2, e1, e2, pts, seg) {
+        var n = pts.length, nt = [], nr = [], i, k, j;
+        for (i = 0; i < n; i++) {
+          var q = pts[i], a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, n - 1)];
+          if (a[0] === q[0] && a[1] === q[1]) a = q; if (b[0] === q[0] && b[1] === q[1]) b = q;
+          var dt = b[0] - a[0], dr = b[1] - a[1], l = Math.hypot(dt, dr) || 1; nt.push(-dr / l); nr.push(dt / l);
+        }
+        var vert = function (i, k) {
+          var th = k / seg * 6.2832, cs = Math.cos(th), sn = Math.sin(th), q = pts[i], P = [], Nn = [], nl = Math.hypot(cs / e1, sn / e2);
+          for (j = 0; j < 3; j++) { P[j] = O[j] + A[j] * q[0] + (B1[j] * cs * e1 + B2[j] * sn * e2) * q[1]; Nn[j] = A[j] * nt[i] + (B1[j] * cs / e1 + B2[j] * sn / e2) / nl * nr[i]; }
+          put(P, Nn, q[2], [q[3], q[4], q[5] || 0]);
+        };
+        for (i = 0; i < n - 1; i++) { if (pts[i][0] === pts[i + 1][0] && pts[i][1] === pts[i + 1][1]) continue; for (k = 0; k < seg; k++) { vert(i, k); vert(i + 1, k); vert(i, k + 1); vert(i, k + 1); vert(i + 1, k); vert(i + 1, k + 1); } }
+      };
+      /* the dryer, in the old drawing's units: barrel along +x, body about (-8, 0), handle toward +y */
+      var RED = [.86, .12, .16], CHR = [.93, .93, .96], GUN = [.20, .21, .25], DRK = [.05, .05, .06], RUB = [.09, .09, .11], GLW = [1, .42, .10], WHT = [.96, .96, .98];
+      var X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
+      lathe([0, 0, 0], X, Y, Z, 1, 1, [
+        [-21.1, 0, DRK, .8, .35], [-21.2, 1.6, CHR, .9, .3], [-21.3, 3.2, DRK, .8, .35], [-21.4, 4.8, CHR, .9, .3], [-21.5, 6.6, DRK, .8, .35],
+        [-21.5, 6.6, CHR, 1, .12], [-22.3, 7.4, CHR, 1, .12], [-21.8, 8.3, CHR, 1, .12],
+        [-21.8, 8.3, RED, .35, .2], [-20.3, 10.7, RED, .35, .2], [-17.7, 12.6, RED, .35, .2], [-13.8, 13.7, RED, .35, .2], [-9, 14, RED, .35, .2], [-3.5, 13.8, RED, .35, .2], [1, 12.8, RED, .35, .2], [5, 11.6, RED, .35, .2], [10, 10.4, RED, .35, .2], [14.5, 9.6, RED, .35, .2],
+        [14.5, 9.6, CHR, 1, .1], [14.6, 10, CHR, 1, .1], [16.5, 10, CHR, 1, .1], [16.6, 9.3, CHR, 1, .1],
+        [16.6, 9.3, GUN, .9, .28], [20, 8.4, GUN, .9, .28], [23.6, 7.7, GUN, .9, .28], [24.2, 7.2, GUN, .9, .28], [23.6, 6.7, GUN, .9, .28],
+        [23.6, 6.7, DRK, .2, .6], [16, 6.5, DRK, .2, .6], [12, 6.4, DRK, .2, .6],
+        [12, 6.4, DRK, 0, .6], [12, 5.5, GLW, 0, .6, 1], [12, 4.6, DRK, 0, .6], [12, 3.6, GLW, 0, .6, 1], [12, 2.6, DRK, 0, .6], [12, 1.5, GLW, 0, .6, 1], [12, 0, GLW, 0, .6, 1]], 56);
+      var hA = [-.1552, .9879, 0], hB = [.9879, .1552, 0], hO = [-8.5, 9, 0];
+      lathe(hO, hA, hB, Z, 1, .84, [[0, 6.7, RED, .35, .2], [6, 6.5, RED, .35, .2], [6, 6.5, RUB, 0, .62], [6.4, 6.8, RUB, 0, .62], [25.5, 6.2, RUB, 0, .62], [26, 5.9, RUB, 0, .62], [26, 5.9, RED, .35, .2], [31.5, 5.6, RED, .35, .2], [33.8, 4.6, RED, .35, .2], [35.2, 2.6, RED, .35, .2], [35.6, 0, RED, .35, .2]], 40);
+      lathe([hO[0] + hA[0] * 35, hO[1] + hA[1] * 35, 0], hA, hB, Z, 1, 1, [[0, 2.3, RUB, 0, .7], [4.6, 2.1, RUB, 0, .7], [5, 1.4, RUB, 0, .7], [5, 0, RUB, 0, .7]], 20);
+      lathe([hO[0] + hA[0] * 12 + hB[0] * 5.2, hO[1] + hA[1] * 12 + hB[1] * 5.2, 0], hB, hA, Z, 2.1, 1, [[0, 2.3, WHT, 0, .3], [1.9, 2.3, WHT, 0, .3], [2.4, 1.7, WHT, 0, .3], [2.4, 0, WHT, 0, .3]], 24);
+      var dn = out.length / 12;
+      /* the plane: a dart folded from foil paper, coloured on the outside and white within. x forward, y across, z up */
+      var cR = [.86, .15, .18], cM = [.73, .19, .52], cV = [.50, .28, .80], cB = [.26, .36, .90], FM = [.72, .26, 0];
+      var tri = function (A, B, C, ca, cb, cc, want) {
+        var ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], wx = C[0] - A[0], wy = C[1] - A[1], wz = C[2] - A[2], Nn = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
+        if (Nn[0] * want[0] + Nn[1] * want[1] + Nn[2] * want[2] < 0) Nn = [-Nn[0], -Nn[1], -Nn[2]];
+        put(A, Nn, ca, FM); put(B, Nn, cb, FM); put(C, Nn, cc, FM);
+      };
+      [1, -1].forEach(function (m) {
+        var nose = [1, 0, 0], top = [-1, .035 * m, 0], fold = [-1, .32 * m, .035], tip = [-1, .74 * m, .12], keel = [-.84, 0, -.36];
+        tri(nose, top, fold, cR, cM, cV, [0, 0, 1]); tri(nose, fold, tip, cR, cV, cB, [0, 0, 1]); tri(nose, top, keel, cR, cM, cB, [0, m, 0]);
+      });
+      var pn = out.length / 12 - dn;
+      var vao = g.createVertexArray(); g.bindVertexArray(vao); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array(out), g.STATIC_DRAW);
+      for (var i = 0; i < 4; i++) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, 3, g.FLOAT, false, 48, i * 12); }
+      g.enable(g.DEPTH_TEST); g.disable(g.CULL_FACE); g.useProgram(pr);
+      host.appendChild(c);
+      OB = { c: c, g: g, U: U, S: S, R: new Float32Array(9), dn: dn, pn: pn, roll: 0 };
+      c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); OB = null; c.style.display = 'none'; var sv = host.querySelector('svg'); if (sv) sv.style.display = ''; });
+    } catch (e) { OB = null; if (window.console) console.warn('air objects', e.message || e); }
+  }
+  function obRender(first, count, back, backK, ir) {
+    var g = OB.g, U = OB.U; g.viewport(0, 0, OB.c.width, OB.c.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+    g.uniformMatrix3fv(U.uR, false, OB.R); g.uniform2f(U.uS, 2 / OB.S, 1 / OB.S); g.uniform3f(U.uBack, back[0], back[1], back[2]); g.uniform1f(U.uBackK, backK); g.uniform1f(U.uT, clock); g.uniform1f(U.uA, 1); g.uniform1f(U.uIr, ir);
+    g.drawArrays(g.TRIANGLES, first, count);
+  }
+  function obPlane(th, roll, L) {
+    var cr = Math.cos(roll), sr = Math.sin(roll), yaw = .42, cy = Math.cos(yaw), syw = Math.sin(yaw), el = .34, ce = Math.cos(el), se = Math.sin(el), c = Math.cos(th), s = Math.sin(th), R = OB.R;
+    for (var j = 0; j < 3; j++) {
+      var ax = j === 0 ? 1 : 0, ay = j === 1 ? 1 : 0, az = j === 2 ? 1 : 0, y1 = ay * cr - az * sr, z1 = ay * sr + az * cr, x2 = ax * cy - y1 * syw, y2 = ax * syw + y1 * cy, X = x2, Yy = -(z1 * ce - y2 * se), Dd = y2 * ce + z1 * se;
+      R[j * 3] = (X * c + Yy * s) * L; R[j * 3 + 1] = (-X * s + Yy * c) * L; R[j * 3 + 2] = Dd * L;
+    }
+    obRender(OB.dn, OB.pn, [.94, .95, .98], .9, .5);
+  }
+  function obDryer(ang, phi, beta, sc) {
+    var ca = Math.cos(ang), sa = Math.sin(ang), cp = Math.cos(phi), sp = Math.sin(phi), cb = Math.cos(beta), sb = Math.sin(beta), R = OB.R;
+    for (var j = 0; j < 3; j++) {
+      var x1 = j === 0 ? 1 : 0, ay = j === 1 ? 1 : 0, az = j === 2 ? 1 : 0, y1 = ay * cp - az * sp, z1 = ay * sp + az * cp, x2 = x1 * cb - z1 * sb, z2 = x1 * sb + z1 * cb;
+      R[j * 3] = (x2 * ca - y1 * sa) * sc; R[j * 3 + 1] = (x2 * sa + y1 * ca) * sc; R[j * 3 + 2] = z2 * sc;
+    }
+    obRender(0, OB.dn, [.03, .03, .04], 1, .42);
+  }
   var PV = [[1, 0, 0], [-1, 0, 0], [-1, -.74, .1], [-1, .74, .1], [-.84, 0, -.36]], PF = [[0, 1, 2], [0, 1, 3], [0, 1, 4]], Q = [];
   function planeAt(x, y, th, roll, L, alpha, shadow) {     /* a folded dart seen a little from above and from the front */
     var cr = Math.cos(roll), sr = Math.sin(roll), yaw = .42, cy = Math.cos(yaw), syw = Math.sin(yaw), el = .34, ce = Math.cos(el), se = Math.sin(el), i, f;
@@ -1838,6 +1975,12 @@ void main(){ vec2 q=gl_PointCoord*2.-1.; float r2=dot(q,q); if(r2>1.) discard; f
       var a = PV[i], y1 = a[1] * cr - a[2] * sr, z1 = a[1] * sr + a[2] * cr, x2 = a[0] * cy - y1 * syw, y2 = a[0] * syw + y1 * cy;
       Q[i] = [x2, -(z1 * ce - y2 * se), y2 * ce + z1 * se];          /* screen x, screen y (down), depth toward the eye */
     }
+    if (OB) {
+      obPlane(th, roll, L);
+      ctx.save(); ctx.globalAlpha *= alpha;
+      if (shadow) { ctx.shadowColor = 'rgba(22,30,56,.30)'; ctx.shadowBlur = 16 * dpr; ctx.shadowOffsetY = 10 * dpr; }
+      ctx.drawImage(OB.c, x - OB.S / 2, y - OB.S / 2, OB.S, OB.S); ctx.restore();
+    } else {
     var F = [];
     for (f = 0; f < 3; f++) {
       var A = Q[PF[f][0]], B = Q[PF[f][1]], C = Q[PF[f][2]], ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], wx = C[0] - A[0], wy = C[1] - A[1], wz = C[2] - A[2];
@@ -1854,6 +1997,7 @@ void main(){ vec2 q=gl_PointCoord*2.-1.; float r2=dot(q,q); if(r2>1.) discard; f
       else { ctx.shadowColor = 'transparent'; ctx.fillStyle = 'rgb(' + Math.round(g * .955) + ',' + Math.round(g * .97) + ',' + g + ')'; ctx.fill(); ctx.strokeStyle = 'rgba(22,30,56,.46)'; ctx.stroke(); }
     }
     ctx.restore();
+    }
     if (shadow) {                                 /* where the wing tips are on screen, for their wake */
       var c = Math.cos(-th), s = Math.sin(-th);
       plane.tips = [x + L * (Q[2][0] * c - Q[2][1] * s), y + L * (Q[2][0] * s + Q[2][1] * c), x + L * (Q[3][0] * c - Q[3][1] * s), y + L * (Q[3][0] * s + Q[3][1] * c)];
@@ -1934,10 +2078,14 @@ void main(){ vec2 q=gl_PointCoord*2.-1.; float r2=dot(q,q); if(r2>1.) discard; f
     if (dryer) {
       var live = !noz.auto, ang = Math.atan2(noz.dy, noz.dx), ds = W < 700 ? 1.3 : 1.7;
       dryer.style.opacity = live ? 1 : (.85 * Math.min(1, noz.a * 1.5)).toFixed(2);
-      dryer.style.transform = 'translate(' + noz.x.toFixed(1) + 'px,' + noz.y.toFixed(1) + 'px) rotate(' + ang.toFixed(3) + 'rad) scale(' + ds + ',' + (noz.dx < 0 ? -ds : ds) + ')';
+      dryer.style.transform = OB ? 'translate(' + noz.x.toFixed(1) + 'px,' + noz.y.toFixed(1) + 'px)' : 'translate(' + noz.x.toFixed(1) + 'px,' + noz.y.toFixed(1) + 'px) rotate(' + ang.toFixed(3) + 'rad) scale(' + ds + ',' + (noz.dx < 0 ? -ds : ds) + ')';
     }
     /* paper plane */
     planeAt(plane.x, plane.y, plane.th, plane.roll, Lp, 1, true);
+    if (OB && dryer) {                             /* last, so the dryer is what stays on the little canvas */
+      OB.roll += ((noz.dx < 0 ? Math.PI : 0) - OB.roll) * Math.min(1, dt * 9);
+      obDryer(ang, OB.roll, .36, ds);
+    }
   }
 
   /* ---------- run ---------- */
@@ -1955,6 +2103,7 @@ void main(){ vec2 q=gl_PointCoord*2.-1.; float r2=dot(q,q); if(r2>1.) discard; f
     '<path d="M-8 -7.6V7.6M-15.6 0H-.4M-13.4 -5.4L-2.6 5.4M-13.4 5.4L-2.6 -5.4" fill="none" stroke-width=".8" opacity=".55"/>' +
     '<ellipse cx="22" cy="0" rx="2.3" ry="7.6" fill="#D6282C" stroke-width="1"/></g></svg>';
   hero.appendChild(dryer);
+  obSetup(dryer); if (OB) dryer.querySelector('svg').style.display = 'none';
   glSetup(); fit();
   var rt = 0, lw = window.innerWidth, lh = window.innerHeight; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (Math.abs(window.innerWidth - lw) < 2 && Math.abs(window.innerHeight - lh) < 120) return; lw = window.innerWidth; lh = window.innerHeight; plane.init = false; fit(); }, 140); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; go(); }).observe(hero);
@@ -1968,6 +2117,7 @@ void main(){ vec2 q=gl_PointCoord*2.-1.; float r2=dot(q,q); if(r2>1.) discard; f
 (function () {
   var t = document.querySelector('table.t1'); if (!t) return;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var cc7 = t.querySelectorAll('thead tr.ic .ichip'); if (cc7[6]) cc7[6].style.setProperty('--c', '#F08A1C'); if (cc7[7]) cc7[7].style.setProperty('--c', '#E8503A');   /* the two grey columns get hues of their own */
   var chips = t.querySelectorAll('thead tr.ic .ichip'), rows = t.querySelectorAll('thead tr.ic,thead tr.hd,tbody tr'), ours = t.querySelector('tbody tr.ours'), i, j;
   for (i = 0; i < rows.length; i++) for (j = 1; j < rows[i].children.length; j++) {
     var c = rows[i].children[j]; c.setAttribute('data-c', j); c.style.setProperty('--k', j);
