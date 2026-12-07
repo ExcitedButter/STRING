@@ -11,6 +11,9 @@ Apply nested AGENTS.md files in the directories you edit.
 - Every maintained task/scenario/policy belongs in `Objects/`: bimanual tasks in
   `Objects/bimanual/`, audio tasks in `Objects/audio_signal/`, tactile scenarios
   in `Objects/tactile/{fem,mujoco}/`. The name is Objects, not Object.
+- Each task has its own folder/README or a named family README section with a
+  stable task ID, config/assets, run command and checks. Keep the task index
+  current; seeds, views and parameter variants do not become duplicate tasks.
 - Reusable physics, contact, materials, force/sensor models, acoustics and solver
   patches belong in `String_World_Solver/`. Do not bury a simulator update in a
   task folder or import task policies from solver code.

@@ -8,7 +8,7 @@ feature branch. The exact directory name is `Objects/` (plural).
 | Directory | Responsibility | Examples |
 | --- | --- | --- |
 | [Objects](Objects/README.md) | Task definitions, scenes, policies, task-specific adapters, inputs, configurations, evaluation and curated evidence | Audio tasks, bimanual tasks, tactile probe tasks, seven existing object libraries |
-| [String_World_Solver](String_World_Solver/README.md) | Reusable physics, contact, materials, sensors, sound models, solver extensions and their tests | FEM, MPM, AERO, Tacmap, contact-force sensing, compliant fingers, physical acoustics |
+| [String_World_Solver](String_World_Solver/ARCHITECTURE.md) | Reusable physics, contact, materials, sensors, sound models, solver extensions and their tests | FEM, MPM, AERO, Tacmap, contact-force sensing, compliant fingers, physical acoustics |
 | [String_World_Harness](String_World_Harness/README.md) | Agent workflow, experiment orchestration, physical queries, Event/Schema generation | Solver adapters and reusable research tools |
 | [Rendering](Rendering/README.md) | Shared visualization, geometry capture and cached-state replay | Lab/Cycles pipeline and portable replay |
 
@@ -16,6 +16,12 @@ Dependencies flow from tasks/Harness to the simulator. A reusable solver module
 must not import a task's policy or read its recorded answers. Task-specific render
 orchestration stays with the task; shared rendering code belongs in `Rendering/`.
 Camera/material presets belong to the task that owns them.
+
+Start with the [task directory](Objects/README.md#task-directory) to find a task,
+its code and its run instructions, or the [solver architecture](String_World_Solver/ARCHITECTURE.md)
+to find a reusable simulation capability. Each task has either its own folder and
+README or a named section in its family's README with an exact task ID, config
+and shared runner. Parameter variants use the same task entry.
 
 ## Current layout
 
@@ -121,6 +127,27 @@ a source change. If future work intentionally changes original kernels, record
 the upstream base, a reviewable delta and numerical regression results as a
 separate solver change.
 
+## Contributors and provenance
+
+This table summarizes the authors recorded in this repository's Git history; it
+does not assign authorship of imported upstream libraries to the integrator.
+Original commits, source manifests and third-party licenses remain authoritative.
+Integrations preserve the feature branches as ancestors rather than replacing
+their work with a single newly attributed implementation commit.
+
+| Contributor | Work recorded in this repository | Current locations |
+| --- | --- | --- |
+| [VVeiCao](https://github.com/VVeiCao) | 15 bimanual tasks, policies, task checks and 33 demonstration videos; compliant-finger extensions and solver patches | [Objects/bimanual](Objects/bimanual/README.md), [FEM extensions](String_World_Solver/FEM/extensions/bimanual/README.md), [Rendering/bimanual](Rendering/bimanual/) |
+| [wx83](https://github.com/wx83) | Harp plucks and audio scenarios; physical acoustics and binaural models; FEM tactile reconstruction, string probes, ten MuJoCo tactile scenes and curated outputs | [Objects/audio_signal](Objects/audio_signal/README.md), [Objects/tactile](Objects/tactile/README.md), [Audio](String_World_Solver/Audio/README.md), [Tactile](String_World_Solver/Tactile/README.md) |
+| [ZiXuanVickyLu](https://github.com/ZiXuanVickyLu) | FEM vibrating strings, harp soundboard/cavity and plastic bending; MPM snowball and water pour; AERO shell-air coupling import | [FEM](String_World_Solver/FEM/README.md), [MPM](String_World_Solver/MPM/README.md), [AERO](String_World_Solver/AERO/README.md) |
+| [SenmiaoORZ](https://github.com/SenmiaoORZ) | Consolidation of Harness, solver, rendering and seven object asset libraries; individual physical Schema records | [Harness](String_World_Harness/README.md), [Objects](Objects/README.md), [Rendering](Rendering/README.md) |
+| [Zhi Cao / ExcitedButter](https://github.com/ExcitedButter) (also recorded as Zhi) | Initial shared FEM/MPM repository, project rename, feature-branch integration, portable paths, repository architecture and contributor documentation | Repository setup, [migration manifest](Objects/layout-migration.json), [AGENTS.md](AGENTS.md) and shared path support |
+
+The imported FEM/MPM/AERO implementations retain their own upstream provenance.
+See the [solver source boundary](String_World_Solver/ARCHITECTURE.md#source-boundary)
+and the backend license notices. Recorded videos and numerical results are
+historical evidence; merging their commits is not a new physics validation.
+
 ## Get the source and resolve paths
 
 ```sh
@@ -151,8 +178,11 @@ README provides its exact run/evaluation commands and limitations.
 
 ## Adding or changing a task
 
-1. Use `Objects/<family>/<task>/` (or an existing object directory). A family may
-   share helpers, configs and a suite-level runner; do not duplicate a simulator.
+1. Use `Objects/<family>/<task>/` (or an existing object directory). If several
+   tasks share a runner, give each task a named README section with a stable task
+   ID, its config/assets, invocation and checks. Link it from the family index.
+   A family may share helpers, configs and a suite-level runner; do not duplicate
+   a simulator. Seeds, camera angles and parameter sweeps stay under their task.
 2. Keep a README, task code/runner, configs, evaluation and required small inputs
    together. Document the goal, source/maintainer, solver/backend + build/patches,
    dependencies, input provenance, units/coordinate frames, commands from the

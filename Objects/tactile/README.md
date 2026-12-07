@@ -1,7 +1,10 @@
 # Tactile tasks
 
-- [fem](fem/README.md): harp sensing and eight string-probe task variants.
-- [mujoco](mujoco/README.md): ten force-dependent Sharpa-hand scenes.
+- [fem harp_sensing](fem/README.md#harp_sensing): saved-run harp sensing.
+- [fem probe tasks](fem/tasks/README.md): seven runnable IDs and eight presentation
+  variants (vibration includes the mute clip), each with a named section.
+- [mujoco scenes](mujoco/README.md#the-scenes): ten force-dependent Sharpa-hand
+  scenes, each with a named section and a `scenes.py <id>` entry point.
 
 Only scene definitions, task-specific visualization/evaluation, configurations
 and curated results live here. Shared sensor/force code and implementation tests

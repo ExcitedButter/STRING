@@ -64,16 +64,102 @@ Hand motions are scripted keyframes, not a learned policy.
 
 | Scene | What happens |
 | --- | --- |
-| `push_t_centred` | The index pad pushes the middle of the T's bar; it slides straight. The T moves in the plane against viscous resistance, as in the usual Push-T. |
-| `push_t_off_centre` | The same push 34 mm off the middle; the T turns 55 degrees and the contact moves across the pad. |
-| `cap_unscrew` | The index pushes one wing of a seated cap. It holds 0.03 N m for the first 15 degrees, then runs free: the force peaks and drops. |
-| `cap_tighten` | The cap runs on its thread until it seats at 34 degrees; the force on the pad jumps. |
-| `pipette_first_stop` | The thumb presses a plunger against a soft spring (110 N/m) and stops at 9.8 mm, just before the first stop. |
-| `pipette_second_stop` | The same press carried to 12.8 mm: at 10 mm a second spring (900 N/m) engages and the force triples. |
-| `button_click` | The index presses a key on a snap dome: resistance builds to 0.9 N, collapses to 0.3 N (the click), then the key bottoms out. |
-| `lace_pull` | Thumb and index take the free end of a lace and pull it up against a 110 N/m spring behind the eyelet; at about 1 N the lace slips out of the pinch. |
-| `rope_twirl` | A rope with a 20 g bob, pinched at its top; the hand circles at 1.25 Hz and the bob swings out to 45 mm. |
-| `pinch_slip` | A 100 g plate is pinched and lifted 28 mm, then the grip opens slowly until the plate slides out. |
+| [push_t_centred](#push_t_centred) | The index pad pushes the middle of the T's bar; it slides straight. The T moves in the plane against viscous resistance, as in the usual Push-T. |
+| [push_t_off_centre](#push_t_off_centre) | The same push 34 mm off the middle; the T turns 55 degrees and the contact moves across the pad. |
+| [cap_unscrew](#cap_unscrew) | The index pushes one wing of a seated cap. It holds 0.03 N m for the first 15 degrees, then runs free: the force peaks and drops. |
+| [cap_tighten](#cap_tighten) | The cap runs on its thread until it seats at 34 degrees; the force on the pad jumps. |
+| [pipette_first_stop](#pipette_first_stop) | The thumb presses a plunger against a soft spring (110 N/m) and stops at 9.8 mm, just before the first stop. |
+| [pipette_second_stop](#pipette_second_stop) | The same press carried to 12.8 mm: at 10 mm a second spring (900 N/m) engages and the force triples. |
+| [button_click](#button_click) | The index presses a key on a snap dome: resistance builds to 0.9 N, collapses to 0.3 N (the click), then the key bottoms out. |
+| [lace_pull](#lace_pull) | Thumb and index take the free end of a lace and pull it up against a 110 N/m spring behind the eyelet; at about 1 N the lace slips out of the pinch. |
+| [rope_twirl](#rope_twirl) | A rope with a 20 g bob, pinched at its top; the hand circles at 1.25 Hz and the rope swings out to 45 mm. |
+| [pinch_slip](#pinch_slip) | A 100 g plate is pinched and lifted 28 mm, then the grip opens slowly until the plate slides out. |
+
+## Individual task entries
+
+Source: wx83's tactile/MuJoCo work. Each section below is a separate task entry
+in the shared [scenes.py](scenes.py) dispatcher, with its exact `SCENES` ID.
+The scene function constructs its configuration; `out/<id>/<id>.xml` records
+the compiled historical scene, not a separate task implementation.
+
+From the repository root, after setting `SW_PY` and `SW_SHARPA_WAVE` to available
+dependencies, run one selected task with:
+
+```sh
+(
+  cd Objects/tactile/mujoco
+  source env.sh
+  "$PY" -I scenes.py button_click  # replace with any ID below
+  "$PY" -I report.py
+)
+```
+
+The scene's new XML, `tacmap.npz`, `summary.json` and clip live under
+`$SW_OUT/tactile/mujoco/out/<id>/`. All tasks share the sensor checks and
+[model limits](#what-does-not-hold-and-limits) below. The observations in the
+per-task entries specify what to inspect, not new pass/fail results. Scene
+coordinates use metres, forces newtons, and angles radians in code.
+
+### push_t_centred
+
+Run `"$PY" -I scenes.py push_t_centred`. Source: `push_t()` with zero lateral
+offset. Check straight sliding and contact staying near the centre of the pad
+against T position/angle and the Tacmap. The planar viscous resistance is part
+of the scripted scene model.
+
+### push_t_off_centre
+
+Run `"$PY" -I scenes.py push_t_off_centre`. Source: `push_t()` with 0.034 m
+lateral offset. Compare T rotation and contact movement across the pad with the
+centred task. The reported 55-degree turn is historical evidence.
+
+### cap_unscrew
+
+Run `"$PY" -I scenes.py cap_unscrew`. Source: `cap(tighten=False)` through its
+dispatcher entry. Inspect the force peak and drop against cap angle as the wing
+breaks free. The resistance is a scripted torque model and the cap is winged.
+
+### cap_tighten
+
+Run `"$PY" -I scenes.py cap_tighten`. Source: `cap(tighten=True)` through its
+dispatcher entry. Inspect the force increase when the cap reaches its angular
+seat. This is a position-driven finger motion, not a force-triggered controller.
+
+### pipette_first_stop
+
+Run `"$PY" -I scenes.py pipette_first_stop`. Source: `pipette()` with travel
+0.0098 m. Inspect plunger travel and thumb force before the stiff second spring
+engages. The task models plunger mechanics, not liquid transfer.
+
+### pipette_second_stop
+
+Run `"$PY" -I scenes.py pipette_second_stop`. Source: `pipette()` with travel
+0.0128 m. Compare the force rise past 0.010 m with the first-stop task. The
+additional spring is applied by the scene script, and stopping uses travel.
+
+### button_click
+
+Run `"$PY" -I scenes.py button_click`. Source: `button()`. Inspect key travel,
+the force build-up/drop and the pad image around the modelled click. The snap
+dome force is scripted; the historical Tacmap nearly saturates in this scene.
+
+### lace_pull
+
+Run `"$PY" -I scenes.py lace_pull`. Source: `lace()`. Inspect the lace motion,
+thumb/index forces and slip as it is pulled against the spring. This task pulls
+a lace tight; it does not tie a knot and uses an initial weld during grasp setup.
+
+### rope_twirl
+
+Run `"$PY" -I scenes.py rope_twirl`. Source: `rope()`. Inspect rope/bob motion
+and thumb/index forces during the scripted circular hand trajectory. The setup
+uses an initial weld and a weighted rope; early transient contact is retained.
+
+### pinch_slip
+
+Run `"$PY" -I scenes.py pinch_slip`. Source: `slip()`. Inspect the plate height,
+normal/tangential forces and slip as the grip opens. Tacmap reports normal
+indentation; it does not directly sense shear.
 
 ## Results
 

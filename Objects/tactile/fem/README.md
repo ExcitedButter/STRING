@@ -3,6 +3,21 @@
 Simulated tactile signals for the Sharpa hands of String_World's harp scenes, in the representation Sharpa uses on the
 real Wave hand (Tacmap deform maps), computed as a post-process on a finished solver run. The shared implementation is in `String_World_Solver/Tactile/fem/`; this directory owns the task configs and curated results.
 
+## Task index
+
+- [harp_sensing](#harp_sensing): reconstruct fingertip signals from a saved harp run.
+- [Probe task directory](tasks/README.md): one named section and config/asset set
+  per runnable probe ID. There are seven IDs; the vibration mute clip is an eighth
+  presentation variant of the same simulation.
+
+## harp_sensing
+
+Goal: inspect fingertip contact geometry and reconstructed elastic normal force
+while the harp is played. Inputs are a saved `harp_play` run or the fine-sampled
+run defined by [harp_fine.json](configs/harp_fine.json). The commands below are
+the entry point; [Tests](#tests) describes the source checks and [Limits](#limits)
+states what the saved data cannot recover. This workflow is postprocessing.
+
 For an existing harp run, start at the repository root and activate the required
 Python environment. Set the input run path to your saved simulation:
 
@@ -64,7 +79,8 @@ brushes the same finger once more, for a single 2 ms frame (0.05 and 0.10 mm).
 
 ## Probe tasks: what touch tells and a camera does not
 
-`tasks/` holds scenes built for touch. One Sharpa fingertip (the right index of the harp bake, cut out as a rigid
+[tasks/README.md](tasks/README.md) indexes the individual scenes built for touch.
+One Sharpa fingertip (the right index of the harp bake, cut out as a rigid
 keyframed collider) follows a scripted path against a few strings. Each scene is built so the picture is the same across
 its cases and the tactile reading is not. Every run is saved at each 2 ms step; clips are in `out/share/task_*.mp4`.
 
