@@ -39,3 +39,10 @@ shasum -a 256 -c SOURCE_SHA256SUMS
 `source/verify_package.py` is itself an archived helper from an older package; use
 the checksum command above for this layout. The original source files were not
 rewritten to hide historical paths.
+
+
+## Integrated bimanual renderer
+
+[bimanual/](bimanual/README.md) contains the shared geometry capture, Lab/Cycles
+rendering and encoding pipeline. Its task camera/material presets are in
+[Objects/bimanual/render_presets](../Objects/bimanual/render_presets/).

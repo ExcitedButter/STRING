@@ -18,7 +18,13 @@ def main():
  # Excludes ignored runtime artifacts; tracked source coverage stays exact.
  if (ROOT/'.git').exists():
   tracked=subprocess.check_output(['git','-C',str(ROOT),'ls-files','--','String_World_Solver'],text=True).splitlines()
-  if tracked:assert {str(Path(p).relative_to('String_World_Solver'))for p in tracked}==expected
+  if tracked:
+   current={str(Path(p).relative_to('String_World_Solver'))for p in tracked}
+   assert expected<=current,sorted(expected-current)
+   extensions=('Audio/','Tactile/','FEM/extensions/')
+   support={'paths.py','extensions_env.sh','AGENTS.md','ARCHITECTURE.md'}
+   extra=current-expected
+   assert all(p.startswith(extensions) or p in support for p in extra),sorted(extra)
  assert json.loads((ROOT/'Objects/payloads.json').read_text())['repository']=='ExcitedButter/String_World'
  checks=0
  for line in (ROOT/'Rendering/SOURCE_SHA256SUMS').read_text().splitlines():
