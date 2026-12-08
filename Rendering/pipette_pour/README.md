@@ -11,7 +11,7 @@ out, three area lights and a top light replace the Lab rig's, and the water has 
 dyed or clear material. The Lab glass, metal and plastic materials are kept.
 
 The task, its settings and the camera preset are in
-`Objects/pipette/pour/`. From the repository root,
+[Objects/pipette/pour](../../Objects/pipette/pour/README.md). From the repository root,
 after `python Objects/fetch_assets.py pipette pipette_pour_slow030_v8`:
 
 ```sh

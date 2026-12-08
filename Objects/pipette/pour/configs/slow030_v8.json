@@ -1,0 +1,45 @@
+{
+ "task": "pipette_pour",
+ "clip": "slow030_v8",
+ "description": "The pour of the pipette sequence (source frames 2087-2373 of the 30 Hz run clock) re-simulated with surface tension, slowed to 0.33-1.2x real time, 381 frames at 30 fps",
+ "inputs": {
+  "replay": "Objects/pipette/replay: native_sources/scene.npz and scene.json (body poses, 30 Hz), frames.json, objects.json, materials.json, rendering/rig-*.blend (python Objects/fetch_assets.py pipette)",
+  "aspiration_event": "Objects/pipette/experience/events/event_edd4231d3211b2cafaa5f36b014975260a1a897dabd423f98a21d0508bf099c0.json (read by run_pipette.py; no particle is removed in this window)"
+ },
+ "run": {
+  "script": "Objects/pipette/pour/run_pipette.py",
+  "args": ["--t-start", "61", "--t-end", "83", "--volume", "3.901e-5", "--save", "all",
+           "--surface-tension", "0.072", "--contact-angle", "50", "--tube-contact-angle", "90"],
+  "out": "$SW_OUT/pipette/pour/run",
+  "published": "payload pipette_pour_run -> Objects/pipette/pour/run (out/run/run.json, log.csv here)",
+  "recorded": {"particles": 160344, "volume_ml": 39.146, "saved_source_frames": "1829-2489",
+               "in_beaker_ml_at_end": 39.118, "wall_s": 2317, "gpu": "RTX 5090, Warp 1.16, CUDA 12.9"}
+ },
+ "root": {
+  "script": "Objects/pipette/pour/mesh_pipette.py",
+  "args": ["--frames", "none"],
+  "out": "$SW_OUT/pipette/pour/root",
+  "note": "an Objects-like folder linking Objects/pipette/replay; the slow motion writes its surfaces into it"
+ },
+ "slowmo": {
+  "script": "Objects/pipette/pour/slowmo_pipette.py",
+  "args": ["--start", "726", "--end", "840", "--speed", "0.3", "--advect", "--water-smooth", "1.0",
+           "--iso-smooth", "6", "--sigma", "3.0", "--wet", "3.0,1.0", "--film", "3,1",
+           "--settle-smooth", "4,2200,2230", "--accel-limit", "2", "--max-cells", "140e6",
+           "--glass-on-collider", "--jobs", "12"],
+  "defaults_used": {"--smooth": 4.0, "--pitch": 0.0005, "--margin": 6, "--flow-cell": 0.00125, "--flow-blur": 1.5},
+  "out": "$SW_OUT/pipette/pour/slow030_v8 (its folder name is the surface tag: animation/o0024_slow030_v8)",
+  "published": "payload pipette_pour_slow030_v8 -> Objects/pipette/replay/animation/o0024_slow030_v8; out/slow030_v8/timeline.json and poses.npz here",
+  "recorded": {"frames": 381, "pitch_m": 0.0005, "mesh_volume_error_mean": 0.2497, "mesh_volume_error_max": 0.4405}
+ },
+ "render": {
+  "script": "Rendering/pipette_pour/render_pipette_closeup.py",
+  "preset": "Objects/pipette/pour/render_presets/closeup_16x9.json",
+  "args": ["--frames", "all"],
+  "recorded": {"blender": "Cycles, CUDA, about 12.6 s per frame on an RTX 5090"}
+ },
+ "encode": [
+  "ffmpeg -y -framerate 30 -i FRAMES/%04d.png -c:v libx264 -crf 16 -pix_fmt yuv420p pipette_pour_16x9.mp4",
+  "ffmpeg -y -framerate 30 -start_number 150 -i FRAMES/%04d.png -frames:v 91 -c:v libx264 -crf 16 -pix_fmt yuv420p pipette_pour_5s-8s.mp4"
+ ]
+}

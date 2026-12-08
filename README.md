@@ -28,6 +28,7 @@ and shared runner. Parameter variants use the same task entry.
 ```text
 Objects/
   box/ bread/ cloth/ pipette/ rope/ shoelace/ shuffle/  # existing replay + Events/Schemas
+  pipette/pour/         # pipette_pour: the pour re-simulated with MPM, slow motion, close-up
   bimanual/             # VVeiCao's 15 tasks, common task helpers, videos and render_presets/
   audio_signal/         # wx83's plucks, shakebox, basketball, tabledrop, selfdrop, clutter, console
   tactile/
@@ -37,6 +38,7 @@ String_World_Solver/
   FEM/                  # original C++/CUDA contact and deformable-solid implementation
     extensions/bimanual/  # compliant_hand.py and separately maintained solver patches
   MPM/                  # Warp Material Point Method
+    extensions/         # surface tension, cup/cone shell colliders (pinned rigid_shell.py kept)
   AERO/                 # coupled shell/contact and air solver
   Tactile/
     fem/                # sensor maps, ray casting, hand registration, state-to-Tacmap conversion
@@ -47,6 +49,7 @@ String_World_Solver/
 Rendering/
   bimanual/             # shared capture, Blender/Cycles rendering and encoding
   replay/               # existing portable saved-state replay
+  pipette_pour/         # close-up Cycles renderer of the pipette pour
   source/               # retained original rendering source snapshots
 String_World_Harness/   # reusable agent framework (its own AGENTS.md applies)
 ```
@@ -86,6 +89,9 @@ material/transfer kernels, `rigid_shell.py` rigid shell colliders, and
 `coupling.py` / `hand_boundary.py` couple boundaries and hands. Existing examples
 cover bread fracture, elastoplastic snow and weakly compressible water. See the
 [MPM README](String_World_Solver/MPM/README.md) for assumptions and checks.
+[MPM/extensions/](String_World_Solver/MPM/extensions/README.md) adds surface tension
+with wall adhesion and cup/cone shell colliders beside the pinned files; the
+[pipette pour](Objects/pipette/pour/README.md) uses them.
 
 **AERO — coupled deformable shells and incompressible air.** `AERO/src/air/` wraps
 the air library, `src/cirrus/` contains the retained adaptive flow implementation,
@@ -139,7 +145,7 @@ their work with a single newly attributed implementation commit.
 | --- | --- | --- |
 | [VVeiCao](https://github.com/VVeiCao) | 15 bimanual tasks, policies, task checks and 33 demonstration videos; compliant-finger extensions and solver patches | [Objects/bimanual](Objects/bimanual/README.md), [FEM extensions](String_World_Solver/FEM/extensions/bimanual/README.md), [Rendering/bimanual](Rendering/bimanual/) |
 | [wx83](https://github.com/wx83) | Harp plucks and audio scenarios; physical acoustics and binaural models; FEM tactile reconstruction, string probes, ten MuJoCo tactile scenes and curated outputs | [Objects/audio_signal](Objects/audio_signal/README.md), [Objects/tactile](Objects/tactile/README.md), [Audio](String_World_Solver/Audio/README.md), [Tactile](String_World_Solver/Tactile/README.md) |
-| [ZiXuanVickyLu](https://github.com/ZiXuanVickyLu) | FEM vibrating strings, harp soundboard/cavity and plastic bending; MPM snowball and water pour; AERO shell-air coupling import | [FEM](String_World_Solver/FEM/README.md), [MPM](String_World_Solver/MPM/README.md), [AERO](String_World_Solver/AERO/README.md) |
+| [ZiXuanVickyLu](https://github.com/ZiXuanVickyLu) | FEM vibrating strings, harp soundboard/cavity and plastic bending; MPM snowball, water pour, surface tension and the pipette pour re-simulation; AERO shell-air coupling import | [FEM](String_World_Solver/FEM/README.md), [MPM](String_World_Solver/MPM/README.md), [AERO](String_World_Solver/AERO/README.md) |
 | [SenmiaoORZ](https://github.com/SenmiaoORZ) | Consolidation of Harness, solver, rendering and seven object asset libraries; individual physical Schema records | [Harness](String_World_Harness/README.md), [Objects](Objects/README.md), [Rendering](Rendering/README.md) |
 | [Zhi Cao / ExcitedButter](https://github.com/ExcitedButter) (also recorded as Zhi) | Initial shared FEM/MPM repository, project rename, feature-branch integration, portable paths, repository architecture and contributor documentation | Repository setup, [migration manifest](Objects/layout-migration.json), [AGENTS.md](AGENTS.md) and shared path support |
 

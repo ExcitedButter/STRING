@@ -211,6 +211,52 @@
           "sha256": "282b023ff5453dbaadafbb43c2788fc9abbc8cc3f8157665801f962259d316c4"
         }
       }
+    },
+    "pipette_pour_run": {
+      "task": "pipette_pour",
+      "release_tag": "pipette-pour-20261207",
+      "in_all": false,
+      "parts": [
+        {
+          "name": "pipette-pour-run.tar.part001",
+          "bytes": 700000000,
+          "sha256": "78a12d04f499ef919f40b243718a54caae068b4af0569cda054c904d50181ad6"
+        },
+        {
+          "name": "pipette-pour-run.tar.part002",
+          "bytes": 572739840,
+          "sha256": "c566698ae4a689a262279e5bfbcbf6377129b00183905cb76f4db91075b33475"
+        }
+      ],
+      "files_manifest": "pipette_pour_run-files.json",
+      "files_manifest_sha256": "77f34724e1ed01356af36420602dbc3d925bb8c9f1a15e9e82ba00b2a6a84675",
+      "files": 664,
+      "bytes": 1272162801,
+      "install_path": "pipette/pour/run",
+      "fps": 30
+    },
+    "pipette_pour_slow030_v8": {
+      "task": "pipette_pour",
+      "release_tag": "pipette-pour-20261207",
+      "in_all": false,
+      "parts": [
+        {
+          "name": "pipette-pour-slow030-v8.tar.part001",
+          "bytes": 700000000,
+          "sha256": "accaa48ecf1cee866f84c0484998d71e50d14870af339626b34bffde9045869d"
+        },
+        {
+          "name": "pipette-pour-slow030-v8.tar.part002",
+          "bytes": 388112640,
+          "sha256": "a61618bcaa9417f31d70733cdaada933d0bedd67f5d704c341d9951f9079068a"
+        }
+      ],
+      "files_manifest": "pipette_pour_slow030_v8-files.json",
+      "files_manifest_sha256": "09f1f2397c919ff32bd6cbe2fb46c2266624dfaf12462d91a546f66790ce48f2",
+      "files": 762,
+      "bytes": 1087521449,
+      "install_path": "pipette/replay/animation/o0024_slow030_v8",
+      "fps": 30
     }
   }
 }
