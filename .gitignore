@@ -12,4 +12,3 @@ __pycache__/
 /Objects/*/replay/mujoco/
 /Objects/*/replay/native_sources/
 /Objects/*/replay/rendering/
-/Objects/pipette/pour/run/

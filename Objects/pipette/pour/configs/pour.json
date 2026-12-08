@@ -10,7 +10,7 @@
   "args": ["--t-start", "61", "--t-end", "83", "--volume", "3.901e-5", "--save", "all",
            "--surface-tension", "0.072", "--contact-angle", "50", "--tube-contact-angle", "90"],
   "out": "$SW_OUT/pipette/pour/run",
-  "published": "payload pipette_pour_run (release pipette-pour-20261207) -> Objects/pipette/pour/run; out/run/run.json and log.csv here",
+  "reference": "out/run/run.json and log.csv: the setup and summary of the reference run (its particles are not kept)",
   "recorded": {"particles": 160344, "volume_ml": 39.146, "saved_source_frames": "1829-2489",
                "in_beaker_ml_at_end": 39.118, "wall_s": 2317, "gpu": "RTX 5090, Warp 1.16, CUDA 12.9"}
  },

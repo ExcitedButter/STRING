@@ -23,7 +23,7 @@ as they are.
 | `run.sh` | The stages `simulate` and `mesh` with the published settings. |
 | `configs/pour.json` | The exact arguments of each stage and the recorded summary values. |
 | `render_presets/closeup_16x9.json` | Camera, exposure, water colour, backdrop and frames of the close-up. |
-| `out/run/` | The published run's `run.json` (setup and summary) and `log.csv` (per source frame timing and counts). |
+| `out/run/` | The reference run's `run.json` (setup and summary) and `log.csv` (per source frame timing and counts), to compare a re-run with. |
 
 ## Inputs and frames
 
@@ -56,12 +56,8 @@ scikit-image) and, for rendering, Blender 4.5:
 source String_World_Solver/extensions_env.sh
 python Objects/fetch_assets.py pipette              # the object's replay payload
 
-# re-simulate (about 40 min on an RTX 5090), then mesh (under a minute with 12 jobs)
+# simulate (about 40 min on an RTX 5090), then mesh (under a minute with 12 jobs)
 bash Objects/pipette/pour/run.sh simulate mesh
-
-# or mesh the published run
-python Objects/fetch_assets.py pipette_pour_run
-RUN=Objects/pipette/pour/run bash Objects/pipette/pour/run.sh mesh
 
 # render the close-up of the pour (display frames 726 to 840, about 13 s per frame)
 blender -b --factory-startup -P Rendering/pipette_pour/render_pipette_closeup.py -- \
@@ -75,11 +71,8 @@ Outputs go to `$SW_OUT/pipette/pour/` (`run/`, `root/`, `closeup/`). The root al
 works with `Rendering/replay/blender_replay.py pipette --root $SW_OUT/pipette/pour/root`
 for the Lab view; render only display frames 678 to 846, the ones with rebuilt water.
 
-The run payload `pipette_pour_run` (1.27 GB: 661 particle frames, `run.json`, `log.csv`,
-`shells.npz`) comes from the release `pipette-pour-20261207` and installs into
-`Objects/pipette/pour/run/` (ignored by Git). It is SHA-256 checked against
-`Objects/payload_manifests/pipette_pour_run-files.json`, and it is not part of
-`fetch_assets.py --all`, so name it.
+The only inputs are the scene assets: the pipette replay payload and the aspiration
+Event above. The run's particles (1.27 GB) are not kept; `simulate` regenerates them.
 
 ## Checks
 
@@ -87,13 +80,13 @@ The run payload `pipette_pour_run` (1.27 GB: 661 particle frames, `run.json`, `l
   (all PASS).
 - Run: `out/run/run.json` summary. All 160,344 particles live, none removed, 39.12 mL in
   the beaker at 83 s, 0.03 mL elsewhere.
-- Mesh: `RUN=Objects/pipette/pour/run bash Objects/pipette/pour/run.sh mesh` writes 169
-  surfaces, all at 0.5 mm (`--max-cells` above the largest grid, so the look does not
+- Mesh: `run.sh mesh` on the reference run wrote 169 surfaces, all at 0.5 mm (`--max-cells` above the largest grid, so the look does not
   change between frames), each within 0.4 % of the particles' volume.
 - Reproduction: a re-run is not bit-identical. The GPU's atomic sums change order from
   run to run, so after 0.5 s particles differ by up to 0.13 mm (99th percentile
   0.01 mm). That is the same for the original script run twice, and the splash's detail
-  diverges further over the 22 s. The published run is therefore the payload.
+  diverges further over the 22 s. Compare a re-run with `out/run/run.json` by its
+  summary (water in the beaker, live particles), not particle by particle.
 
 ## Limits
 

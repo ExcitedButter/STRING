@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # pipette_pour: re-simulate the pour and mesh its water at the replay's own timing (README.md).
 #
-#   bash Objects/pipette/pour/run.sh simulate mesh   # about 40 min (simulate) + 15 min (mesh) on an RTX 5090
-#   RUN=Objects/pipette/pour/run bash Objects/pipette/pour/run.sh mesh   # mesh the published run
+#   bash Objects/pipette/pour/run.sh simulate mesh   # about 40 min (simulate) + 1 min (mesh) on an RTX 5090
+#   RUN=/path/to/run bash Objects/pipette/pour/run.sh mesh   # mesh another run
 #
 # The settings are those of configs/pour.json. Outputs go under POUR_OUT
 # (default $SW_OUT/pipette/pour). Overrides: RUN (the run to mesh), ROOT (the
