@@ -21,7 +21,7 @@ def main():
   if tracked:
    current={str(Path(p).relative_to('String_World_Solver'))for p in tracked}
    assert expected<=current,sorted(expected-current)
-   extensions=('Audio/','Tactile/','FEM/extensions/')
+   extensions=('Audio/','Tactile/','FEM/extensions/','MPM/extensions/')
    support={'paths.py','extensions_env.sh','AGENTS.md','ARCHITECTURE.md'}
    extra=current-expected
    assert all(p.startswith(extensions) or p in support for p in extra),sorted(extra)

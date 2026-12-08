@@ -16,6 +16,7 @@ String_World_Solver/
     app/cs_run/  app/cs_view/ # headless solver and viewer
     extensions/bimanual/     # compliant fingers and explicit build patches
   MPM/                       # particle/grid simulation and material kernels
+    extensions/              # surface tension, cup/cone shell colliders and their gates
   AERO/
     src/air/  src/cirrus/    # air solver and adaptive flow implementation
     src/couple/              # shell-air coupling
@@ -32,6 +33,7 @@ String_World_Solver/
 | [FEM](FEM/README.md) | C++/CUDA solids, shells, strings, contact and collision | Bimanual tasks, audio scene dynamics and string probes |
 | [Bimanual extensions](FEM/extensions/bimanual/README.md) | Compliant fingers; spring, buckle and checkpoint patches as separate build variants | `Objects/bimanual/<task>/` names its required build |
 | [MPM](MPM/README.md) | Warp particle/grid transfers, fracture, snow, water, rigid shell boundaries | Retained bread, snowball and pour examples; future managed MPM tasks |
+| [MPM extensions](MPM/extensions/README.md) | Water surface tension and wall adhesion; cup and cone shell colliders beside the pinned `rigid_shell.py` | `Objects/pipette/pour/` |
 | [AERO](AERO/README.md) | Coupled deformable shells and incompressible air; separate build and tests | Retained paper-plane/hair-dryer example |
 | [Tactile](Tactile/README.md) | Shared sensor geometry, maps, force extraction and backend-specific tests | `Objects/tactile/{fem,mujoco}/` |
 | [Audio](Audio/README.md) | `physaudio.py`, `binaural.py` and model validation | `Objects/audio_signal/`; original harp soundboard code remains in FEM |
@@ -77,7 +79,7 @@ New managed applications should be registered in Objects.
 The 1,613 original solver files are pinned by
 [String_World-solver-files.json](../String_World_Harness/integrations/String_World-solver-files.json).
 Keep their bytes and licenses intact; extensions are tracked separately in
-`Audio/`, `Tactile/`, `FEM/extensions/` and the allowed support files. This guide
+`Audio/`, `Tactile/`, `FEM/extensions/`, `MPM/extensions/` and the allowed support files. This guide
 does not replace the snapshot's README or change its provenance manifest.
 See [contributors](../README.md#contributors-and-provenance) for the work recorded
 in this repository and the backend notices for upstream attribution.
