@@ -4,6 +4,7 @@ The reusable renderers and the original production source snapshots live here.
 They run independently of the Harness; importing the Harness does not start rendering.
 
 - [replay/](replay/README.md): portable saved-state replay with MuJoCo and Blender.
+- [pipette_pour/](pipette_pour/README.md): close-up Cycles renderer of the re-simulated pipette pour.
 - [source/maui/](source/maui/): original Lab/Pretty production scripts, unchanged.
 - [source/mac/](source/mac/): original preparation, collection, editing and verification scripts.
 - [CURRENT_RENDERERS.json](CURRENT_RENDERERS.json): production entry-point index.

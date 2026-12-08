@@ -15,7 +15,7 @@ AREAS = (
     'Objects/audio_signal', 'Objects/bimanual', 'Objects/tactile',
     'String_World_Solver/Audio', 'String_World_Solver/Tactile',
     'String_World_Solver/FEM/extensions', 'Rendering/bimanual',
-    'String_World_Solver/MPM/extensions',
+    'String_World_Solver/MPM/extensions', 'Rendering/pipette_pour',
 )
 
 
