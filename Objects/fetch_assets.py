@@ -3,6 +3,8 @@
 No simulation, shell commands, or automatic environment installation.
 Uses a preexisting GH_TOKEN/GITHUB_TOKEN for private-repository downloads.
 Offline input: --from-dir /directory/containing/release-assets.
+A case may name its own release_tag and install_path (relative to Objects/);
+cases with in_all false (task payloads) install only when named.
 """
 from pathlib import Path,PurePosixPath
 import argparse,hashlib,json,os,shutil,ssl,tarfile,tempfile,urllib.request,urllib.error,urllib.parse
@@ -53,8 +55,8 @@ class PartsReader:
  def close(self):
   if self.stream:self.stream.close()
 
-def remote_assets(meta,token):
- req=urllib.request.Request(API+'/repos/'+meta['repository']+'/releases/tags/'+meta['release_tag'],headers={'User-Agent':'String_World-object-assets','Accept':'application/vnd.github+json',**({'Authorization':'Bearer '+token}if token else {})})
+def remote_assets(meta,token,tag=None):
+ req=urllib.request.Request(API+'/repos/'+meta['repository']+'/releases/tags/'+(tag or meta['release_tag']),headers={'User-Agent':'String_World-object-assets','Accept':'application/vnd.github+json',**({'Authorization':'Bearer '+token}if token else {})})
  with urllib.request.urlopen(req,context=TLS,timeout=120)as r:release=json.load(r)
  return {x['name']:x for x in release['assets']}
 
@@ -84,7 +86,7 @@ def get_part(part,cache,offline,assets,token):
 def install(case,row,args,assets,token):
  manifest=ROOT/'payload_manifests'/row['files_manifest']
  if sha(manifest)!=row['files_manifest_sha256']:raise ValueError('File manifest changed: '+case)
- files=json.loads(manifest.read_text())['files'];dest=ROOT/case/'replay'
+ files=json.loads(manifest.read_text())['files'];dest=ROOT/relative_path(row.get('install_path',case+'/replay'))
  overrides=row.get('repository_overrides',{})
  installed=[{**r,**overrides.get(r['path'],{})}for r in files]
  expected={relative_path(r['path'])for r in files}
@@ -98,7 +100,8 @@ def install(case,row,args,assets,token):
  if args.verify:raise ValueError(case+': payload missing or changed; run fetch_assets.py first')
  cache=ROOT/'.downloads';cache.mkdir(exist_ok=True)
  parts=[get_part(p,cache,args.from_dir,assets,token)for p in row['parts']]
- with tempfile.TemporaryDirectory(prefix='.replay-install-',dir=ROOT/case)as temp:
+ dest.parent.mkdir(parents=True,exist_ok=True)
+ with tempfile.TemporaryDirectory(prefix='.replay-install-',dir=dest.parent)as temp:
   stage=Path(temp);reader=PartsReader(parts)
   try:
    seen=set()
@@ -129,16 +132,17 @@ def install(case,row,args,assets,token):
 
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('cases',nargs='*');p.add_argument('--all',action='store_true');p.add_argument('--verify',action='store_true');p.add_argument('--from-dir',type=Path);p.add_argument('--keep-downloads',action='store_true');a=p.parse_args()
- meta=json.loads((ROOT/'payloads.json').read_text());selected=list(meta['cases'])if a.all else a.cases
+ meta=json.loads((ROOT/'payloads.json').read_text());selected=[c for c,r in meta['cases'].items()if r.get('in_all',True)]if a.all else a.cases
  if not selected:p.error('Select one or more cases, or --all')
  if any(c not in meta['cases']for c in selected):p.error('Unknown object')
- token=os.environ.get('GH_TOKEN')or os.environ.get('GITHUB_TOKEN');catalog=None
- def assets():
-  nonlocal catalog
-  if catalog is None:catalog=remote_assets(meta,token)
-  return catalog
+ token=os.environ.get('GH_TOKEN')or os.environ.get('GITHUB_TOKEN');catalogs={}
+ def release(tag):
+  def assets():
+   if tag not in catalogs:catalogs[tag]=remote_assets(meta,token,tag)
+   return catalogs[tag]
+  return assets
  try:
-  for c in selected:install(c,meta['cases'][c],a,assets,token)
+  for c in selected:install(c,meta['cases'][c],a,release(meta['cases'][c].get('release_tag',meta['release_tag'])),token)
  except urllib.error.HTTPError as e:
   raise SystemExit('GitHub download failed ('+str(e.code)+'). This repository is private; use an existing GH_TOKEN/GITHUB_TOKEN with read access or --from-dir.')
 if __name__=='__main__':main()

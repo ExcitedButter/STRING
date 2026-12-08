@@ -1,4 +1,5 @@
 import argparse,hashlib,importlib.util,io,json,tarfile,tempfile,unittest
+from unittest.mock import patch
 from pathlib import Path
 SPEC=importlib.util.spec_from_file_location('fetch_assets',Path(__file__).resolve().parents[1]/'fetch_assets.py')
 m=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(m)
@@ -50,4 +51,19 @@ class PayloadInstallTests(unittest.TestCase):
   row,_=self.fixture();p=self.root/'box/replay/manifest.json';p.parent.mkdir();p.write_bytes(b'edit')
   row['repository_overrides']={'manifest.json':{'bytes':1,'sha256':h(b'x')}}
   with self.assertRaisesRegex(ValueError,'override missing or changed'):m.install('box',row,self.args,None,None)
+ def test_install_path_places_a_task_payload(self):
+  row,files=self.fixture();row['install_path']='box/pour/run'
+  m.install('box',row,self.args,None,None)
+  for p,b in files.items():self.assertEqual((self.root/'box/pour/run'/p).read_bytes(),b)
+  self.assertFalse((self.root/'box/replay').exists());self.assertEqual(sorted(p.name for p in (self.root/'box/pour').iterdir()),['run'])
+  self.args.verify=True;m.install('box',row,self.args,None,None)
+ def test_task_payload_is_named_not_all_and_uses_its_release(self):
+  row,_=self.fixture();row.update(install_path='box/pour',release_tag='task-tag',in_all=False)
+  (self.root/'payloads.json').write_text(json.dumps({'release_tag':'objects','repository':'o/r','cases':{'task':row}}))
+  calls,tags=[],[]
+  with patch.object(m,'install',lambda c,r,a,assets,t:calls.append((c,assets()))),patch.object(m,'remote_assets',lambda meta,token,tag=None:tags.append(tag)or{}):
+   with patch('sys.argv',['fetch_assets.py','--all']),self.assertRaises(SystemExit):m.main()
+   self.assertEqual(calls,[])
+   with patch('sys.argv',['fetch_assets.py','task']):m.main()
+  self.assertEqual([c for c,_ in calls],['task']);self.assertEqual(tags,['task-tag'])
 if __name__=='__main__':unittest.main()
