@@ -4,17 +4,16 @@ Lab renderer (Rendering/replay/blender_replay.py).
 
     python Objects/pipette/pour/mesh_pipette.py $SW_OUT/pipette/pour/run --root $SW_OUT/pipette/pour/root
     blender -b --factory-startup -P Rendering/replay/blender_replay.py -- \\
-        pipette --root $SW_OUT/pipette/pour/root --frames all --device GPU \\
+        pipette --root $SW_OUT/pipette/pour/root --frames 678,726,780,846 --device GPU \\
         --width 1920 --samples 96 --output $SW_OUT/pipette/pour/lab_frames
-
-    python Objects/pipette/pour/mesh_pipette.py $SW_OUT/pipette/pour/run \\
-        --root $SW_OUT/pipette/pour/root --frames none      # the folder only (slowmo_pipette.py)
 
 `--root` becomes an Objects-like folder holding `pipette/replay/`: every file
 of Objects/pipette/replay linked as it is, except the water surface
 (`animation/o0024/`, "Saved MPM water surface"), which is rebuilt here from the
-run's particles. The display keeps the original 900-frame sequence: each
-water file the sequence names is the surface at that file's source frame.
+run's particles. The display keeps the original 900-frame sequence, its timing
+and every body's motion: each water file the sequence names is the surface at
+that file's source frame. Only the files whose source frame the run saved are
+written (the pour run: display frames 678 to 846), so render those frames.
 
 The surface recipe is the original production one
 (Rendering/source/maui/pipette_cleanup_20261115/fluid_surface.py `_surface`):
@@ -44,7 +43,7 @@ def surface(x, vol, pitch=0.001, sigma=0.7, iso=None, fix=None, max_cells=400000
     """The original `_surface` (pitch 1 mm, sigma 0.7 voxels): (vertices, faces, normals, mesh volume,
     splatted volume, level, pitch, volume error). `iso` given: that level, no volume search (a level
     that changes smoothly over a sequence instead of one fitted per frame); `fix(field, lo, pitch)`
-    then edits the blurred field before the surface is taken (slowmo_pipette.wet_contact). A grid of
+    then edits the blurred field before the surface is taken (e.g. carrying it to a wall). A grid of
     `max_cells` or more is coarsened (the pitch returned); a sequence that must keep one pitch (and so
     one blur) raises it."""
     total = float(vol.astype(np.float64).sum())
@@ -103,10 +102,10 @@ def surface(x, vol, pitch=0.001, sigma=0.7, iso=None, fix=None, max_cells=400000
 
 
 def work(job):
-    run, out, name, src, vp, pitch, sigma = job
+    run, out, name, src, vp, pitch, sigma, max_cells = job
     x = np.load(Path(run) / "particles" / f"{src:04d}.npy")
     vol = np.full(len(x), vp, dtype=np.float32)
-    v, f, n, mv, dv, iso, pitch, err = surface(x, vol, pitch, sigma)
+    v, f, n, mv, dv, iso, pitch, err = surface(x, vol, pitch, sigma, max_cells=max_cells)
     # marching cubes on a density (high inside) winds the faces inward while
     # its normals (the data's descending gradient) already point out; turn
     # the faces out to match, so Cycles enters the water where the rays do
@@ -135,11 +134,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run", help="run_pipette.py output folder")
     ap.add_argument("--root", required=True, help="Objects-like folder to build for the renderer")
-    ap.add_argument("--frames", default="all", help="display frames to mesh (comma list), all, or none (the "
-                                                     "folder only, for slowmo_pipette.py)")
+    ap.add_argument("--frames", default="all", help="display frames to mesh (comma list) or all")
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--pitch", type=float, default=0.001, help="surface grid (m); the original is 1 mm")
     ap.add_argument("--sigma", type=float, default=0.7, help="Gaussian width in grid cells; the original is 0.7")
+    ap.add_argument("--max-cells", type=float, default=40e6,
+                    help="the surface grid's cell limit; past it a frame's pitch coarsens (and its blur widens), so "
+                         "a sequence that keeps one look sets it above its largest grid (the pour at 0.5 mm: 140e6)")
     a = ap.parse_args()
 
     run = Path(a.run)
@@ -162,9 +163,10 @@ def main():
         name = Path(row["file"]).name
         if by_file.setdefault(name, fr["source_frame"]) != fr["source_frame"]:
             raise RuntimeError(f"{name} names two source frames")
-    pick = None if a.frames == "all" else set() if a.frames == "none" else \
-        {Path(frames[int(i)]["objects"][WATER_KEY]["file"]).name for i in a.frames.split(",")}
-    jobs = [(str(run), str(dst / WATER_DIR), name, src, vp, a.pitch, a.sigma) for name, src in sorted(by_file.items())
+    pick = None if a.frames == "all" else {Path(frames[int(i)]["objects"][WATER_KEY]["file"]).name
+                                           for i in a.frames.split(",")}
+    jobs = [(str(run), str(dst / WATER_DIR), name, src, vp, a.pitch, a.sigma, int(a.max_cells))
+            for name, src in sorted(by_file.items())
             if (pick is None or name in pick) and (run / "particles" / f"{src:04d}.npy").exists()]
     print(f"[mesh] {len(jobs)} surfaces ({len(by_file)} named by the sequence)", flush=True)
     os.environ.setdefault("OMP_NUM_THREADS", "1")

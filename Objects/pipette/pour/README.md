@@ -8,26 +8,22 @@ cup and cone colliders) · **Renderer:** [Rendering/pipette_pour](../../../Rende
 The pipette object (`Objects/pipette`, asset `bomex250_guided_release_v6`) is a
 recorded 96.8 s robot run. Around 70 to 77 s the left hand tilts a 50 mL tube to
 105 degrees over a BOMEX 250 mL beaker and pours about 39 mL of water. The tube then
-knocks the beaker, which rocks by up to 16 degrees, and the hand withdraws. The
-recorded replay keeps its original water surfaces (`replay/animation/o0024`). This
-task re-simulates that water with surface tension and glass adhesion. The bodies
-follow their recorded poses unchanged. A 12.7 s slow-motion close-up is made of the
-pour (source frames 2087 to 2373, 0.33 to 1.2 times real time).
-
-Videos: [the whole clip](out/slow030_v8/pipette_pour_16x9.mp4) (12.7 s) and [5 to 8 s](out/slow030_v8/pipette_pour_5s-8s.mp4).
+knocks the beaker, which rocks by up to 16 degrees, and the hand withdraws. This task
+re-simulates that water with surface tension and glass adhesion. It changes nothing
+else: the bodies follow their recorded poses, the 900-frame display keeps its timing,
+and the object's records and original water track (`replay/animation/o0024`) stay
+as they are.
 
 ## Files
 
 | Path | Role |
 | --- | --- |
 | `run_pipette.py` | Scene: the water in the tube, the three colliders (tube and beaker as cups, the tip as a cone) driven by the recorded poses, the aspiration sink, and the saving of particles and collider poses. |
-| `mesh_pipette.py` | Water surfaces (splat, Gaussian, marching cubes at the volume-matched level). Also builds the renderer's replay folder (`--root`, links to `Objects/pipette/replay`). |
-| `slowmo_pipette.py` | Slow motion: the clock, body splines, the water blend (mean-flow advection, acceleration limit, settle smoothing), wet contact, floor film and per-frame surfaces. |
-| `run.sh` | The four stages (`simulate`, `slowmo`, `render`, `encode`) with the published settings. |
-| `configs/slow030_v8.json` | The exact arguments of every stage of the published clip, and recorded summary values. |
-| `render_presets/closeup_16x9.json` | Camera, exposure, water colour and backdrop of the close-up. |
+| `mesh_pipette.py` | Water surfaces (splat, Gaussian, marching cubes at the volume-matched level) for the display frames the run covers, in a replay folder (`--root`) that links everything else to `Objects/pipette/replay`. |
+| `run.sh` | The stages `simulate` and `mesh` with the published settings. |
+| `configs/pour.json` | The exact arguments of each stage and the recorded summary values. |
+| `render_presets/closeup_16x9.json` | Camera, exposure, water colour, backdrop and frames of the close-up. |
 | `out/run/` | The published run's `run.json` (setup and summary) and `log.csv` (per source frame timing and counts). |
-| `out/slow030_v8/` | The clip's `timeline.json` (per output frame: source time, blend keys, fitted levels, beaker frame), `poses.npz` (123 body tracks) and the two videos. |
 
 ## Inputs and frames
 
@@ -38,8 +34,9 @@ Videos: [the whole clip](out/slow030_v8/pipette_pour_16x9.mp4) (12.7 s) and [5 t
 - The aspiration record, Event `edd4231d` in `../experience/events/`. Nothing is
   aspirated inside the pour window. The Event is read, not changed.
 - Units are SI. Positions are in the replay's world frame (z up, the table at z = 0).
-  Source frame `k` is `k / 30` s of the run clock. Output frame `k` of the clip sits at
-  display position `726 + 0.3 k`.
+  Source frame `k` is `k / 30` s of the run clock. The run saves source frames 1829 to
+  2489, which the display shows as frames 678 to 846; the pour itself is display frames
+  726 to 840.
 
 ## Model
 
@@ -53,32 +50,36 @@ rack until 62.5 s) and ends at 83 s. Every source frame is saved.
 ## Commands
 
 From the repository root, with the MPM environment (`SW_PY`: Warp 1.16, PyTorch, SciPy,
-scikit-image), Blender 4.5 on `PATH` (or `BLENDER`) and ffmpeg:
+scikit-image) and, for rendering, Blender 4.5:
 
 ```sh
 source String_World_Solver/extensions_env.sh
-python Objects/fetch_assets.py pipette                     # the object's replay payload
+python Objects/fetch_assets.py pipette              # the object's replay payload
 
-# render the published clip from the published surfaces (about 80 min on an RTX 5090)
-python Objects/fetch_assets.py pipette_pour_slow030_v8
-ROOT=Objects CLIP=Objects/pipette/pour/out/slow030_v8 bash Objects/pipette/pour/run.sh render encode
+# re-simulate (about 40 min on an RTX 5090), then mesh (under a minute with 12 jobs)
+bash Objects/pipette/pour/run.sh simulate mesh
 
-# rebuild the slow motion from the published run, then render
+# or mesh the published run
 python Objects/fetch_assets.py pipette_pour_run
-RUN=Objects/pipette/pour/run bash Objects/pipette/pour/run.sh slowmo render encode
+RUN=Objects/pipette/pour/run bash Objects/pipette/pour/run.sh mesh
 
-# everything from the simulation on (about 40 min more on an RTX 5090)
-bash Objects/pipette/pour/run.sh simulate slowmo render encode
+# render the close-up of the pour (display frames 726 to 840, about 13 s per frame)
+blender -b --factory-startup -P Rendering/pipette_pour/render_pipette_closeup.py -- \
+    --root $SW_OUT/pipette/pour/root --frames 726:840 --width 1920 --height 1080 \
+    --samples 256 --device GPU --water dyed --water-color 0.10,0.55,0.90 --exposure -2 \
+    --backdrop 0.26,0.215,0.17 --camera=-0.09,-0.257,0.328 --target=-0.09,0.77,0.11 \
+    --round-heel 1.2 --ground-drop 0.1 --output $SW_OUT/pipette/pour/closeup
 ```
 
-Outputs go to `$SW_OUT/pipette/pour/` (`run/`, `root/`, `slow030_v8/` with
-`frames/`, and the two mp4 files). The task payloads are not part of
-`fetch_assets.py --all`; name them. `pipette_pour_run` (1.27 GB) installs into
-`Objects/pipette/pour/run/`. `pipette_pour_slow030_v8` (1.09 GB, 381 surfaces and
-their reports) installs into `Objects/pipette/replay/animation/o0024_slow030_v8/`,
-next to the original water track, which stays unchanged. Both come from the release
-`pipette-pour-20261207` and are SHA-256 checked against
-`Objects/payload_manifests/pipette_pour_*-files.json`.
+Outputs go to `$SW_OUT/pipette/pour/` (`run/`, `root/`, `closeup/`). The root also
+works with `Rendering/replay/blender_replay.py pipette --root $SW_OUT/pipette/pour/root`
+for the Lab view; render only display frames 678 to 846, the ones with rebuilt water.
+
+The run payload `pipette_pour_run` (1.27 GB: 661 particle frames, `run.json`, `log.csv`,
+`shells.npz`) comes from the release `pipette-pour-20261207` and installs into
+`Objects/pipette/pour/run/` (ignored by Git). It is SHA-256 checked against
+`Objects/payload_manifests/pipette_pour_run-files.json`, and it is not part of
+`fetch_assets.py --all`, so name it.
 
 ## Checks
 
@@ -86,16 +87,13 @@ next to the original water track, which stays unchanged. Both come from the rele
   (all PASS).
 - Run: `out/run/run.json` summary. All 160,344 particles live, none removed, 39.12 mL in
   the beaker at 83 s, 0.03 mL elsewhere.
-- Slow motion: one surface pitch (0.5 mm) for all 381 frames (`--max-cells` above the
-  largest grid). `timeline.json` records `settle_until` 2328 (the frame before the knock)
-  and each frame's blend keys and levels.
+- Mesh: `RUN=Objects/pipette/pour/run bash Objects/pipette/pour/run.sh mesh` writes 169
+  surfaces, all at 0.5 mm (`--max-cells` above the largest grid, so the look does not
+  change between frames), each within 0.4 % of the particles' volume.
 - Reproduction: a re-run is not bit-identical. The GPU's atomic sums change order from
   run to run, so after 0.5 s particles differ by up to 0.13 mm (99th percentile
   0.01 mm). That is the same for the original script run twice, and the splash's detail
-  diverges further over the 22 s. The published run is therefore the payload. From it,
-  `RUN=Objects/pipette/pour/run bash Objects/pipette/pour/run.sh slowmo` reproduces the
-  published timeline, poses and all 381 surfaces byte for byte. A rendered frame matches
-  the published one apart from Cycles sampling noise in the refracting water.
+  diverges further over the 22 s. The published run is therefore the payload.
 
 ## Limits
 
@@ -106,11 +104,10 @@ next to the original water track, which stays unchanged. Both come from the rele
   the film loses less energy than real water's, and the splash up the beaker wall
   (2 to 4.5 cm) may be somewhat high.
 - At 1.25 mm cells the capillary length is about two cells. A falling sheet thinner
-  than a cell tears into holes (output frames about 158 to 176). The cell next to the
-  glass is not resolved, so the surface is carried to the glass for rendering
-  (`--wet`, `--film`).
-- The surfaces are smoothed for display. The mesh volume is 25 % above the particles'
-  on average (44 % at most): the 1.5 mm blur, the surface carried into the glass
-  (`--wet`) and the floor film. Use the particles, not the meshes, for volume.
+  than a cell tears into holes, and the run's walls hold the water about a cell off the
+  glass, so a surface meshed from the particles shows a thin gap at the glass, and the
+  level fitted per frame flickers slightly.
+- The display steps 1 to 4 source frames per frame, as the original replay does; the
+  water follows that timing.
 - This is a visual re-simulation. Its acceptance is the gates above, not a comparison
   with measured water.

@@ -28,7 +28,7 @@ and shared runner. Parameter variants use the same task entry.
 ```text
 Objects/
   box/ bread/ cloth/ pipette/ rope/ shoelace/ shuffle/  # existing replay + Events/Schemas
-  pipette/pour/         # pipette_pour: the pour re-simulated with MPM, slow motion, close-up
+  pipette/pour/         # pipette_pour: the pour's water re-simulated with MPM at the recorded timing
   bimanual/             # VVeiCao's 15 tasks, common task helpers, videos and render_presets/
   audio_signal/         # wx83's plucks, shakebox, basketball, tabledrop, selfdrop, clutter, console
   tactile/

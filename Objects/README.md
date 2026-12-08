@@ -43,7 +43,7 @@ Objects/
       out/<id>/             # archived scene evidence, not source code
   box/  bread/  cloth/  pipette/  rope/  shoelace/  shuffle/
                             # seven object libraries: replay + experience
-  pipette/pour/             # pipette_pour: the pour re-simulated (MPM), slow motion, close-up
+  pipette/pour/             # pipette_pour: the pour's water re-simulated (MPM) at the recorded timing
 ```
 
 | Group | Individual task entries | Runner / implementation |
@@ -53,7 +53,7 @@ Objects/
 | FEM tactile, harp | [harp_sensing](tactile/fem/README.md#harp_sensing) | Saved-run sensor conversion; `configs/harp_fine.json` selects fine sampling |
 | FEM tactile, seven probe IDs | [tension](tactile/fem/tasks/README.md#tension), [thickness](tactile/fem/tasks/README.md#thickness), [count](tactile/fem/tasks/README.md#count), [two_strings](tactile/fem/tasks/README.md#two_strings), [vibration](tactile/fem/tasks/README.md#vibration), [loudness](tactile/fem/tasks/README.md#loudness), [slip_off](tactile/fem/tasks/README.md#slip_off) | Shared `gen_string_task.py <id>`, one config and asset directory per ID; vibration includes the mute variant |
 | MuJoCo tactile, ten scenes | [push_t_centred](tactile/mujoco/README.md#push_t_centred), [push_t_off_centre](tactile/mujoco/README.md#push_t_off_centre), [cap_unscrew](tactile/mujoco/README.md#cap_unscrew), [cap_tighten](tactile/mujoco/README.md#cap_tighten), [pipette_first_stop](tactile/mujoco/README.md#pipette_first_stop), [pipette_second_stop](tactile/mujoco/README.md#pipette_second_stop), [button_click](tactile/mujoco/README.md#button_click), [lace_pull](tactile/mujoco/README.md#lace_pull), [rope_twirl](tactile/mujoco/README.md#rope_twirl), [pinch_slip](tactile/mujoco/README.md#pinch_slip) | Shared `scenes.py <id>`; compiled XML, sensor arrays and summaries are separated by ID |
-| Pipette pour | [pipette_pour](pipette/pour/README.md) | `pipette/pour/run.sh` stages (simulate, slowmo, render, encode); published run and surfaces as named payloads |
+| Pipette pour | [pipette_pour](pipette/pour/README.md) | `pipette/pour/run.sh` stages (simulate, mesh); the published run as a named payload; close-up renderer in `Rendering/pipette_pour` |
 
 New tasks should normally use this structure; only create directories the task
 actually needs:
@@ -119,11 +119,11 @@ in each object folder and [payloads.json](payloads.json). Rendering code is in
 is in `../String_World_Solver/`. The latest pipette includes pouring and return.
 
 Task payloads are not part of `--all`; name them. The re-simulated pipette pour's
-run and slow-motion surfaces ([pipette_pour](pipette/pour/README.md)) come from the
-release `pipette-pour-20261207`:
+run ([pipette_pour](pipette/pour/README.md)) comes from the release
+`pipette-pour-20261207`:
 
 ```sh
-python Objects/fetch_assets.py pipette_pour_run pipette_pour_slow030_v8
+python Objects/fetch_assets.py pipette_pour_run
 ```
 
 The manifest JSONs are the small index, not a substitute for downloading the
