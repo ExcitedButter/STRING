@@ -130,6 +130,96 @@ before its first landing on in every run.
 | `selfdrop/out_robot/` | with the robot and the physically based audio |
 | `selfdrop/out_phys/`, `selfdrop/out/` | without the robot, with the physically based and the first version's audio |
 
+## 8. G1 body, Sharpa hands, dice, footsteps upstairs (`diceshake/`, `footsteps/`, `dicedrop/`, `diceclutter/`)
+
+Prompt:
+
+> I want to change the embodiedment for all audio segements in this page, use G1 作为本体 用sharpa的手 而且这应该用string world里面自己的sharpa手
+> 应该握住整个物体 然后把object换成骰子 第二个场景有没有办法把听声辨位变成csgo的一个场景 比如说你在一楼 你听到楼上的脚步声
+
+The four scenes of the demo page, made again. The older folders are kept unchanged.
+
+**Robot.** A Unitree G1 (29 joints) with this repository's Sharpa Wave hands (`String_World_Solver/FEM/asset/robot/yam_sharpa`)
+in place of its own hands: `robot/build_g1_sharpa.py` writes `robot/g1_sharpa/g1_sharpa.urdf` (sources and licences in the
+README there). `robot/g1viz.py` poses it with the solver's IK (`tool/ik/yam_kin.py`, extended to the whole body: 7 arm joints
+and the waist pitch). The hand wraps the object: the palm is laid on one face and each finger closes joint by joint until its
+links touch the object, so all five fingers and the palm are on it (`G1.plan_grasp`); the hand then moves rigidly with the
+object. The head camera is the G1's own d435 and the ears are at its head, both taken from the posed robot (`stance.json`).
+
+| Scene | Folder | What changed | Clips |
+|---|---|---|---|
+| 1 Shake the box | `diceshake/` | three 16 mm dice loose in a 10 x 7 x 5 cm box, or the same mass fixed; the right hand holds the box round its end | `shake_{loose,fixed}_{opaque,cut}.mp4`; the two opaque videos are the same frames |
+| 2 Footsteps upstairs | `footsteps/` | replaces the basketball: the robot stands on the ground floor; somebody walks eight steps on the timber floor above, to its left, to its right, or straight ahead | 3 paths x 3 seeds, `steps_DIR_sSEED_{front,verify}.mp4`; the front video is one still picture of the room |
+| 3 The die slips toward the robot | `dicedrop/` | a 6 cm die held in the right hand is drawn back over the table's near edge and let go; it lands at the robot's feet, out of the picture, and tumbles left, right, or under the table | 3 directions x 3 seeds, `drop_DIR_sSEED_{front,verify}.mp4` |
+| 4 Latest accident | `diceclutter/` | three 4 cm dice fall off perches at the table's left, right and far side while the right hand holds a fourth die over the tray; the narrow head-camera picture shows only the tray | 6 orders, `acc_ORDER_{front,verify}.mp4` |
+
+Each folder has `gen_*.py` (scene), `run_set.sh` or `../sim.sh` (solver), a sound script (physically based: FEM modes of the
+die, Hertz contact, plates, room), a renderer, and `make_clips.sh`, which writes `out/` (clips, wav, `labels.json`) and
+`out_ablation/` (mute / mono / swap of the test clips). Paths are relative to the repository; Python is
+`String_World_Solver/env/bin/python`.
+
+`page_g1/` is the demo page for this set (`index.html` and the clips it shows, in the layout of the earlier page).
+
+Footsteps: each footfall is a simulated boot (3 kg effective mass, landing at 0.7 m/s, heel first) on the solver's floor. The
+force it puts on the floor drives a plate model of one bay of a 22 mm timber floor; the sound radiates from the ceiling point
+under the foot into the ground-floor room (10 x 8 x 2.6 m, RT60 0.7 s) and to the two ears. Azimuths move from one side of the
+robot to the other (left / right paths) or stay near the middle (ahead); elevation falls from about 40-60 to 20 degrees.
+
+Results of this set (from `labels.json`): dice box 475 impacts loose, 0 fixed. Dice drop: the die is last in the head camera's
+picture 0.26 s before its first landing in all nine runs; it ends at 233-259 degrees (left), 111-142 (right), 333-3 (under),
+1.0-1.7 m away. Cluttered table: no falling die enters the narrow picture in any of the six orders and all three stay on the
+table; ITD about -0.25 ms (left), +0.28 (right), +0.10 (far). Footsteps: ITD goes from +0.2..0.3 to -0.5 ms (left), -0.3 to +0.5 ms (right), stays within 0.1 ms (ahead).
+
+Limits of this set, in addition to the ones below:
+
+- The robot is still drawn, not simulated. The die leaves the hand because the solver releases it, not because fingers open;
+  the drawn grip loosens at that time. In `dicedrop/` the sloping plane that sends the die sideways also passes under where
+  the robot's feet are drawn; the board is drawn only in front of the toes.
+- The Sharpa hands are fixed to the G1's wrists by a mount we chose (no published adapter). The fingers are checked against
+  the object only, not against each other or the table.
+- Footsteps: the walker upstairs is a drawing over simulated boots, and every footfall is the same boot dropped the same way,
+  so the eight steps of a clip differ only by place. The floor is one plate with assumed size and damping; sound through
+  the stairwell or walls is not modelled. With a spherical head and no pinna, "ahead" and "behind" above the robot differ
+  only through the room's reflections, and elevation is not encoded at all.
+- Cluttered table: the head-camera video is rendered once, cut at 3.3 s (the end of the narrow view) and shared by the six
+  orders, with the sound cut at the same time; after 3.3 s the wide picture would show dice that may still be moving.
+- Dice drop: the head-camera video is rendered once and shared by the nine runs. The run `drop_right_s0` was simulated with
+  the table's apron panel missing from its mesh (the file was being rewritten when the solver read it); the die never comes
+  within 4 cm of where the panel is, and the renders draw the table from the mesh file.
+  The table is 0.8 m deep so that the far die cannot roll off its far edge (with 0.6 m it did in two of six runs).
+- In eight of the nine dice-drop clips the die is still rolling when the clip ends (3.2 s).
+
+## 9. Listen to the die, a gunfight, and the robot acting on what it heard (`diceroll/`, `gunfight/`, `footsteps/`)
+
+Prompts:
+
+> 我觉得这个掷骰子应该是通过你声音可以判断骰子的点数
+
+> 我觉得那个csgo需要是知道脚步来自哪里 然后指导这个机器人去找她 然后还需要有个枪战的 根据声音判断枪声来自哪里
+
+**Listen to the die (`diceroll/`).** A uniform die sounds the same on all six faces, so the number cannot be heard. Here the
+die's faces carry caps of six materials (1 steel, 2 wood, 3 hard plastic, 4 soft plastic, 5 rubber, 6 foam). The robot shakes a
+closed tin with the die in it, holds it still and gives it two short upward jolts; the die hops and lands flat on the face it
+rests on. A cap sounds only in a flat landing (face normal within 12 degrees of the wall's): its Hertz contact time on the
+steel wall sets how bright the tap is (0.04 ms for steel to 2.8 ms for foam at 0.3 m/s). The number shown is seven minus the
+face that is down. `gen_roll.py`, `run_set.sh` (28 seeds were run to get all six numbers), `roll_sound.py` (also the reference
+taps, `--refs`), `render_roll.py`, `make_clips.sh`. The six clips in `out/` show 1 to 6; in each, all 18 to 21 flat landings
+after the first jolt are on the face that is down. Assumed: the caps change only the sound (the solver moves a uniform die),
+the caps' dome radius (5 cm), the two cap materials added in `roll_sound.py`, the hand's damping of the tin, and a soft limiter
+on the loudest hits.
+
+**Gunfight (`gunfight/`).** In the footsteps room, shooters stand to the robot's sides and behind it, outside the head
+camera's picture: five single shooters (three shots each) and two duels (`scene.py`). A shot is a Friedlander muzzle blast and a
+spent case; the cases are simulated bodies (`gen_casings.py`, six cases in one run) whose floor landings ring assumed case
+modes. `shot_sound.py`, `render_fight.py`, `make_clips.sh`. Bearings of the muzzles: 77 (right), 121, 180, 239, 283 (left)
+degrees, 1.6 to 3.0 m away. Assumed: the blast is the same in every direction, no bullet, the case level (raised from about
+100 dB to 30 dB below the blast) and its ring frequencies.
+
+**The robot acts.** In the check views the robot now uses the answer: after the footsteps it turns and walks to the place under
+the last footfall (`render_walk.py --act`, `G1.place`, `G1.gait` in `robot/g1viz.py`); after a gunfight it turns to face the
+last shot. Both use the true place from the labels, not a model's estimate, and the walk is a drawn gait, not a simulated one.
+Three crates of the room were moved out of the robot's way.
+
 ## Limits
 
 - Nobody has listened to these clips yet; the levels and timbres are unchecked by ear.
