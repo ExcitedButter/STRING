@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String World tactile: handheld GelSight on a G1</title>
+<style>
+:root{--bg:#f6f5f2;--fg:#1c1d1f;--mut:#5c6068;--line:#d9d7d1;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#141517;--fg:#e8e8e6;--mut:#a0a4ab;--line:#2c2e33;--card:#1b1d20}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}h2{font-size:20px;margin:40px 0 8px}h3{font-size:16px;margin:24px 0 0}a{color:inherit}
+p{margin:8px 0;max-width:76ch}.mut{color:var(--mut)}
+video,img{width:100%;border-radius:8px;border:1px solid var(--line);background:#000;display:block;margin:12px 0}
+table{border-collapse:collapse;margin:12px 0;font-size:14px;width:100%}th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.wrap{overflow-x:auto}ul{padding-left:20px;max-width:76ch}
+</style></head><body><main>
+<h1>Touch scenes with a handheld GelSight-type sensor</h1>
+<p class="mut">String World FEM solver. A Unitree G1 with Sharpa hands holds one sensor in each hand. Three tasks after the ACTS / React data: PushT, Rope, Motherboard.</p>
+<p>The gel pad of each sensor is a soft body inside the solver. The tactile image is drawn from the solved shape of the gel face, and the force on the sensor comes from the gel's elastic stress with the solver's own material law. The robot and the sensor housing are drawn, not simulated; the motions are scripted.</p>
+<p class="mut">Each clip: robot view, top view, the two wrist cameras, the two tactile images, and the normal and shear force on each sensor.</p>
+
+<h2>1. PushT</h2>
+<p>Both pads press on top of the T and carry it by friction to the green outline. The T ends 54.4 mm right, 34.4 mm forward and turned 34.9&deg; (goal 55, 35, 35&deg;). Normal force about 3.7 N on each pad, shear up to 2.3 N.</p>
+<video controls muted loop playsinline src="pusht.mp4"></video>
+
+<h2>2. Rope</h2>
+<p>The left pad holds a twisted three-strand rope down; the right pad presses near the other end and drags it forward. The strands show as diagonal ridges in the tactile images. The right pad's force falls from 5 N to 0.5 N as the rope rolls under it.</p>
+<video controls muted loop playsinline src="rope.mp4"></video>
+
+<h2>3. Motherboard</h2>
+<p>Each pad visits three parts of a fixed board, presses and lifts. Left: memory slot walls, heat-sink fins, capacitors. Right: chip corner, 2&times;6 pin header, port frame. Normal force 2 to 7 N.</p>
+<video controls muted loop playsinline src="board.mp4"></video>
+
+<h2>The sensor as drawn</h2>
+<p>A rough model after the handheld device on the ACTS page: sensor module with the gel at its tip, hung under a bar; a grip the robot hand wraps; two tracking balls; a wrist camera on the bar.</p>
+<img src="hardware.png" alt="Close view of two handheld sensors held by Sharpa hands, their gel tips pressing on a blue T block">
+
+<h2>Force against indentation of the pad</h2>
+<p>The same pad pressed on a fixed flat plate. The scenes' press depths were chosen from this curve.</p>
+<div class="wrap"><table><tr><th>Press, mm</th><td>0.1</td><td>0.2</td><td>0.3</td><td>0.4</td><td>0.5</td><td>0.6</td><td>0.7</td><td>0.8</td></tr>
+<tr><th>Normal force, N</th><td>0.67</td><td>2.85</td><td>6.19</td><td>10.26</td><td>14.75</td><td>19.56</td><td>24.66</td><td>30.03</td></tr></table></div>
+<p class="mut">Pad: 18 &times; 18 &times; 3 mm with a 0.5 mm dome, stable neo-Hookean, E 0.15 MPa, &nu; 0.45. Friction: gel 1.0, table 0.25.</p>
+
+<h2>Compared with the ACTS recordings</h2>
+<p>For each task: first the ground-truth row of one long clip from the ACTS supplementary page (people holding the real sensors; columns are scene, wrist left, wrist right, tactile left, tactile right), then the String World clip. The ACTS clips are copied from <a href="https://acts-anon.github.io/">acts-anon.github.io</a> with their prediction row cropped away; they are not part of the repository.</p>
+<h3>PushT</h3>
+<video controls muted loop playsinline src="acts_pusht.mp4"></video>
+<video controls muted loop playsinline src="pusht.mp4"></video>
+<h3>Rope</h3>
+<video controls muted loop playsinline src="acts_rope.mp4"></video>
+<video controls muted loop playsinline src="rope.mp4"></video>
+<h3>Motherboard</h3>
+<video controls muted loop playsinline src="acts_board.mp4"></video>
+<video controls muted loop playsinline src="board.mp4"></video>
+<div class="wrap"><table>
+<tr><th></th><th>ACTS / React (real)</th><th>String World (here)</th><th>Match</th></tr>
+<tr><th>Streams</th><td>Scene from above, two wrist cameras, two tactile images; 15 fps</td><td>The same five, plus a robot view and a force plot; 25 fps</td><td>Same set</td></tr>
+<tr><th>Sensor look</th><td>Silver module, red light strip, dark gel tip, tracking frame with balls</td><td>White module with the same strip and tip, bar with two balls, grip</td><td>Rough likeness</td></tr>
+<tr><th>Who holds it</th><td>Human fingers on a small tracked handle</td><td>Sharpa hand wrapped round a grip; drawn, not simulated</td><td>Changed on purpose</td></tr>
+<tr><th>Tactile image, no contact</th><td>Uneven: grey-bright centre, yellow top edge, green right edge, specks on the gel</td><td>One flat olive tone</td><td>Differs</td></tr>
+<tr><th>Tactile image, in contact</th><td>Faint: an edge is a thin coloured line, slot walls are soft blue and yellow stripes</td><td>Strong red, green and blue shading; every edge is sharp</td><td>Same kind of pattern, far too much contrast</td></tr>
+<tr><th>PushT contact</th><td>The T's edge crosses the pad as a line</td><td>Pads sit wholly on the T's top face, so the image shows only the pad's own outline</td><td>Differs</td></tr>
+<tr><th>Rope</th><td>Thick natural rope, wider than the sensor; it bends into curves on the table</td><td>16 mm rope; stays nearly straight and pivots about the held end</td><td>Differs</td></tr>
+<tr><th>Motherboard</th><td>A real board, densely populated</td><td>Seven kinds of part on a flat board</td><td>Much simpler</td></tr>
+<tr><th>Normal force</th><td>Derived from the tactile image; 0 to 5.3 N in the published traces, in steps</td><td>From the gel's stress; typically 2 to 5 N, one press at 7.3 N; shear also given</td><td>Same range</td></tr>
+<tr><th>Making contact</th><td>0 to 2.6 N over about 0.4 s in the published trace</td><td>90% of the hold force within 0.04 to 0.12 s</td><td>Ours is 3 to 10 times faster</td></tr>
+</table></div>
+<p class="mut">The ACTS side of the table is read from three clips and the force traces printed on their page, not from the dataset, which is not released.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>Scripted, open-loop motions; no policy. The robot is not a body of the solver.</li>
+<li>The round rope rolls under a pad that drags it sideways. A softer rope rolled out from under the pads, so the one shown is stiff in torsion and pivots more than it bends.</li>
+<li>The force is not cross-checked against the solver's contact forces, and nothing is compared with a real GelSight. The image is a shading of the solved membrane, not a calibrated optical model.</li>
+</ul>
+</main></body></html>
