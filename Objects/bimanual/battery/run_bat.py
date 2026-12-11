@@ -40,10 +40,10 @@ POLICY (closed)
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, re, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "common")); import swpaths as SP  # noqa: E402
@@ -225,7 +225,7 @@ if a.replay:
         FREE.update({L: np.load(os.path.join(SRC, "signals.npz"))["free_" + L] for L in LINKS}); HOLD["S"] = np.load(os.path.join(SRC, "signals.npz"))["hold_S"]; HOLD["M"] = np.load(os.path.join(SRC, "signals.npz"))["hold_M"]
         prev = f_cut; event(kind="branch", source=a.branch, step=st_cut, phase=a.branch_phase)
         if not a.dry:
-            from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+            from String_World.FEM.extensions.bimanual import compliant_hand
             runner._write_asset(); chb = compliant_hand.build(runner.asset, runner.fcdir, runner.fingers, substeps=runner.sub, report_error=False, **runner.fc); chb.install(make_cfg(), objects=runner.objects, mu=runner.mu)
             SIG.append(runner.signals(0, st_cut))
     for e in ends:
@@ -272,7 +272,7 @@ else:
             if e["kind"] == "hold_tare" and e["t"] <= st_cut * NB["dt"] + 1e-9: HOLD["S"] = np.array(e["S"]); HOLD["M"] = np.array(e["M"])
         event(kind="branch", source=a.branch, step=st_cut, phase=a.branch_phase)
         if not a.dry:                                                  # the inherited signals (the policy's first reading after the branch = the source's last one)
-            from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+            from String_World.FEM.extensions.bimanual import compliant_hand
             runner._write_asset(); chb = compliant_hand.build(runner.asset, runner.fcdir, runner.fingers, substeps=runner.sub, report_error=False, **runner.fc); chb.install(make_cfg(), objects=runner.objects, mu=runner.mu)
             SIG.append(runner.signals(0, st_cut))
     else:
@@ -457,6 +457,6 @@ if not a.dry:
                    result=result, cradle=CR, B_CR=B_CR), open(os.path.join(RUN, "episode.json"), "w"), indent=1, default=float)
     sm = runner.summary(); print("episode done: %d segments, %d steps, solver wall %.0f s (stepping %.0f s), total wall %.0f s" % (sm["segments"], sm["steps"], sm["solver_wall_s"], sm["solver_steps_s"], time.time() - t_start))
 else:
-    runner._write_asset(); from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    runner._write_asset(); from String_World.FEM.extensions.bimanual import compliant_hand
     compliant_hand.build(runner.asset, runner.fcdir, fingers, substeps=runner.sub, report_error=False, **runner.fc)
     print("dry run: %d frames (%.1f s), phases %d; asset written to %s" % (len(rb.Q), len(rb.Q) / FPS, len(PH), runner.asset))

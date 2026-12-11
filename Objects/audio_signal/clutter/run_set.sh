@@ -1,8 +1,8 @@
 #!/bin/bash
 # Find the repository without a machine-specific checkout path.
 _sw_checkout="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-while [[ ! -f "$_sw_checkout/String_World_Solver/extensions_env.sh" && "$_sw_checkout" != / ]]; do _sw_checkout="$(dirname "$_sw_checkout")"; done
-source "$_sw_checkout/String_World_Solver/extensions_env.sh"
+while [[ ! -f "$_sw_checkout/String_World/extensions_env.sh" && "$_sw_checkout" != / ]]; do _sw_checkout="$(dirname "$_sw_checkout")"; done
+source "$_sw_checkout/String_World/extensions_env.sh"
 unset _sw_checkout
 mkdir -p "$SW_AUDIO_OUT/clutter/out" "$SW_AUDIO_OUT/clutter/out_phys" "$SW_FEM_OUTPUT"
 # run_set.sh : the six orders of the three accidents (L = left, R = right, F = far; acc_LFR = left first, right last), one GPU each

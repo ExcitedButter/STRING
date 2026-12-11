@@ -4,10 +4,10 @@ restart file of a scene that has them (all vertices in global order: bodies, the
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import sys, numpy as np
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))   # common/ (compliant_hand)
 LINKS = ("thumb", "thumb_PP", "pinky", "pinky_MP", "index", "index_MP")          # "<finger>" = distal link + its cover
@@ -18,7 +18,7 @@ def read_msh_nodes(path):
 
 
 def install(cfg, motion_dir, sub, f_max, mu, density=400.0, links=LINKS):
-    from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    from String_World.FEM.extensions.bimanual import compliant_hand
     specs = ["%s_%s" % (s, l) for s in ("left", "right") for l in links]
     ch = compliant_hand.build(str(motion_dir), str(motion_dir / "fc"), specs, K=f_max / 0.0015, F_max=f_max, zeta=1.0, friction=mu, mu_hand=mu, density=density, substeps=sub, report_error=False)
     pins = joint_pins(ch); ch.springs += pins

@@ -13,9 +13,9 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 AREAS = (
     'Objects/audio_signal', 'Objects/bimanual', 'Objects/tactile',
-    'String_World_Solver/Audio', 'String_World_Solver/Tactile',
-    'String_World_Solver/FEM/extensions', 'Rendering/bimanual',
-    'String_World_Solver/MPM/extensions', 'Rendering/pipette_pour', 'Objects/pipette/pour',
+    'String_World/Audio', 'String_World/Tactile',
+    'String_World/FEM/extensions', 'Rendering/bimanual',
+    'String_World/MPM/extensions', 'Rendering/pipette_pour', 'Objects/pipette/pour',
 )
 
 
@@ -26,7 +26,7 @@ def git(*args):
 class RepositoryLayoutTests(unittest.TestCase):
     def test_only_four_code_roots_and_canonical_tasks(self):
         roots = {p.name for p in ROOT.iterdir() if p.is_dir() and not p.name.startswith('.')}
-        self.assertEqual(roots, {'Objects', 'String_World_Solver', 'Rendering', 'String_World_Harness'})
+        self.assertEqual(roots, {'Objects', 'String_World', 'Rendering', 'String_Agent'})
         for name in AREAS:
             self.assertTrue((ROOT / name).is_dir(), name)
         for name in ['audio_signal', 'Bimanual_Tasks', 'tactile', 'tactile_mujoco']:
@@ -37,7 +37,7 @@ class RepositoryLayoutTests(unittest.TestCase):
             for path in (ROOT / area).rglob('*.py'):
                 tree = ast.parse(path.read_text(), filename=str(path))
                 for node in ast.walk(tree):
-                    if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith('String_World_Solver'):
+                    if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith('String_World'):
                         target = ROOT.joinpath(*node.module.split('.'))
                         self.assertTrue(target.is_dir() or target.with_suffix('.py').is_file(), (path, node.module))
                         if target.is_dir():
@@ -60,7 +60,7 @@ class RepositoryLayoutTests(unittest.TestCase):
                     self.assertTrue((path.parent / target.split('#')[0]).exists(), (path, target))
 
     def test_portable_python_and_shell_paths_from_another_cwd(self):
-        spec = importlib.util.spec_from_file_location('layout_paths', ROOT/'String_World_Solver/paths.py')
+        spec = importlib.util.spec_from_file_location('layout_paths', ROOT/'String_World/paths.py')
         paths = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(paths)
         values = {'mass': 0.12, 'gravity': [0, 0, -9.81], 'file': '../../Objects/audio_signal/configs/av_pluck_A1.json'}

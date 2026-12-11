@@ -135,7 +135,7 @@ Rendering/bimanual/render_all.sh cardtable_f0_c7u_hg45 cardtable close wide
 | file | purpose |
 |---|---|
 | `capture.py` | records a task renderer's geometry per frame (ViewerGL swapped for a recorder, write guards, `--cpu`) |
-| `capture.sh` | runs `capture.py` on the CPU at 25 fps for one capture (cwd `String_World_Solver/FEM`) |
+| `capture.sh` | runs `capture.py` on the CPU at 25 fps for one capture (cwd `String_World/FEM`) |
 | `lab_render.py` | Blender/Cycles render of a capture in the Lab look (bread Lab rig, task json) |
 | `render_job.sh` | renders one frame range of one capture / view on one GPU |
 | `render_all.sh` | all 130-frame chunks of the given views of one capture, then the encode (replaces the queue scripts) |

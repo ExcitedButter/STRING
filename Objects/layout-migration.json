@@ -93,6 +93,14 @@
     {
       "from": "Rendering/bimanual/tasks",
       "to": "Objects/bimanual/render_presets"
+    },
+    {
+      "from": "String_World_Solver",
+      "to": "String_World"
+    },
+    {
+      "from": "String_World_Harness",
+      "to": "String_Agent"
     }
   ],
   "note": "Moves are applied in order. Historical result files retain their original scientific content."

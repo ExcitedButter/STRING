@@ -1,6 +1,6 @@
 > **Integrated paths:** task scenes/reports live here; `tm.py`, `tacmap.py`,
 > `pinch.py`, sensor assets and verification live in
-> `String_World_Solver/Tactile/mujoco/`. From this directory, source `env.sh`.
+> `String_World/Tactile/mujoco/`. From this directory, source `env.sh`.
 > Set `SW_SHARPA_WAVE` to the external `wave_01` package and `SW_PY` to a compatible
 > Python before sourcing. New results go to `$SW_OUT/tactile/mujoco/out/`.
 > `python report.py --archived` reads the committed historical summaries instead.
@@ -15,7 +15,7 @@ is described in the paper but not released, so this is an independent implementa
 
     source env.sh                          # headless EGL rendering, thread limits, $PY
     $PY -I scenes.py all                   # or one scene name; about 8 min for all ten on a busy node
-    $PY -I ../../../String_World_Solver/Tactile/mujoco/tests/verify.py                 # registration, press test, mj_ray cross-check, negative controls (about 3 min)
+    $PY -I ../../../String_World/Tactile/mujoco/tests/verify.py                 # registration, press test, mj_ray cross-check, negative controls (about 3 min)
     $PY -I report.py                       # new results under $SW_OUT/tactile/mujoco/out/
     $PY -I report.py --archived            # committed results shown below
 
@@ -26,13 +26,13 @@ used only for off-screen rendering through EGL.
 
 | Path | Content |
 | --- | --- |
-| `String_World_Solver/Tactile/mujoco/tm.py` | the hand model, the Tacmap sensor for MuJoCo, contact-force readout, the recorder |
-| `String_World_Solver/Tactile/mujoco/tacmap.py` | Sharpa's sensor maps, quantisation and blur (copied from the String_World tactile work) |
-| `String_World_Solver/Tactile/mujoco/pinch.py` | thumb-index pinch poses by inverse kinematics |
+| `String_World/Tactile/mujoco/tm.py` | the hand model, the Tacmap sensor for MuJoCo, contact-force readout, the recorder |
+| `String_World/Tactile/mujoco/tacmap.py` | Sharpa's sensor maps, quantisation and blur (copied from the String_World tactile work) |
+| `String_World/Tactile/mujoco/pinch.py` | thumb-index pinch poses by inverse kinematics |
 | `scenes.py` | the ten scenes |
 | `viz.py` | the clip compositor |
-| `String_World_Solver/Tactile/mujoco/tests/verify.py` | the checks reported below; new validation output goes under `$SW_OUT/validation/tactile_mujoco/` |
-| `String_World_Solver/Tactile/mujoco/assets/sharpa/` | Sharpa's sensor maps (Apache 2.0, licence included) |
+| `String_World/Tactile/mujoco/tests/verify.py` | the checks reported below; new validation output goes under `$SW_OUT/validation/tactile_mujoco/` |
+| `String_World/Tactile/mujoco/assets/sharpa/` | Sharpa's sensor maps (Apache 2.0, licence included) |
 | `out/<scene>/` | `<scene>.mp4`, `tacmap.npz`, `<scene>.xml` (the compiled scene), `summary.json` |
 | `out/verify.log`, `out/verify.json`, `out/results_table.md` | test output and the table |
 

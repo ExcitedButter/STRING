@@ -8,5 +8,5 @@
 
 Only scene definitions, task-specific visualization/evaluation, configurations
 and curated results live here. Shared sensor/force code and implementation tests
-are in [String_World_Solver/Tactile](../../String_World_Solver/Tactile/README.md).
+are in [String_World/Tactile](../../String_World/Tactile/README.md).
 Use the root README for portable setup and task/commit conventions.

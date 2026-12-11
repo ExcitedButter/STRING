@@ -4,7 +4,7 @@ Source: wx83's tactile branch. Each ID below has a named section, a
 `configs/<id>.json` and `assets/<id>/`. The shared
 [gen_string_task.py](gen_string_task.py) builds the scenario and
 [make_task_clip.py](make_task_clip.py) presents its saved results.
-Reusable sensing is in [Solver/Tactile/fem](../../../../String_World_Solver/Tactile/README.md).
+Reusable sensing is in [Solver/Tactile/fem](../../../../String_World/Tactile/README.md).
 
 | ID | Goal | Config / assets |
 | --- | --- | --- |
@@ -22,12 +22,12 @@ From the repository root, with a built FEM `cs_run`, the original harp assets,
 sensor maps and compatible Python environment:
 
 ```sh
-source String_World_Solver/extensions_env.sh
+source String_World/extensions_env.sh
 sw_probe_task=tension  # replace with one of the seven IDs above
 "$SW_PY" Objects/tactile/fem/tasks/gen_string_task.py "$sw_probe_task"
 (cd "$SW_FEM" && "$SW_CS_RUN" "$SW_REPO/Objects/tactile/fem/tasks/configs/$sw_probe_task.json" --output "$SW_FEM_OUTPUT/tactile_task_$sw_probe_task")
 mkdir -p "$SW_OUT/tactile/fem/out"
-"$SW_PY" String_World_Solver/Tactile/fem/tactile_from_run.py "$SW_FEM_OUTPUT/tactile_task_$sw_probe_task" --out "$SW_OUT/tactile/fem/out/task_${sw_probe_task}_tacmap.npz"
+"$SW_PY" String_World/Tactile/fem/tactile_from_run.py "$SW_FEM_OUTPUT/tactile_task_$sw_probe_task" --out "$SW_OUT/tactile/fem/out/task_${sw_probe_task}_tacmap.npz"
 "$SW_PY" Objects/tactile/fem/tasks/make_task_clip.py "$sw_probe_task"
 ```
 

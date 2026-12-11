@@ -4,13 +4,13 @@
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import json, os, sys, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common")); import swpaths as SP  # noqa: E402
-from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+from String_World.FEM.extensions.bimanual import compliant_hand
 HERE = SP.out("envelope"); name = sys.argv[1]; run = os.path.join(HERE, name); meta = _sw.load_json(run + "_meta.json")
 r = compliant_hand.read_run(run, meta["fc_meta"]); g = np.load(os.path.join(meta["scene_dir"], "grids.npz"), allow_pickle=True); ne, nl = meta["n_env"], meta["n_letter"]
 z = np.load(os.path.join(HERE, meta["hand_asset"], "motion.npz"), allow_pickle=True); BQ = z["body_q"]; names = [str(n).split("/")[-1] for n in z["body_names"]]; bi = names.index("right_index_DP")

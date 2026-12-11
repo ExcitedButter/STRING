@@ -10,10 +10,10 @@ Also lists the Dirichlet regions of the button body from the scene JSON.   pytho
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import json, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common")); import swpaths as SP  # noqa: E402
@@ -37,7 +37,7 @@ for s in steps:
 T = np.array(rows); out = dict(step=T[:, 0], slip_w=T[:, 1], slip_a=T[:, 2], slip_t=T[:, 3], slip=T[:, 4], rot=T[:, 5], rot_w=T[:, 6], rot_a=T[:, 7], rot_t=T[:, 8])
 forces = {}
 if meta.get("fc_meta") and os.path.exists(meta["fc_meta"]):
-    sys.path.insert(0, SP.COMMON); from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    sys.path.insert(0, SP.COMMON); from String_World.FEM.extensions.bimanual import compliant_hand
     rr = compliant_hand.read_run(run, meta["fc_meta"])
     for k, g in rr.items():
         gi = [int(np.argmin(np.abs(np.asarray(g["steps"]) - s))) for s in T[:, 0]]; forces[k] = (np.asarray(g["force_norm"])[gi], np.asarray(g["force_axes"])[gi], np.asarray(g["error_mm"])[gi])

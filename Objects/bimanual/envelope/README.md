@@ -46,7 +46,7 @@ bash run.sh motion bake scene    # CPU stages only
 
 ## Solver build
 
-This task uses the spring build: `String_World_Solver/FEM` patched with `../solver_patches/springs.diff`, run as
+This task uses the spring build: `String_World/FEM` patched with `../solver_patches/springs.diff`, run as
 `$SW_CS_RUN_SPRING` with cwd `$SW_SPRING_SRC`. The force-controlled thumb needs its force-capped springs. The original
 job ran `envelope/bin/cs_run_spring`, which is byte-identical to that build (same md5).
 

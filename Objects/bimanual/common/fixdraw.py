@@ -12,10 +12,10 @@ clip_mesh: exact half-space clipping of a triangle mesh (a stable cut-away: no w
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import json, os, sys
 import numpy as np
 
@@ -111,7 +111,7 @@ class TipFixer:
     q0: bench joint_q of the frame drawn at step 0. scale: length unit of the bench per metre (100 = cm)."""
 
     def __init__(self, bench, meta_file, x0, q0, tint=None, ik=True, scale=100.0, iters=12, verbose=False):
-        from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+        from String_World.FEM.extensions.bimanual import compliant_hand
         self.b = bench; self.ik = ik; self.scale = scale; self.iters = iters; self.stats = []
         m = bench.model; self.labels = [str(x).split("/")[-1] for x in m.body_label]
         jp = m.joint_parent.numpy(); jc = m.joint_child.numpy(); jt = m.joint_type.numpy(); qs = m.joint_q_start.numpy()

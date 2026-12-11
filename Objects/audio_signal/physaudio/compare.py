@@ -3,10 +3,10 @@
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import json, wave, sys, numpy as np
 R = (_sw.AUDIO)
 def rd(p):
@@ -39,7 +39,7 @@ for ver in ("out", "out_phys"):
     x, fs = rd(f"{R}/shakebox/{ver}/shake_loose.wav"); y, _ = rd(f"{R}/shakebox/{ver}/shake_fixed.wav")
     print(f"shakebox   {ver:8s} centroid {centroid(x, fs):5.0f} Hz | loose rms {20 * np.log10(x.std()):.1f} dBFS, fixed rms {20 * np.log10(y.std()):.1f} dBFS")
 # front / back: the same impact at 60 deg (front right) and 120 deg (back right), free field vs room
-sys.path.insert(0, R + "/physaudio"); sys.path.insert(0, R + "/basketball"); from String_World_Solver.Audio import physaudio as pa; from String_World_Solver.Audio.binaural import ear_filter
+sys.path.insert(0, R + "/physaudio"); sys.path.insert(0, R + "/basketball"); from String_World.Audio import physaudio as pa; from String_World.Audio.binaural import ear_filter
 fs = 48000; pl = pa.Plate("hardwood_floor"); src = pa.impact(0.2, 1.5e-3, 0.002, fs, fs, [lambda w: pl.H(w, (0.4, 0.4))]); room = pa.Room(fs); out = {}
 for az in (60, 120):
     p = 1.5 * np.array([np.sin(np.deg2rad(az)), np.cos(np.deg2rad(az)), 0]); v = p - [0, 0, 1.4]; r = np.linalg.norm(v)

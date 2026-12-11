@@ -7,12 +7,12 @@ This directory owns the task definitions, configs, generators, labels, console,
 ablations and curated outputs: harp plucks (`make_pluck.py`, 47 configs),
 `shakebox/`, `basketball/`, `tabledrop/`, `selfdrop/` and `clutter/`.
 Reusable physical acoustics and binaural filters are in
-[String_World_Solver/Audio](../../String_World_Solver/Audio/README.md).
+[String_World/Audio](../../String_World/Audio/README.md).
 
 From the repository root, activate a suitable solver environment and use:
 
 ```sh
-source String_World_Solver/extensions_env.sh
+source String_World/extensions_env.sh
 python Objects/audio_signal/make_pluck.py --help
 bash Objects/audio_signal/run_pluck.sh A4 0
 ```

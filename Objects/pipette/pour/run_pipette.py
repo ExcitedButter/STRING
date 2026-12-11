@@ -76,7 +76,7 @@ from scipy.spatial.transform import Rotation, RotationSpline
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2]))
-from String_World_Solver import paths  # noqa: E402
+from String_World import paths  # noqa: E402
 
 # the pinned MPM solver and its extensions (surface tension, cup and cone colliders), extensions first
 sys.path[:0] = [str(Path(paths.SOLVER) / "MPM" / "extensions"), str(Path(paths.SOLVER) / "MPM")]

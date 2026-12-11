@@ -4,7 +4,7 @@ These are the code folders for the 15 tasks on the "Bimanual Tactile Tasks" page
 
 **Physical-contact rule.** Objects move only through contact with the hands:
 - hand links are colliders;
-- fingertip links are force-controlled bodies (`String_World_Solver/FEM/extensions/bimanual/compliant_hand.py`);
+- fingertip links are force-controlled bodies (`String_World/FEM/extensions/bimanual/compliant_hand.py`);
 - no object point is pinned to a scripted path.
 
 **What is in the folders.** Each folder holds the code that reproduces the run shown on the page. Where a task has one, it also holds the open-loop control and the ground-truth check. Every folder also contains:
@@ -69,13 +69,13 @@ All 33 videos of the "Bimanual Tactile Tasks" page are in [`videos/`](videos/) (
 - **`common/`**
   - `swpaths.py` and `env.sh` hold all paths.
   - The interpenetration and drawing helpers are `fcdraw.py`, `fixdraw.py`, `pen.py`, `pencheck.py`, `audit_core.py` and `fc_util.py`.
-- **`String_World_Solver/FEM/extensions/bimanual/`** contains `compliant_hand.py`
+- **`String_World/FEM/extensions/bimanual/`** contains `compliant_hand.py`
   and `COMPLIANT_HAND.md`, the reusable force-controlled fingertip implementation.
 - **Code shared between tasks** is kept in the task that owns it and imported through `swpaths.task_dir()`:
   - `onesheet/tactile_loop.py` is the segmented closed-loop runner;
   - `childcap/` holds the cap and robot helpers;
   - `buckle/tools/` holds the interpenetration-audit driver and `fixcommon.py`.
-- **`String_World_Solver/FEM/extensions/bimanual/patches/`**
+- **`String_World/FEM/extensions/bimanual/patches/`**
   - `springs.diff`: capped springs that tie fingertip bodies to their commanded poses. Every task except keylock and nut needs it.
   - `buckle_patched.diff`: re-takes the friction snapshot on the first step after a restart. Used by buckle and battery.
   - `ckpt.diff`: saves and restores the contact state at checkpoints. Used by cardtable.
@@ -87,12 +87,12 @@ All 33 videos of the "Bimanual Tactile Tasks" page are in [`videos/`](videos/) (
 
 ## Building the solver
 
-The stock solver is built as described in [String_World_Solver/FEM/README.md](../../String_World_Solver/FEM/README.md). For the spring build, copy `String_World_Solver/FEM` to a separate tree, apply the patches there and build:
+The stock solver is built as described in [String_World/FEM/README.md](../../String_World/FEM/README.md). For the spring build, copy `String_World/FEM` to a separate tree, apply the patches there and build:
 
 ```sh
-cp -r String_World_Solver/FEM /path/to/fem_spring/src     # this tree is SW_SPRING_SRC
+cp -r String_World/FEM /path/to/fem_spring/src     # this tree is SW_SPRING_SRC
 cd /path/to/fem_spring/src
-patch -p1 < <repo>/String_World_Solver/FEM/extensions/bimanual/patches/springs.diff
+patch -p1 < <repo>/String_World/FEM/extensions/bimanual/patches/springs.diff
 # build as in the FEM README -> build/release/cs_run  (SW_CS_RUN_SPRING)
 # for buckle/battery or cardtable, build a second tree with buckle_patched.diff or ckpt.diff applied on top of springs.diff
 ```
@@ -103,7 +103,7 @@ Every script reads its locations from `common/swpaths.py` (Python) or `common/en
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `SW_SOLVER` | String_World_Solver checkout with its built env | `<repo>/String_World_Solver` |
+| `SW_SOLVER` | String_World checkout with its built env | `<repo>/String_World` |
 | `STRING_WORLD_FEM` | FEM source/build override | `$SW_SOLVER/FEM` |
 | `SW_PY` | Python for the task environment | `$SW_SOLVER/env/bin/python` when present, otherwise active `python3` |
 | `SW_CS_RUN` | stock FEM solver binary | `$SW_FEM/build/release/cs_run` |

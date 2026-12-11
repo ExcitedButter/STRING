@@ -4,10 +4,10 @@
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import numpy as np, json, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); name = sys.argv[1]
 c = _sw.load_json(f"{HERE}/configs/{name}.json"); d = c["_dribble"]; dt = c["simulation"]["dt"]; n = c["simulation"]["frames"]

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Find the repository without a machine-specific checkout path.
 _sw_checkout="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-while [[ ! -f "$_sw_checkout/String_World_Solver/extensions_env.sh" && "$_sw_checkout" != / ]]; do _sw_checkout="$(dirname "$_sw_checkout")"; done
-source "$_sw_checkout/String_World_Solver/extensions_env.sh"
+while [[ ! -f "$_sw_checkout/String_World/extensions_env.sh" && "$_sw_checkout" != / ]]; do _sw_checkout="$(dirname "$_sw_checkout")"; done
+source "$_sw_checkout/String_World/extensions_env.sh"
 unset _sw_checkout
 mkdir -p "$SW_AUDIO_OUT/selfdrop/out" "$SW_AUDIO_OUT/selfdrop/out_phys" "$SW_FEM_OUTPUT"
 # stage_page.sh : audio ablations of the self-side drop's test clips (for out/, out_phys/, out_robot/) and a copy of the clips the

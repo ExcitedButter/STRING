@@ -18,16 +18,16 @@ the head camera's picture after it has dropped behind the table."""
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, glob, json, os, sys, wave
 import numpy as np
 from scipy.signal import lfilter
 HERE = os.path.dirname(os.path.abspath(__file__)); FEM = (_sw.FEM)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "basketball"))
-from String_World_Solver.Audio.binaural import ear_filter, resonator
+from String_World.Audio.binaural import ear_filter, resonator
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "physaudio"))
 _PH = {}
 
@@ -35,7 +35,7 @@ _PH = {}
 def phys_setup(d, fs):
     """--phys: the ball's FEM modes, the floor and ramp as plates, the room (physaudio.py)."""
     if not _PH:
-        from String_World_Solver.Audio import physaudio as pa
+        from String_World.Audio import physaudio as pa
         p, t = pa.sphere_mesh(d["radius"])
         _PH.update(pa=pa, ball=pa.Modal(pa.fem_modes(p, t, "rubber", tag="rubber_ball")), floor=pa.Plate("hardwood_floor"), ramp=pa.Plate("board"),
                    room=pa.Room(fs, head_z=d["head"][2]))

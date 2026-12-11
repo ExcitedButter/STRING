@@ -3,16 +3,16 @@
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import json, os, re, sys
 import numpy as np
 CODE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(CODE, "..", "common")); import swpaths as SP  # noqa: E402
 T = SP.out("battery", make=False)       # task run directory: runs/<name>
 sys.path[:0] = [CODE, SP.COMMON, os.path.join(SP.task_dir("buckle"), "tools")]
-from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+from String_World.FEM.extensions.bimanual import compliant_hand
 import ra_core as C
 import bat_scene2 as S
 

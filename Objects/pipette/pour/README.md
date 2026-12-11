@@ -1,8 +1,8 @@
 # pipette_pour: the pipette sequence's pour, re-simulated
 
 **Task ID:** `pipette_pour` · **Maintainer:** ZiXuanVickyLu · **Backend:** Warp MPM
-(`String_World_Solver/MPM`, pinned) with
-[MPM extensions](../../../String_World_Solver/MPM/extensions/README.md) (surface tension,
+(`String_World/MPM`, pinned) with
+[MPM extensions](../../../String_World/MPM/extensions/README.md) (surface tension,
 cup and cone colliders) · **Renderer:** [Rendering/pipette_pour](../../../Rendering/pipette_pour/README.md)
 
 The pipette object (`Objects/pipette`, asset `bomex250_guided_release_v6`) is a
@@ -53,7 +53,7 @@ From the repository root, with the MPM environment (`SW_PY`: Warp 1.16, PyTorch,
 scikit-image) and, for rendering, Blender 4.5:
 
 ```sh
-source String_World_Solver/extensions_env.sh
+source String_World/extensions_env.sh
 python Objects/fetch_assets.py pipette              # the object's replay payload
 
 # simulate (about 40 min on an RTX 5090), then mesh (under a minute with 12 jobs)
@@ -76,7 +76,7 @@ Event above. The run's particles (1.27 GB) are not kept; `simulate` regenerates 
 
 ## Checks
 
-- Solver extension gates: `python String_World_Solver/MPM/extensions/check_tension.py`
+- Solver extension gates: `python String_World/MPM/extensions/check_tension.py`
   (all PASS).
 - Run: `out/run/run.json` summary. All 160,344 particles live, none removed, 39.12 mL in
   the beaker at 83 s, 0.03 mL elsewhere.

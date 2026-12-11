@@ -2,14 +2,14 @@
 
 String World has four code areas. **All maintained object/task applications belong
 in `Objects/`; reusable simulator and sensor changes belong in
-`String_World_Solver/`.** Classify a change by what it does, not by its author or
+`String_World/`.** Classify a change by what it does, not by its author or
 feature branch. The exact directory name is `Objects/` (plural).
 
 | Directory | Responsibility | Examples |
 | --- | --- | --- |
 | [Objects](Objects/README.md) | Task definitions, scenes, policies, task-specific adapters, inputs, configurations, evaluation and curated evidence | Audio tasks, bimanual tasks, tactile probe tasks, seven existing object libraries |
-| [String_World_Solver](String_World_Solver/ARCHITECTURE.md) | Reusable physics, contact, materials, sensors, sound models, solver extensions and their tests | FEM, MPM, AERO, Tacmap, contact-force sensing, compliant fingers, physical acoustics |
-| [String_World_Harness](String_World_Harness/README.md) | Agent workflow, experiment orchestration, physical queries, Event/Schema generation | Solver adapters and reusable research tools |
+| [String_World](String_World/ARCHITECTURE.md) | Reusable physics, contact, materials, sensors, sound models, solver extensions and their tests | FEM, MPM, AERO, Tacmap, contact-force sensing, compliant fingers, physical acoustics |
+| [String_Agent](String_Agent/README.md) | Agent workflow, experiment orchestration, physical queries, Event/Schema generation | Solver adapters and reusable research tools |
 | [Rendering](Rendering/README.md) | Shared visualization, geometry capture and cached-state replay | Lab/Cycles pipeline and portable replay |
 
 Dependencies flow from tasks/Harness to the simulator. A reusable solver module
@@ -18,7 +18,7 @@ orchestration stays with the task; shared rendering code belongs in `Rendering/`
 Camera/material presets belong to the task that owns them.
 
 Start with the [task directory](Objects/README.md#task-directory) to find a task,
-its code and its run instructions, or the [solver architecture](String_World_Solver/ARCHITECTURE.md)
+its code and its run instructions, or the [solver architecture](String_World/ARCHITECTURE.md)
 to find a reusable simulation capability. Each task has either its own folder and
 README or a named section in its family's README with an exact task ID, config
 and shared runner. Parameter variants use the same task entry.
@@ -34,7 +34,7 @@ Objects/
   tactile/
     fem/                # harp/probe configurations, generators and recorded tactile examples
     mujoco/             # ten task scenes, task visualization, reports and recorded outputs
-String_World_Solver/
+String_World/
   FEM/                  # original C++/CUDA contact and deformable-solid implementation
     extensions/bimanual/  # compliant_hand.py and separately maintained solver patches
   MPM/                  # Warp Material Point Method
@@ -51,7 +51,7 @@ Rendering/
   replay/               # existing portable saved-state replay
   pipette_pour/         # close-up Cycles renderer of the pipette pour
   source/               # retained original rendering source snapshots
-String_World_Harness/   # reusable agent framework (its own AGENTS.md applies)
+String_Agent/           # reusable agent framework, the Harness (its own AGENTS.md applies)
 ```
 
 The integrated source tips are recorded in
@@ -61,15 +61,21 @@ new physical validation of historical results.
 
 | Previous feature-branch location | Current task location | Current reusable implementation |
 | --- | --- | --- |
-| `Bimanual_Tasks/` (`bimanual-tasks`, VVeiCao) | `Objects/bimanual/` | `String_World_Solver/FEM/extensions/bimanual/`; shared renderer in `Rendering/bimanual/` |
-| `audio_signal/` (`audio_signal`, `audio_signal_out`, wx83) | `Objects/audio_signal/` | `String_World_Solver/Audio/` for physical sound and binaural primitives |
-| `tactile/` (`tactile`, wx83) | `Objects/tactile/fem/` | `String_World_Solver/Tactile/fem/` |
-| `tactile_mujoco/` (`tactile`, `tactile_mujoco_out`, wx83) | `Objects/tactile/mujoco/` | `String_World_Solver/Tactile/mujoco/` |
+| `Bimanual_Tasks/` (`bimanual-tasks`, VVeiCao) | `Objects/bimanual/` | `String_World/FEM/extensions/bimanual/`; shared renderer in `Rendering/bimanual/` |
+| `audio_signal/` (`audio_signal`, `audio_signal_out`, wx83) | `Objects/audio_signal/` | `String_World/Audio/` for physical sound and binaural primitives |
+| `tactile/` (`tactile`, wx83) | `Objects/tactile/fem/` | `String_World/Tactile/fem/` |
+| `tactile_mujoco/` (`tactile`, `tactile_mujoco_out`, wx83) | `Objects/tactile/mujoco/` | `String_World/Tactile/mujoco/` |
 
 Do not recreate these old root-level directories when bringing in later commits.
 The `_out` tips include their respective feature tips; do not import them as
 independent implementations. Branch names describe work in progress, not a second
 permanent repository layout.
+
+`String_World/` and `String_Agent/` were named `String_World_Solver/` and
+`String_World_Harness/` until 2026-12-11. Branches cut before that rename still
+use the old names; map them (the last two moves in
+[layout-migration.json](Objects/layout-migration.json)) instead of recreating
+the old directories.
 
 ## How the simulator is organized
 
@@ -88,8 +94,8 @@ independent demo tree to the solver.
 material/transfer kernels, `rigid_shell.py` rigid shell colliders, and
 `coupling.py` / `hand_boundary.py` couple boundaries and hands. Existing examples
 cover bread fracture, elastoplastic snow and weakly compressible water. See the
-[MPM README](String_World_Solver/MPM/README.md) for assumptions and checks.
-[MPM/extensions/](String_World_Solver/MPM/extensions/README.md) adds surface tension
+[MPM README](String_World/MPM/README.md) for assumptions and checks.
+[MPM/extensions/](String_World/MPM/extensions/README.md) adds surface tension
 with wall adhesion and cup/cone shell colliders beside the pinned files; the
 [pipette pour](Objects/pipette/pour/README.md) uses them.
 
@@ -98,7 +104,7 @@ the air library, `src/cirrus/` contains the retained adaptive flow implementatio
 and `src/couple/` couples it to the shell/contact solver. Entries are
 `app/air_run/`, `app/aero_run/`, `app/aero_view/`; `test/` covers air and coupling.
 This backend has its own build/platform history: do not assume the FEM build also
-builds AERO. See the [AERO README](String_World_Solver/AERO/README.md).
+builds AERO. See the [AERO README](String_World/AERO/README.md).
 
 **Tactile is a simulator capability, not a task directory.**
 `Tactile/fem/{tacmap,raycast,hand,tactile_from_run}.py` converts saved FEM hand and
@@ -126,7 +132,7 @@ its required patch/build in its README. The policy, hidden scene variation and
 evaluation remain under `Objects/bimanual/<task>/`.
 
 **Source provenance stays checkable.** The original solver snapshot is indexed in
-`String_World_Harness/integrations/String_World-solver-files.json`. Its source,
+`String_Agent/integrations/String_World-solver-files.json`. Its source,
 licenses, bundled examples and recorded values are retained byte-for-byte. New
 extension paths are checked separately; do not regenerate that manifest to hide
 a source change. If future work intentionally changes original kernels, record
@@ -143,14 +149,14 @@ their work with a single newly attributed implementation commit.
 
 | Contributor | Work recorded in this repository | Current locations |
 | --- | --- | --- |
-| [VVeiCao](https://github.com/VVeiCao) | 15 bimanual tasks, policies, task checks and 33 demonstration videos; compliant-finger extensions and solver patches | [Objects/bimanual](Objects/bimanual/README.md), [FEM extensions](String_World_Solver/FEM/extensions/bimanual/README.md), [Rendering/bimanual](Rendering/bimanual/) |
-| [wx83](https://github.com/wx83) | Harp plucks and audio scenarios; physical acoustics and binaural models; FEM tactile reconstruction, string probes, ten MuJoCo tactile scenes and curated outputs | [Objects/audio_signal](Objects/audio_signal/README.md), [Objects/tactile](Objects/tactile/README.md), [Audio](String_World_Solver/Audio/README.md), [Tactile](String_World_Solver/Tactile/README.md) |
-| [ZiXuanVickyLu](https://github.com/ZiXuanVickyLu) | FEM vibrating strings, harp soundboard/cavity and plastic bending; MPM snowball, water pour, surface tension and the pipette pour re-simulation; AERO shell-air coupling import | [FEM](String_World_Solver/FEM/README.md), [MPM](String_World_Solver/MPM/README.md), [AERO](String_World_Solver/AERO/README.md) |
-| [SenmiaoORZ](https://github.com/SenmiaoORZ) | Consolidation of Harness, solver, rendering and seven object asset libraries; individual physical Schema records | [Harness](String_World_Harness/README.md), [Objects](Objects/README.md), [Rendering](Rendering/README.md) |
+| [VVeiCao](https://github.com/VVeiCao) | 15 bimanual tasks, policies, task checks and 33 demonstration videos; compliant-finger extensions and solver patches | [Objects/bimanual](Objects/bimanual/README.md), [FEM extensions](String_World/FEM/extensions/bimanual/README.md), [Rendering/bimanual](Rendering/bimanual/) |
+| [wx83](https://github.com/wx83) | Harp plucks and audio scenarios; physical acoustics and binaural models; FEM tactile reconstruction, string probes, ten MuJoCo tactile scenes and curated outputs | [Objects/audio_signal](Objects/audio_signal/README.md), [Objects/tactile](Objects/tactile/README.md), [Audio](String_World/Audio/README.md), [Tactile](String_World/Tactile/README.md) |
+| [ZiXuanVickyLu](https://github.com/ZiXuanVickyLu) | FEM vibrating strings, harp soundboard/cavity and plastic bending; MPM snowball, water pour, surface tension and the pipette pour re-simulation; AERO shell-air coupling import | [FEM](String_World/FEM/README.md), [MPM](String_World/MPM/README.md), [AERO](String_World/AERO/README.md) |
+| [SenmiaoORZ](https://github.com/SenmiaoORZ) | Consolidation of Harness, solver, rendering and seven object asset libraries; individual physical Schema records | [Harness](String_Agent/README.md), [Objects](Objects/README.md), [Rendering](Rendering/README.md) |
 | [Zhi Cao / ExcitedButter](https://github.com/ExcitedButter) (also recorded as Zhi) | Initial shared FEM/MPM repository, project rename, feature-branch integration, portable paths, repository architecture and contributor documentation | Repository setup, [migration manifest](Objects/layout-migration.json), [AGENTS.md](AGENTS.md) and shared path support |
 
 The imported FEM/MPM/AERO implementations retain their own upstream provenance.
-See the [solver source boundary](String_World_Solver/ARCHITECTURE.md#source-boundary)
+See the [solver source boundary](String_World/ARCHITECTURE.md#source-boundary)
 and the backend license notices. Recorded videos and numerical results are
 historical evidence; merging their commits is not a new physics validation.
 
@@ -159,7 +165,7 @@ historical evidence; merging their commits is not a new physics validation.
 ```sh
 git clone https://github.com/ExcitedButter/String_World.git
 cd String_World
-source String_World_Solver/extensions_env.sh
+source String_World/extensions_env.sh
 ```
 
 No solver submodule is required. Historical environment/build instructions remain
@@ -169,9 +175,9 @@ packages, build a solver or select a GPU.
 
 | Variable | Default / purpose |
 | --- | --- |
-| `SW_SOLVER` | This checkout's `String_World_Solver` |
+| `SW_SOLVER` | This checkout's `String_World` |
 | `STRING_WORLD_FEM` | Optional FEM source/build override |
-| `SW_PY` | Existing `String_World_Solver/env/bin/python`, otherwise active `python3` |
+| `SW_PY` | Existing `String_World/env/bin/python`, otherwise active `python3` |
 | `SW_OUT` | Sibling `String_World_runs/`, outside the checkout |
 | `SW_FEM_OUTPUT` | `$SW_OUT/fem`, for integrated audio/probe runs |
 | `SW_SPRING_SRC`, `SW_CS_RUN_SPRING` | Separately built spring-patched FEM source and executable |
@@ -293,7 +299,7 @@ are historical evidence with their original scope, not results of this directory
 integration. Use `python Objects/fetch_assets.py --all --verify` for installed data.
 
 ```sh
-python -m pip install -e './String_World_Harness[mujoco,validation]'
-bash String_World_Harness/harness.sh --help
-python String_World_Harness/scripts/validate.py --out /external/path/String_World-validation
+python -m pip install -e './String_Agent[mujoco,validation]'
+bash String_Agent/harness.sh --help
+python String_Agent/scripts/validate.py --out /external/path/String_World-validation
 ```

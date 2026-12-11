@@ -1,7 +1,7 @@
 # Tactile sensing for String_World
 
 Simulated tactile signals for the Sharpa hands of String_World's harp scenes, in the representation Sharpa uses on the
-real Wave hand (Tacmap deform maps), computed as a post-process on a finished solver run. The shared implementation is in `String_World_Solver/Tactile/fem/`; this directory owns the task configs and curated results.
+real Wave hand (Tacmap deform maps), computed as a post-process on a finished solver run. The shared implementation is in `String_World/Tactile/fem/`; this directory owns the task configs and curated results.
 
 ## Task index
 
@@ -22,11 +22,11 @@ For an existing harp run, start at the repository root and activate the required
 Python environment. Set the input run path to your saved simulation:
 
 ```sh
-source String_World_Solver/extensions_env.sh
+source String_World/extensions_env.sh
 mkdir -p "$SW_OUT/tactile/fem/out"
-"$SW_PY" String_World_Solver/Tactile/fem/tactile_from_run.py "$SW_FEM_OUTPUT/harp_play" --out "$SW_OUT/tactile/fem/out/harp_play_tacmap.npz"
-"$SW_PY" String_World_Solver/Tactile/fem/view.py video "$SW_OUT/tactile/fem/out/harp_play_tacmap.npz" --out "$SW_OUT/tactile/fem/out/harp_play_tactile.mp4"
-"$SW_PY" String_World_Solver/Tactile/fem/view.py sheet "$SW_OUT/tactile/fem/out/harp_play_tacmap.npz" --out "$SW_OUT/tactile/fem/out/pluck.png" --sensor left_ring
+"$SW_PY" String_World/Tactile/fem/tactile_from_run.py "$SW_FEM_OUTPUT/harp_play" --out "$SW_OUT/tactile/fem/out/harp_play_tacmap.npz"
+"$SW_PY" String_World/Tactile/fem/view.py video "$SW_OUT/tactile/fem/out/harp_play_tacmap.npz" --out "$SW_OUT/tactile/fem/out/harp_play_tactile.mp4"
+"$SW_PY" String_World/Tactile/fem/view.py sheet "$SW_OUT/tactile/fem/out/harp_play_tacmap.npz" --out "$SW_OUT/tactile/fem/out/pluck.png" --sensor left_ring
 ```
 
 Needs the solver's Python environment (numpy, scipy, warp, trimesh, matplotlib, imageio); no GPU.
@@ -89,11 +89,11 @@ shipped in Git. From the repository root, regenerate the selected task before
 running (this requires the FEM harp assets and the Python dependencies above):
 
 ```sh
-source String_World_Solver/extensions_env.sh
+source String_World/extensions_env.sh
 "$SW_PY" Objects/tactile/fem/tasks/gen_string_task.py tension
 (cd "$SW_FEM" && "$SW_CS_RUN" "$SW_REPO/Objects/tactile/fem/tasks/configs/tension.json" --output "$SW_FEM_OUTPUT/tactile_task_tension")
 mkdir -p "$SW_OUT/tactile/fem/out"
-"$SW_PY" String_World_Solver/Tactile/fem/tactile_from_run.py "$SW_FEM_OUTPUT/tactile_task_tension" --out "$SW_OUT/tactile/fem/out/task_tension_tacmap.npz"
+"$SW_PY" String_World/Tactile/fem/tactile_from_run.py "$SW_FEM_OUTPUT/tactile_task_tension" --out "$SW_OUT/tactile/fem/out/task_tension_tacmap.npz"
 "$SW_PY" Objects/tactile/fem/tasks/make_task_clip.py tension
 ```
 
@@ -121,7 +121,7 @@ point with `k (r + offset - d)`, and the finger gets the opposite. It is the ela
 applies a damping term in the normal velocity and Coulomb friction; both need velocities it does not save, so there is no
 tangential force here.
 
-Checked against two records that neither the ray caster nor the penalty rule has a part in (`String_World_Solver/Tactile/fem/tests/test_force.py`):
+Checked against two records that neither the ray caster nor the penalty rule has a part in (`String_World/Tactile/fem/tests/test_force.py`):
 
 | Reference | Force output | Reference value | Ratio |
 | --- | --- | --- | --- |
@@ -180,7 +180,7 @@ attached to the triangle under it, so it is where the solver's surface is at eve
 ## Files
 
 Shared implementation paths in this table are relative to
-`String_World_Solver/Tactile/fem/`; task paths are relative to this directory.
+`String_World/Tactile/fem/`; task paths are relative to this directory.
 
 | File | Content |
 | --- | --- |
@@ -189,7 +189,7 @@ Shared implementation paths in this table are relative to
 | Solver: `hand.py` | the ten fingertips of a run as sensors: registration, snapping, the offset surface |
 | Solver: `tactile_from_run.py` | run directory to `tacmap.npz` |
 | Solver: `view.py` | contact sheet of one pluck; video of all fingertips, optionally stacked under a rendered clip |
-| `String_World_Solver/Tactile/fem/tests/` | the test scripts below, and `test_force.py` (Force, above) |
+| `String_World/Tactile/fem/tests/` | the test scripts below, and `test_force.py` (Force, above) |
 | `tasks/` | probe-task generator, per-task clip maker, assets and configs |
 | `make_clips.py` | slow-motion and 3D clips of the harp plucks |
 | `configs/harp_fine.json` | the first 3 s of `harp_play` saved at every step |
@@ -208,7 +208,7 @@ The original branch reports the checks below as passing. Numbers are from
 They are not new results from this migration. Invoke these scripts from the
 repository root with the sensor environment and required saved runs.
 
-`python String_World_Solver/Tactile/fem/tests/test_closed_form.py` (no run needed)
+`python String_World/Tactile/fem/tests/test_closed_form.py` (no run needed)
 
 - Quantisation equals Sharpa's formula; all 256 levels round-trip. The blur equals torchvision's `GaussianBlur(9, 1.5)` on
   uint8 to within one level (checked in an environment that has torchvision; the solver's does not, and the test skips it).
@@ -220,7 +220,7 @@ repository root with the sensor environment and required saved runs.
 - A ball inside the finger, behind the surface, is hit by 3666 rays and reads zero (the inside test). A ball 0.5 mm clear
   of the pad reads zero.
 
-`python String_World_Solver/Tactile/fem/tests/test_registration.py <run_dir> [--sharpa-assets <sharpa-urdf-usd-xml clone>]`
+`python String_World/Tactile/fem/tests/test_registration.py <run_dir> [--sharpa-assets <sharpa-urdf-usd-xml clone>]`
 
 - The elastomer link poses of `motion.npz` reproduce the keyframed collider vertices to 6e-8 m, for all ten fingertips.
 - Pixels stay on the moving collider between keyframes to 0.5 um (the rigid fit: 82 um).
@@ -228,7 +228,7 @@ repository root with the sensor environment and required saved runs.
   rest are in the groove where the pad meets the shell around it.
 - Rays point into the finger for every pixel. Every finger pixel and 99.7% of the thumb's have collider under them.
 
-`python String_World_Solver/Tactile/fem/tests/test_against_solver.py <run_dir> <tacmap.npz>` (references computed without the ray caster)
+`python String_World/Tactile/fem/tests/test_against_solver.py <run_dir> <tacmap.npz>` (references computed without the ray caster)
 
 - Non-zero maps occur only in steps where the solver's `stats.csv` reports string contact: 201 of 201.
 - Peak depth equals the deepest `r + offset - d` along the string's axis, by exact point-to-triangle distance: median

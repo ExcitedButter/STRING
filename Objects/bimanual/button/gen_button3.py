@@ -16,10 +16,10 @@ Without --poses the planned poses of plan.py are used directly (the physics-only
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os
 import numpy as np
 from scipy.spatial import Delaunay
@@ -226,7 +226,7 @@ cfg = {
 n_fc = 0; fc_meta = None
 if a.compliant:
     import sys; sys.path.insert(0, SP.COMMON)
-    from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    from String_World.FEM.extensions.bimanual import compliant_hand
     ch = compliant_hand.build(a.asset, os.path.join(AS, "fc"), a.compliant.split(","), K=a.fc_K, F_max=a.fc_Fmax, zeta=1.0, friction=a.fc_mu, mu_hand=0.5, substeps=sub, E=a.fc_E)
     ch.install(cfg, objects=["panel_a", "stud"] + ([] if a.no_b else ["panel_b"]), mu=a.fc_mu)
     n_fc = sum(g["n_vertices"] for g in ch.meta["links"].values()); fc_meta = ch.meta["meta_file"]

@@ -23,17 +23,17 @@ Written per azimuth: PREFIX_azNNN.wav (stereo L/R, 48 kHz); PREFIX_labels.json w
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, wave
 import numpy as np
 from scipy.signal import lfilter, butter
 from scipy.interpolate import CubicSpline
 
 HERE = os.path.dirname(os.path.abspath(__file__)); FEM = (_sw.FEM)
-from String_World_Solver.Audio.binaural import C_AIR, HEAD_A, ear_filter, resonator
+from String_World.Audio.binaural import C_AIR, HEAD_A, ear_filter, resonator
 PH = {}
 
 
@@ -90,7 +90,7 @@ def main():
     a = ap.parse_args()
     d, dt, com, Ff, Fh = load(a.name); fs = a.fs
     if a.phys:
-        import sys; sys.path.insert(0, os.path.join(os.path.dirname(HERE), "physaudio")); from String_World_Solver.Audio import physaudio as pa
+        import sys; sys.path.insert(0, os.path.join(os.path.dirname(HERE), "physaudio")); from String_World.Audio import physaudio as pa
         PH.update(pa=pa, floor=pa.Plate("hardwood_floor"), room=pa.Room(fs, dims=tuple(a.room), origin=(a.room[0] / 2 - 0.3, a.room[1] - 2.7, 0.0), rt60=a.rt60, head_z=d["ear_height"]))
         os.makedirs(f"{_sw.task_output(HERE, 'out_phys')}", exist_ok=True)
     ts, s_floor, s_hand, info = source(d, dt, Ff, Fh, a, fs); ns = len(ts)

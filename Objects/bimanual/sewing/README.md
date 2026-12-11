@@ -56,7 +56,7 @@ that the generated files match the original ones.
 
 ## Solver build
 
-This task uses the spring build: `String_World_Solver/FEM` patched with `../solver_patches/springs.diff`, run as
+This task uses the spring build: `String_World/FEM` patched with `../solver_patches/springs.diff`, run as
 `$SW_CS_RUN_SPRING` with cwd `$SW_SPRING_SRC`. It is needed for the force-capped thumb ties, the eye spring and the
 thread's core springs. The original job ran `sewing/bin/cs_run_spring2`, which has the same md5 as that build.
 The older `sewing/bin/cs_run_spring` was not used for c4.

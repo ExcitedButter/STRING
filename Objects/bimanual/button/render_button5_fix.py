@@ -8,10 +8,10 @@ asset's motion.npz); the simulated panels and the stud (x_<step>.npy) are drawn 
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common")); import swpaths as SP  # noqa: E402
@@ -54,7 +54,7 @@ def obstacles(Xc):                                   # cloth + button surface po
 have_hands = bool(meta.get("hand_asset")); fc = []
 if meta.get("fc_meta"):
     sys.path.insert(0, SP.COMMON)
-    from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    from String_World.FEM.extensions.bimanual import compliant_hand
     fcm = _sw.load_json(meta["fc_meta"])
     for nm_, g in fcm["links"].items():
         Vf, Ff = compliant_hand.load_obj(g["surface"]); fc.append((nm_, np.ascontiguousarray(Ff.astype(np.int32)).flatten(), wp.array(np.arange(Ff.size, dtype=np.int32), dtype=wp.int32)))

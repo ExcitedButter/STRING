@@ -13,10 +13,10 @@ numbered: envelope, letter, [pads], then the colliders."""
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, sys
 import numpy as np
 import env_common as C
@@ -161,7 +161,7 @@ cfg = {
 if a.fc:
     assert a.asset and not a.scripted_hold
     import sys; sys.path.insert(0, SP.COMMON)
-    from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    from String_World.FEM.extensions.bimanual import compliant_hand
     ch = compliant_hand.build(HA, os.path.join(AS, "fc"), ["right_thumb"], K=a.K, F_max=a.fmax, zeta=1.0, friction=a.mu_grip, mu_hand=a.mu_hand, substeps=SUB)
     ch.install(cfg, objects=["letter"], mu=a.mu_grip)
     cfg["contact_table"]["friction"] += [["letter", "hand_right", a.mu_grip]] + [[g_["body"], "envelope", a.mu_hand] for g_ in ch.meta["links"].values()]

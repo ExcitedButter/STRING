@@ -13,10 +13,10 @@ usage: python gen_sew_scene.py <name> [--asset asset_x --hold scripted|contact] 
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, sys
 import numpy as np
 import sew_common as S
@@ -148,7 +148,7 @@ if plan["options"]["gtest"]:
 fc = None
 if a.hold == "contact":
     # FORCE-CONTROLLED THUMBS (no pads): the thumb distal link of each hand is a stiff tet body of its own shape tied to its IK pose by force-capped springs
-    import sys; sys.path.insert(0, SP.COMMON); from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    import sys; sys.path.insert(0, SP.COMMON); from String_World.FEM.extensions.bimanual import compliant_hand
     ch = compliant_hand.build(AS, os.path.join(SC, "fc"), json.loads(a.fc_links), K=a.K_tie, F_max=a.F_max, zeta=1.0, friction=a.mu_grip, mu_hand=a.mu_hand, substeps=sub)
     ch.install(cfg, objects=["needle"], mu=a.mu_grip); fc = ch.meta["meta_file"]
     for nm, g_ in ch.meta["links"].items():

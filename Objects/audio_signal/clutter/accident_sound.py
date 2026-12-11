@@ -13,16 +13,16 @@ narrow camera view)."""
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, glob, json, os, sys, wave
 import numpy as np
 from scipy.signal import lfilter
 HERE = os.path.dirname(os.path.abspath(__file__)); FEM = (_sw.FEM)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "basketball"))
-from String_World_Solver.Audio.binaural import ear_filter, resonator
+from String_World.Audio.binaural import ear_filter, resonator
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "physaudio"))
 _PH = {}
 
@@ -30,7 +30,7 @@ _PH = {}
 def phys_setup(S, M, fs):
     """--phys: the block's FEM modes (a 4 cm wooden cube has none below 20 kHz: it only clicks), the table top as a plate, the room."""
     if not _PH:
-        from String_World_Solver.Audio import physaudio as pa
+        from String_World.Audio import physaudio as pa
         h = S["block_side"] / 2; p, t = pa.box_tets([h, h, h]); T = S["table"]
         _PH.update(pa=pa, block=pa.Modal(pa.fem_modes(p, t, "wood", tag="wood_block")), table=pa.Plate("wood_table", size=(T["x"][1] - T["x"][0], T["y"][1] - T["y"][0])),
                    room=pa.Room(fs, head_z=S["head"][2]), R=(3 * S["block_side"] ** 3 / (4 * np.pi)) ** (1 / 3))

@@ -5,17 +5,17 @@
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common")); import swpaths as SP  # noqa: E402
 import pen, audit_core                                                # noqa: E402
 H = SP.out(os.environ.get("SW_PAGETURN_DIR", "pageturn"), make=False); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pg_common as C                                                 # noqa: E402
-from String_World_Solver.FEM.extensions.bimanual import compliant_hand                                                 # noqa: E402
+from String_World.FEM.extensions.bimanual import compliant_hand                                                 # noqa: E402
 ap = argparse.ArgumentParser(); ap.add_argument("name"); ap.add_argument("out"); ap.add_argument("--every", type=int, default=1); ap.add_argument("--mode", default="orig")
 a = ap.parse_args()
 RUN = os.path.join(H, "runs", a.name); sim = os.path.join(RUN, "sim"); ep = _sw.load_json(os.path.join(RUN, "episode.json")); dt = ep["dt"]

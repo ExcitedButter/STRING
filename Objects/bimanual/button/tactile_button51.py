@@ -35,10 +35,10 @@ policy's own commands; no object pose is read. No pads, no scripted hold on the 
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, sys, shutil, glob
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common")); import swpaths as SP  # noqa: E402
@@ -82,7 +82,7 @@ names = [str(n).split("/")[-1] for n in mz["body_names"]]; bq0 = mz["body_q"][0]
 def qR(q):
     x, y, z, w = q; return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 mesh = {}; loc = {}
-from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+from String_World.FEM.extensions.bimanual import compliant_hand
 for s in ("left", "right"):
     V, Fc = compliant_hand.load_obj(os.path.join(BA, "hand_%s.obj" % s)); mesh[s] = dict(F=Fc, links=hm[s]); loc[s] = []
     for ln, (i0, i1) in hm[s].items():

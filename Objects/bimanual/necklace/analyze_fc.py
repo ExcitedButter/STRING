@@ -6,13 +6,13 @@ grasp frame on; reported: displacement of the tab's centroid from that (mm) and 
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import sys, os, json, re, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common")); import swpaths as SP  # noqa: E402
-from String_World_Solver.FEM.extensions.bimanual import compliant_hand as CH
+from String_World.FEM.extensions.bimanual import compliant_hand as CH
 import nk_scene as S
 HERE = SP.out("necklace"); name = sys.argv[1]; m = _sw.load_json(os.path.join(HERE, name + "_meta.json")); run = os.path.join(HERE, name); AS = os.path.join(HERE, m["asset"])
 V, T, info = S.necklace_mesh(m["P"]); X0 = np.load(os.path.join(run, "x_0.npy")); perm = S.file_to_run(np.load(os.path.join(HERE, name + "_v0.npy")), X0[:m["n_bodies"]])

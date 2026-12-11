@@ -6,8 +6,8 @@ Apply nested AGENTS.md files in the directories you edit.
 
 ## Ownership and layout
 
-- Keep exactly four code areas: `Objects/`, `String_World_Solver/`,
-  `String_World_Harness/`, `Rendering/`. Do not add root-level task directories.
+- Keep exactly four code areas: `Objects/`, `String_World/`,
+  `String_Agent/`, `Rendering/`. Do not add root-level task directories.
 - Every maintained task/scenario/policy belongs in `Objects/`: bimanual tasks in
   `Objects/bimanual/`, audio tasks in `Objects/audio_signal/`, tactile scenarios
   in `Objects/tactile/{fem,mujoco}/`. The name is Objects, not Object.
@@ -15,10 +15,11 @@ Apply nested AGENTS.md files in the directories you edit.
   stable task ID, config/assets, run command and checks. Keep the task index
   current; seeds, views and parameter variants do not become duplicate tasks.
 - Reusable physics, contact, materials, force/sensor models, acoustics and solver
-  patches belong in `String_World_Solver/`. Do not bury a simulator update in a
+  patches belong in `String_World/`. Do not bury a simulator update in a
   task folder or import task policies from solver code.
 - Shared renderers belong in `Rendering/`; task camera presets remain with tasks.
-  Reusable agent workflow belongs in Harness; its AGENTS.md applies there.
+  Reusable agent workflow belongs in `String_Agent/` (the Harness); its
+  AGENTS.md applies there.
 - Preserve the original solver snapshot and licenses. Its manifest is a pinned
   provenance baseline, not a file to regenerate to make checks pass. Original
   bundled demos are retained baseline/regression material; new applications are

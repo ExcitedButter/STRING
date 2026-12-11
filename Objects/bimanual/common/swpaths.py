@@ -3,7 +3,7 @@
 Code lives in this repository; simulation outputs do not (repository rule: research outputs live outside it).
 Runtime locations can be overridden by environment variables; code follows the checkout:
 
-  SW_SOLVER        String_World_Solver checkout with its built env           default <repo>/String_World_Solver
+  SW_SOLVER        String_World checkout with its built env                  default <repo>/String_World
   STRING_WORLD_FEM optional FEM source/build override                        default $SW_SOLVER/FEM
   SW_PY            Python of the task env                                    solver env if present, else active Python
   SW_CS_RUN        stock FEM solver binary                                   default $SW_SOLVER/FEM/build/release/cs_run
@@ -23,7 +23,7 @@ import sys
 BT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))          # .../Objects/bimanual
 REPO = os.path.dirname(os.path.dirname(BT))
 COMMON = os.path.join(BT, "common")
-SOLVER = os.environ.get("SW_SOLVER", os.path.join(REPO, "String_World_Solver"))
+SOLVER = os.environ.get("SW_SOLVER", os.path.join(REPO, "String_World"))
 FEM = os.environ.get("STRING_WORLD_FEM", os.path.join(SOLVER, "FEM"))
 FEM_TOOL = os.path.join(FEM, "tool")
 CS_RUN = os.environ.get("SW_CS_RUN", os.path.join(FEM, "build", "release", "cs_run"))

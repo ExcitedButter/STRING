@@ -151,7 +151,7 @@ def main():
     link_tree(REPLAY / "animation", dst / "animation", skip={"o0024"})
     (dst / WATER_DIR).mkdir(parents=True, exist_ok=True)
     (Path(a.root) / "pipette" / "asset.json").write_text(json.dumps(
-        dict(id="pipette", water="run_pipette.py MPM (String_World_Solver/MPM and MPM/extensions), meshed by mesh_pipette.py",
+        dict(id="pipette", water="run_pipette.py MPM (String_World/MPM and MPM/extensions), meshed by mesh_pipette.py",
              run=str(run.resolve()), replay="replay/manifest.json"), indent=1))
 
     frames = json.loads((REPLAY / "frames.json").read_text())

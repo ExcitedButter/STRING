@@ -1,7 +1,7 @@
 # Objects: tasks and curated object assets
 
 All maintained tasks are managed here. Reusable physics and sensors belong in
-`String_World_Solver/`; shared rendering belongs in `Rendering/`. Follow the root
+`String_World/`; shared rendering belongs in `Rendering/`. Follow the root
 [README](../README.md) and [AGENTS.md](AGENTS.md) for task documentation and commits.
 
 | Task family | Contents |
@@ -73,7 +73,7 @@ The same fields apply to named sections using a shared runner. New runtime
 outputs go under `SW_OUT`, outside Git. Original solver demos (FEM shuffle/harp,
 MPM bread tear/snowball/water pour and AERO paper plane) remain documented
 baseline/regression examples in the pinned solver snapshot; see the
-[solver architecture](../String_World_Solver/ARCHITECTURE.md#retained-backend-examples).
+[solver architecture](../String_World/ARCHITECTURE.md#retained-backend-examples).
 They are distinct from the seven replay libraries and the managed suites above.
 
 ## Object replay and experience libraries
@@ -97,7 +97,7 @@ The20261116six-object revision reviewed original Harness histories and retained 
 
 Pipette keeps the latest `bomex250_guided_release_v6` asset with pouring and return; historical90.539s results remain historical. Bread uses knife cutting. Shoelace material transitions and cloth60.6sreference reset remain explicit. Bare Agent data were not substituted.
 
-Open each `experience/index.html` locally for Event explanations, scalar plots and linked numeric evidence. [Workflow](../String_World_Harness/docs/EVENTS.md).
+Open each `experience/index.html` locally for Event explanations, scalar plots and linked numeric evidence. [Workflow](../String_Agent/docs/EVENTS.md).
 
 
 ## Install and use
@@ -116,7 +116,7 @@ payload is distributed from this repository’s Release outside Git history and 
 File hashes, source boundaries and the900-frame sequence mapping are committed
 in each object folder and [payloads.json](payloads.json). Rendering code is in
 [../Rendering/replay/](../Rendering/replay/README.md); the complete solver source
-is in `../String_World_Solver/`. The latest pipette includes pouring and return.
+is in `../String_World/`. The latest pipette includes pouring and return.
 
 The manifest JSONs are the small index, not a substitute for downloading the
 meshes, textures and trajectory arrays. After installation, each object contains

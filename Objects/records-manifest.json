@@ -6,8 +6,8 @@
   },
   {
     "path": "box/asset.json",
-    "bytes": 1027,
-    "sha256": "4862bf6b8b7429eebac0c6a0944ee3fd5b9d07be65fc59f9d6faeb77910fda4f"
+    "bytes": 1020,
+    "sha256": "1fcd5c49e22a7571df09565d9976d7bd5a732a6e01bccd51650eabeb238b5646"
   },
   {
     "path": "box/experience/README.md",
@@ -511,8 +511,8 @@
   },
   {
     "path": "bread/asset.json",
-    "bytes": 1031,
-    "sha256": "1c7e4e74600d787d9abfa60cb72b09428f92bfb3abf7da9bc8e4e2fc96dd2eb6"
+    "bytes": 1024,
+    "sha256": "fcb0d7cd8f16c3588ce851177fb434023df79b3e0a9a8b627dce09bc31a547ac"
   },
   {
     "path": "bread/experience/HISTORY.md",
@@ -816,8 +816,8 @@
   },
   {
     "path": "cloth/asset.json",
-    "bytes": 1031,
-    "sha256": "f7ed0f1b318391d690ddd4b965875d58020b316910f6e21d37d8b7615679421f"
+    "bytes": 1024,
+    "sha256": "6c1fd214495520f9b044d0e2fd722db6419e9263cffe56a941a3c8388d95ff5e"
   },
   {
     "path": "cloth/experience/HISTORY.md",
@@ -1201,8 +1201,8 @@
   },
   {
     "path": "pipette/asset.json",
-    "bytes": 1035,
-    "sha256": "93a325ed3e12c076e9428ae1075dbdb71cd951923374fc0c88cb0a0f5912199d"
+    "bytes": 1028,
+    "sha256": "7486fd944b9adbd9e2d9a7bb6385da33caf4abbb3d3e3da5913141129fa7b831"
   },
   {
     "path": "pipette/experience/HISTORY.md",
@@ -1751,8 +1751,8 @@
   },
   {
     "path": "rope/asset.json",
-    "bytes": 1029,
-    "sha256": "0c3e5cadc911635a5bc26ef0d268f96d6eda18631d775f250de4e62de6727cc2"
+    "bytes": 1022,
+    "sha256": "36be0534a63f63da88594c81bc5299af37fe347002a9599e95d1cf2a12289d04"
   },
   {
     "path": "rope/experience/HISTORY.md",
@@ -2301,8 +2301,8 @@
   },
   {
     "path": "shoelace/asset.json",
-    "bytes": 1037,
-    "sha256": "e799663ebc99b5a9dbfc8457c4f17c2919bda4e3d439b1af4755cdca6c7b78d0"
+    "bytes": 1030,
+    "sha256": "310855263487ebe677e6790b13e436c38d49f7bfa11abaa140f32224b48ecd00"
   },
   {
     "path": "shoelace/experience/HISTORY.md",
@@ -2806,8 +2806,8 @@
   },
   {
     "path": "shuffle/asset.json",
-    "bytes": 1035,
-    "sha256": "03badcc47bc4cb3ee5dd758af88b703ccc5e70367232fd847e017adbcf8d7a52"
+    "bytes": 1028,
+    "sha256": "77e9d6fc56f8ee32ae0f58b445f0967946d7f53ecc3cb1d935c04b06895c1f0c"
   },
   {
     "path": "shuffle/experience/HISTORY.md",

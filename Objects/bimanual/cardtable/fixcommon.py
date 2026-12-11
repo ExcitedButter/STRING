@@ -11,10 +11,10 @@ moving those bodies far below the scene after FK, so newton's ViewerGL draws not
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import json
 import numpy as np
 
@@ -40,7 +40,7 @@ class TipHider:
 
 def envelope_meshes(meta_file, x0):
     """[(link name, first vertex index in x_<step>.npy, n vertices, faces (n,3) int)] of the compliant links' simulated envelopes."""
-    from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    from String_World.FEM.extensions.bimanual import compliant_hand
     meta = _sw.load_json(meta_file); out = []
     for nm, g in meta["links"].items():
         if not nm.endswith("_tip") or not g.get("parts"): continue

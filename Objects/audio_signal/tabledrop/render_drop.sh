@@ -1,8 +1,8 @@
 #!/bin/bash
 # Find the repository without a machine-specific checkout path.
 _sw_checkout="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-while [[ ! -f "$_sw_checkout/String_World_Solver/extensions_env.sh" && "$_sw_checkout" != / ]]; do _sw_checkout="$(dirname "$_sw_checkout")"; done
-source "$_sw_checkout/String_World_Solver/extensions_env.sh"
+while [[ ! -f "$_sw_checkout/String_World/extensions_env.sh" && "$_sw_checkout" != / ]]; do _sw_checkout="$(dirname "$_sw_checkout")"; done
+source "$_sw_checkout/String_World/extensions_env.sh"
 unset _sw_checkout
 mkdir -p "$SW_AUDIO_OUT/tabledrop/out" "$SW_AUDIO_OUT/tabledrop/out_phys" "$SW_FEM_OUTPUT"
 # render_drop.sh : front view rendered ONCE (from drop_left_s0; until it drops behind the table the ball moves the same in every

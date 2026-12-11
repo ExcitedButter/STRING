@@ -10,10 +10,10 @@
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, os, sys
 import numpy as np
 import matplotlib
@@ -23,7 +23,7 @@ from matplotlib import font_manager
 import imageio.v2 as imageio
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from String_World_Solver.Tactile.fem.view import episodes, crop, CMAP, VMAX
+from String_World.Tactile.fem.view import episodes, crop, CMAP, VMAX
 
 for f in ("Helvetica", "Liberation Sans", "Arial"):
     if any(f == x.name for x in font_manager.fontManager.ttflist): plt.rcParams["font.family"] = f; break
@@ -97,7 +97,7 @@ def slowmo(a):
 
 
 def pad3d(a):
-    from String_World_Solver.Tactile.fem.hand import load_run
+    from String_World.Tactile.fem.hand import load_run
     z = np.load(a.npz); deform = z["deform"]; depth = z["depth_mm"]; t = z["time_s"]; kc = float(z["stiffness_N_per_m"])
     sensors = [str(s) for s in z["sensors"]]; j = sensors.index(a.sensor)
     f0, f1 = [e for e in episodes(depth[:, j]) if e[1] - e[0] >= 8][a.episode]; k = int(z["string"][f0, j]); sname = str(z["strings"][k])

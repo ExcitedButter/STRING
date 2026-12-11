@@ -1,7 +1,7 @@
 # Audio-signal scenes: prompts and examples
 
 Four scenes where sound, not vision, carries the answer. Each was built from a short request (quoted below as written) and
-simulated with the FEM solver in `String_World_Solver/FEM` (`cs_run`). The sound is not part of the solver: each scene's
+simulated with the FEM solver in `String_World/FEM` (`cs_run`). The sound is not part of the solver: each scene's
 `*_sound.py` derives contact impulses from the saved positions and synthesises the audio.
 
 Every scene folder has the generator and sound scripts, `configs/` (the exact solver configs of the shipped examples) and
@@ -101,7 +101,7 @@ Prompt:
 > 我觉得需要给这些video task加上机器人本体 either whole body or 机械臂
 
 Every scene is rendered again with the robot in it: two I2RT YAM arms with Sharpa Wave hands, the robot model in
-`String_World_Solver/FEM/asset/robot/yam_sharpa`. `robot/robotviz.py` builds it with the solver's own loader and solves its
+`String_World/FEM/asset/robot/yam_sharpa`. `robot/robotviz.py` builds it with the solver's own loader and solves its
 joints with the solver's IK (`tool/ik/yam_kin.py`) so that the palm follows the motion each scene already scripts (the carrier
 block, the box pose, the hand pad). The renderers take `--robot`; `robot/render_all.sh` writes `<scene>/out_robot/` with the
 `out_phys/` audio, and `robot/ik_report.txt` gives the worst palm tracking error per clip (at most 0.25 cm).
@@ -142,7 +142,7 @@ before its first landing on in every run.
 - Solver behaviour that shaped the scenes: a stiff body sliding on a triangle collider is braked even with friction off,
   and triangle colliders return almost no bounce, while analytic planes do. Hence the hold-then-release drops and the
   planar ramp in scene 3.
-- Integrated scripts resolve paths from this checkout. Source `String_World_Solver/extensions_env.sh`
+- Integrated scripts resolve paths from this checkout. Source `String_World/extensions_env.sh`
   from the repository root and set `SW_OUT` and any solver/environment overrides before running.
   Imported result records retain the original machine paths as provenance.
 - Intermediate assets (meshes, keyframes) and solver logs are not included; the generator scripts recreate them.

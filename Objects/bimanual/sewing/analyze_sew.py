@@ -7,10 +7,10 @@
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, re, sys
 import numpy as np
 from scipy.spatial import cKDTree
@@ -125,7 +125,7 @@ if "plate" in gi:
     for st in steps: Xp = np.load(os.path.join(run, "x_%d.npy" % st)).astype(np.float64)[gi["plate"]]; pd.append((Xp - X0[gi["plate"]]).mean(0))
     pd = np.array(pd); i_ = int(np.argmax(np.linalg.norm(pd, axis=1))); print("grasp-test block: max displacement %.2f mm (x %.2f) at step %d -> push force %.2f N (200 N/m)" % (np.linalg.norm(pd[i_]) * 1e3, pd[i_, 0] * 1e3, steps[i_], 200 * np.linalg.norm(pd[i_])))
 if m.get("fc_meta"):
-    import sys; sys.path.insert(0, SWP.COMMON); from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    import sys; sys.path.insert(0, SWP.COMMON); from String_World.FEM.extensions.bimanual import compliant_hand
     try:
         fr = compliant_hand.read_run(run, m["fc_meta"])
         for nm, r_ in fr.items():

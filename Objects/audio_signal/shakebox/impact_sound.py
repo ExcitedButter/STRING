@@ -19,10 +19,10 @@ another run is used, so a silent box stays silent next to its noisy twin; --nois
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, wave
 import numpy as np
 from scipy.signal import lfilter
@@ -89,7 +89,7 @@ def synth(ev, P, sh, a, n_samp, fs):
     npulse = max(2, int(round(a.tau * fs))); pulse = np.sin(np.pi * (np.arange(npulse) + 0.5) / npulse); pulse /= pulse.sum()
     n_modes = 0; src1m = np.zeros(n_samp)
     if a.phys:
-        import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "physaudio")); from String_World_Solver.Audio import physaudio as pa
+        import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "physaudio")); from String_World.Audio import physaudio as pa
         for e in ev:                                                           # Hertz contact time of each impact: steel ball on the plastic wall, or steel on steel
             e["tau"] = float(pa.hertz_tau(sh["part_mass_kg"] / (2 if e["wall"] == -1 else 1), sh["radius"] / (2 if e["wall"] == -1 else 1), "steel", "steel" if e["wall"] == -1 else "plastic",
                                           e["J"] / (sh["part_mass_kg"] * 1.6)))

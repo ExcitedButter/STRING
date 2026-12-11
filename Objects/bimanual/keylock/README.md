@@ -41,7 +41,7 @@ so the hand collider paths in `f000.json` are relative to the config file, as in
 
 ## Solver build
 
-This task uses the stock `String_World_Solver` FEM build, `$SW_FEM/build/release/cs_run`, with no patch.
+This task uses the stock `String_World` FEM build, `$SW_FEM/build/release/cs_run`, with no patch.
 Override it with `SW_CS_RUN`.
 
 ## Ground truth

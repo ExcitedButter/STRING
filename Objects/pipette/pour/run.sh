@@ -8,7 +8,7 @@
 # (default $SW_OUT/pipette/pour). Overrides: RUN (the run to mesh), ROOT (the
 # replay folder with the rebuilt water), JOBS.
 set -euo pipefail
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/String_World_Solver/extensions_env.sh"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/String_World/extensions_env.sh"
 HERE="$SW_REPO/Objects/pipette/pour"
 OUT="${POUR_OUT:-$SW_OUT/pipette/pour}"
 RUN="${RUN:-$OUT/run}"

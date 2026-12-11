@@ -11,15 +11,15 @@ Scene frame: strings run along z in the plane x = 0; the finger comes from +x wi
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
-from String_World_Solver.Tactile.fem.hand import quat_R, read_obj
-from String_World_Solver.Tactile.fem.tacmap import load_sensor_map
+from String_World.Tactile.fem.hand import quat_R, read_obj
+from String_World.Tactile.fem.tacmap import load_sensor_map
 FEM = os.environ.get("STRING_WORLD_FEM", (_sw.FEM))
 DT = 0.002
 HARP = {s["name"]: s for s in _sw.load_json(f"{FEM}/asset/harp/harp_strings.json")["strings"]}

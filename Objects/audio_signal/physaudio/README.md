@@ -1,6 +1,6 @@
 # physaudio: physically based contact sound and a room
 
-`String_World_Solver/Audio/physaudio.py` replaces the assumed mode values of the four scenes' sound scripts. Each script takes `--phys` and then
+`String_World/Audio/physaudio.py` replaces the assumed mode values of the four scenes' sound scripts. Each script takes `--phys` and then
 writes to `<scene>/out_phys/` (the original `out/` is left as it was).
 
 | Stage | Model |
@@ -14,8 +14,8 @@ writes to `<scene>/out_phys/` (the original `out/` is left as it was).
 
 Run:
 
-    source String_World_Solver/extensions_env.sh
-    python String_World_Solver/Audio/validate.py        # requires numpy/scipy/scikit-fem/pyroomacoustics
+    source String_World/extensions_env.sh
+    python String_World/Audio/validate.py        # requires numpy/scipy/scikit-fem/pyroomacoustics
     cd Objects/audio_signal
     (cd tabledrop  && python drop_sound.py --phys)
     (cd clutter    && python accident_sound.py --phys)

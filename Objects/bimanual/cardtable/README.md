@@ -61,7 +61,7 @@ $SW_PY -B cp_analyze.py f0_c7u_hg45; $SW_PY -B cp_analyze.py f0_o5u_hg45        
   take its first step frictionless.
 - **Provenance.** The patch was recovered from the source tree that built the binary.
   - The build output there has the same md5 as the binary the runs used.
-  - Stock `String_World_Solver/FEM/src` + `springs.diff` + `ckpt.diff` reproduces that source tree exactly.
+  - Stock `String_World/FEM/src` + `springs.diff` + `ckpt.diff` reproduces that source tree exactly.
 - **Paths.** `$SW_CS_RUN_CKPT` sets the binary (default `$SW_OUT/cardpyr_table/cs_run_ckpt`). The solver runs in
   `$SW_SPRING_SRC`.
 - **Settings.** PCG relative tolerance 1e-7 (1e-6 while the hands move), friction eps_v 1e-4 (3e-4 while moving),

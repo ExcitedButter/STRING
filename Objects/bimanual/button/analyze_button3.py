@@ -11,10 +11,10 @@
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import json, os, re, sys
 import numpy as np
 from scipy.spatial import cKDTree
@@ -71,7 +71,7 @@ for s in steps:
 T = np.array(rows); grip = None
 if meta.get("fc_meta") and os.path.exists(meta["fc_meta"]):
     # the force-controlled thumb: its tie force (N) and tracking error, and how far the pinched cloth has slipped from the commanded pinch point
-    sys.path.insert(0, SP.COMMON); from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    sys.path.insert(0, SP.COMMON); from String_World.FEM.extensions.bimanual import compliant_hand
     rr = compliant_hand.read_run(run, meta["fc_meta"]); g_ = list(rr.values())[0]; tt = np.asarray(g_["t"]); gi = [int(np.argmin(np.abs(tt - s_ * dt))) for s_ in T[:, 0]]
     grip = np.asarray(g_["force_norm"])[gi]; gerr = np.asarray(g_["error_mm"])[gi]
     bp = L("b_patch.npy"); PTm = L("patch_T.npy"); c0 = B0[bp].mean(0); slip = []

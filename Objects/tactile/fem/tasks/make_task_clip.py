@@ -7,10 +7,10 @@ Reads assets/<task>/, the run output/tactile_task_<task> and out/task_<task>_tac
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, subprocess, sys
 import numpy as np
 import matplotlib
@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw
 from scipy.spatial import ConvexHull
 import imageio.v2 as imageio
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, ROOT)
-from String_World_Solver.Tactile.fem.view import crop, CMAP, VMAX
+from String_World.Tactile.fem.view import crop, CMAP, VMAX
 FEM = os.environ.get("STRING_WORLD_FEM", (_sw.FEM))
 for f in ("Helvetica", "Liberation Sans", "Arial"):
     if any(f == x.name for x in font_manager.fontManager.ttflist): plt.rcParams["font.family"] = f; break

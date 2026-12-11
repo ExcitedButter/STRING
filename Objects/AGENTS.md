@@ -3,7 +3,7 @@
 Follow root README/AGENTS.md. Put new tasks in an existing family or a clearly
 named Objects subdirectory. Keep each task's scene, policy, inputs, small configs,
 evaluation and README together. Put reusable solver/sensor code in
-String_World_Solver and shared renderers in Rendering. The canonical imported
+String_World and shared renderers in Rendering. The canonical imported
 families are bimanual/, audio_signal/, tactile/fem/ and tactile/mujoco/.
 
 Each task must have either a dedicated folder/README or a named section in its

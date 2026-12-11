@@ -7,10 +7,10 @@ All lengths in cm (the bench / renderer unit) unless a name says _mm.
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import json, os, sys
 import numpy as np
 
@@ -184,7 +184,7 @@ class Compliant:
     meta: compliant_meta.json; x0: sim positions at step 0 (m); BQ0: bench body_q at the frame of step 0 (the asset's first baked frame)."""
 
     def __init__(self, meta_file, x0, geom, BQ0):
-        from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+        from String_World.FEM.extensions.bimanual import compliant_hand
         self.meta = _sw.load_json(meta_file); self.geom = geom; self.links = []
         for nm, g in self.meta["links"].items():
             V0, SF = compliant_hand.load_obj(g["surface"])

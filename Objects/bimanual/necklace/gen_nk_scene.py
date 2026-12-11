@@ -9,10 +9,10 @@ usage: python gen_nk_scene.py <name> (--ideal | --asset asset_v1) [--E 5e5] [--r
 # Locate this checkout for standalone invocation (including Python -I).
 from pathlib import Path as _Path
 import sys as _sys
-_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World_Solver").is_dir() and (p / "Objects").is_dir())
+_sw_root = next(p for p in _Path(__file__).resolve().parents if (p / "String_World").is_dir() and (p / "Objects").is_dir())
 if str(_sw_root) not in _sys.path:
     _sys.path.insert(0, str(_sw_root))
-from String_World_Solver import paths as _sw
+from String_World import paths as _sw
 import argparse, json, os, sys
 import numpy as np
 import nk_scene as S
@@ -94,7 +94,7 @@ cfg = {"_comment": "Necklace onto a mannequin neck, YAM arms + Sharpa hands. Gen
        **S.solver(rigid_coarse=a.rc, rel_tol=a.rel_tol, inner=a.inner, K_min=a.kmin, eps_v=a.eps_v)}
 nb_all = len(W) + sum(counts[q["name"]] for q in pads); fc_meta = None
 if a.fc:
-    import sys; sys.path.insert(0, SP.COMMON); from String_World_Solver.FEM.extensions.bimanual import compliant_hand
+    import sys; sys.path.insert(0, SP.COMMON); from String_World.FEM.extensions.bimanual import compliant_hand
     fcd = os.path.join(AS, "fc_" + a.name); Kfc = a.K if a.K > 0 else a.fmax / 0.0015
     ch = compliant_hand.build(AS, fcd, ["left_thumb", "right_thumb"], K=Kfc, F_max=a.fmax, zeta=1.0, friction=a.mu_fc, mu_hand=a.mu_hand, substeps=sub)
     cfg["contact_table"]["friction"] = [f for f in cfg["contact_table"]["friction"] if not f[1].startswith("hand_")]
